@@ -245,32 +245,22 @@ async function muatSurah(){
     const r=await fetch("https://api.alquran.cloud/v1/surah");const j=await r.json();daftarSurah=j.data;paintSurah("");
   }catch(e){$("surahList").innerHTML='<p class="note">Gagal memuat daftar surah.</p>';}
 }
+const ALIAS_SURAH={1:"alfatihah fatihah",2:"albaqarah baqarah",3:"aliimran imran",18:"alkahfi kahfi",19:"maryam",36:"yasin yasiin",55:"arrahman rahman",56:"alwaqiah waqiah",67:"almulk mulk",78:"annaba naba",97:"alqadr qadr lailatulqadar",105:"alfil fil",108:"alkautsar kautsar",112:"alikhlas ikhlas",113:"alfalaq falaq",114:"annas nas"};
+const normSurah=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 function paintSurah(q){
-  const list=daftarSurah.filter(s=>!q||s.englishName.toLowerCase().includes(q)||String(s.number)===q);
+  const nq=normSurah(q);
+  const list=daftarSurah.filter(s=>!nq||normSurah(s.englishName).includes(nq)||normSurah(s.englishNameTranslation).includes(nq)||(ALIAS_SURAH[s.number]||"").split(" ").some(a=>a.includes(nq))||String(s.number)===nq);
   $("surahList").innerHTML=list.map(s=>'<button type="button" data-surah="'+s.number+'"><span>'+s.number+'. '+esc(s.englishName)+' <span class="note">('+esc(s.englishNameTranslation)+')</span></span><span>'+esc(s.name)+'</span></button>').join("")||'<p class="note">Surah tidak ditemukan.</p>';
   document.querySelectorAll("[data-surah]").forEach(b=>b.onclick=()=>bukaSurah(b.dataset.surah));
 }
 $("cariSurah").oninput=e=>paintSurah(e.target.value.trim().toLowerCase());
 function warnaTajwid(teks){
-  return esc(teks)
-   .replace(/\[h:([^\]]+)\]/g,'<span style="color:#9333ea">$1</span>')
-   .replace(/\[l:([^\]]+)\]/g,'<span style="color:#c0392b">$1</span>')
-   .replace(/\[n:([^\]]+)\]/g,'<span style="color:#c0392b">$1</span>')
-   .replace(/\[p:([^\]]+)\]/g,'<span style="color:#c0392b">$1</span>')
-   .replace(/\[m:([^\]]+)\]/g,'<span style="color:#c0392b">$1</span>')
-   .replace(/\[o:([^\]]+)\]/g,'<span style="color:#c0392b">$1</span>')
-   .replace(/\[q:([^\]]+)\]/g,'<span style="color:#2563eb">$1</span>')
-   .replace(/\[g:([^\]]+)\]/g,'<span style="color:#1e7a46">$1</span>')
-   .replace(/\[i:([^\]]+)\]/g,'<span style="color:#1e7a46">$1</span>')
-   .replace(/\[a:([^\]]+)\]/g,'<span style="color:#9333ea">$1</span>')
-   .replace(/\[u:([^\]]+)\]/g,'<span style="color:#9333ea">$1</span>')
-   .replace(/\[s:([^\]]+)\]/g,'<span style="color:#9333ea">$1</span>')
-   .replace(/\[d:([^\]]+)\]/g,'<span style="color:#1e7a46">$1</span>')
-   .replace(/\[b:([^\]]+)\]/g,'<span style="color:#1e7a46">$1</span>')
-   .replace(/\[f:([^\]]+)\]/g,'<span style="color:#9333ea">$1</span>')
-   .replace(/\[c:([^\]]+)\]/g,'<span style="color:#9333ea">$1</span>')
-   .replace(/\[w:([^\]]+)\]/g,'<span style="color:#9333ea">$1</span>')
-   .replace(/\[[a-z]:/g,"").replace(/\]/g,"");
+  // Format API AlQuran Cloud: [h:1[ٱ] atau [l[ل] — kode, nomor opsional, lalu huruf di dalam kurung
+  const WARNA={h:"#9333ea",s:"#9333ea",l:"#9333ea",f:"#9333ea",c:"#9333ea",
+    n:"#c0392b",p:"#c0392b",m:"#c0392b",o:"#c0392b",q:"#2563eb",
+    g:"#1e7a46",a:"#1e7a46",u:"#1e7a46",w:"#1e7a46",d:"#1e7a46",b:"#1e7a46",i:"#1e7a46"};
+  return esc(teks).replace(/\[([a-z])(?::\d+)?\[([^\]]*)\]/g,
+    (m,k,isi)=>'<span style="color:'+(WARNA[k]||"#9333ea")+'">'+isi+'</span>');
 }
 async function bukaSurah(no){
   $("quranIsi").innerHTML='<p class="note">⏳ Memuat surah…</p>';

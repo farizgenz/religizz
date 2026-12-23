@@ -355,4 +355,18 @@ $("panelFitur").onclick=e=>{if(e.target===$("panelFitur"))tutupPanel();};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")tutupPanel();});
 muatJadwal();muatSurah();paintAgenda();
 if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{lat=p.coords.latitude;lon=p.coords.longitude;namaLokasi="Lokasi saya ("+lat.toFixed(3)+", "+lon.toFixed(3)+")";muatJadwal();},()=>{});
-</script></body></html>
+</script><style id="hamburgerCss">
+#btnHamburger{display:none;background:none;border:none;font-size:1.7rem;cursor:pointer;color:#0b6e4f;padding:4px 10px;margin-left:auto}
+@media(max-width:760px){#btnHamburger{display:inline-flex}header nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fffdf5;flex-direction:column;padding:10px 16px;box-shadow:0 12px 24px rgba(0,0,0,.12);border-top:1px solid #e8dcc0}header nav.buka{display:flex}header nav a{padding:12px 4px;border-bottom:1px solid #f0e6cf}}
+header{position:relative}
+</style>
+<script id="hamburgerJs">
+document.addEventListener("DOMContentLoaded",function(){
+ var nav=document.querySelector("header nav");if(!nav)return;
+ var b=document.createElement("button");b.id="btnHamburger";b.textContent="☰";b.setAttribute("aria-label","Menu");
+ nav.parentNode.insertBefore(b,nav);
+ b.onclick=function(){nav.classList.toggle("buka");b.textContent=nav.classList.contains("buka")?"✕":"☰";};
+ nav.addEventListener("click",function(e){if(e.target.tagName==="A"){nav.classList.remove("buka");b.textContent="☰";}});
+});
+</script>
+</body></html>

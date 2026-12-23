@@ -13,7 +13,7 @@ input,textarea{width:100%;padding:12px 15px;border:1.5px solid #ecd28a;border-ra
 .btn{padding:12px 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#d4a017,#b8860b);color:#fff;font-weight:800}
 .btn.ghost{background:#fff;color:#8a6508;border:1.5px solid #e8c96a}
 .note{color:#7a6414;font-size:.92rem}.msg{margin-top:10px;font-weight:700}
-#artikelList{max-height:395px;overflow-y:auto;padding-right:6px}
+#artikelList{max-height:335px;overflow-y:auto;padding-right:6px}
 .row-artikel{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f3e3ae}
 .row-artikel .judul{flex:1;font-weight:800}
 .icon-btn{width:42px;height:42px;border-radius:50%;border:1.5px solid #ecd28a;background:#fff;font-size:1.05rem;flex:none}
@@ -35,7 +35,7 @@ input,textarea{width:100%;padding:12px 15px;border:1.5px solid #ecd28a;border-ra
 <label>Judul artikel</label><div class="clearx-wrap"><input id="aJudul" placeholder="Judul artikel"></div>
 <label>Gambar (opsional, HD)</label><input id="aGambar" type="file" accept="image/*">
 <img id="aPreview" alt="" style="display:none;width:100%;border-radius:14px;margin-top:10px">
-<label>Isi artikel</label><textarea id="aIsi" rows="9" placeholder="Tulis isi artikel di sini…"></textarea>
+<label>Isi artikel</label><div class="clearx-wrap"><textarea id="aIsi" rows="9" placeholder="Tulis isi artikel di sini…" style="padding-right:46px"></textarea></div>
 <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
 <button class="btn" id="btnSimpan" type="button">💾 Simpan Artikel</button>
 <button class="btn ghost" id="btnBatal" type="button" hidden>Batal Edit</button></div>
@@ -100,7 +100,8 @@ $("btnSimpan").onclick=async()=>{
   }catch(e){$("aMsg").textContent="Gagal menyimpan: "+e.message+" — rules database node religizzSite mungkin belum ditambah.";}
 };
 function resetForm(){editId=null;gambarData="";$("aJudul").value="";$("aIsi").value="";$("aGambar").value="";
-  $("aPreview").style.display="none";$("formTitle").textContent="📰 Tulis Artikel";$("btnBatal").hidden=true;}
+  $("aPreview").style.display="none";$("formTitle").textContent="📰 Tulis Artikel";$("btnBatal").hidden=true;
+  $("aJudul").dispatchEvent(new Event("input"));$("aIsi").dispatchEvent(new Event("input"));}
 $("btnBatal").onclick=resetForm;
 function muatArtikel(){
   db.ref("religizzSite/articles").on("value",snap=>{
@@ -112,13 +113,16 @@ function muatArtikel(){
     document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{const a=v[b.dataset.edit];editId=b.dataset.edit;
       $("aJudul").value=a.judul||"";$("aIsi").value=a.isi||"";gambarData="";
       if(a.gambar){$("aPreview").src=a.gambar;$("aPreview").style.display="block";}
-      $("formTitle").textContent="✏️ Edit Artikel";$("btnBatal").hidden=false;window.scrollTo({top:0,behavior:"smooth"});});
+      $("formTitle").textContent="✏️ Edit Artikel";$("btnBatal").hidden=false;
+      $("aJudul").dispatchEvent(new Event("input"));$("aIsi").dispatchEvent(new Event("input"));
+      window.scrollTo({top:0,behavior:"smooth"});});
     document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
       if(confirm("Hapus artikel ini?"))await db.ref("religizzSite/articles/"+b.dataset.del).remove();});
   });
 }
-document.querySelectorAll(".clearx-wrap input").forEach(inp=>{
+document.querySelectorAll(".clearx-wrap input,.clearx-wrap textarea").forEach(inp=>{
   const b=document.createElement("button");b.type="button";b.className="clearx-btn";b.textContent="✕";b.style.display="none";
+  if(inp.tagName==="TEXTAREA"){b.style.top="12px";b.style.transform="none";}
   inp.parentElement.appendChild(b);
   inp.addEventListener("input",()=>b.style.display=inp.value?"flex":"none");
   b.onclick=()=>{inp.value="";b.style.display="none";inp.focus();};

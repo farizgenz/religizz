@@ -39,7 +39,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:#1e7a46;flex:none}
 .latin{color:#1e7a46;font-style:italic;margin-top:6px}.arti{color:#5c4a12;margin-top:4px}
 .nomor{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#d4a017;color:#fff;font-weight:800;align-items:center;justify-content:center}
 #kompas{width:min(300px,80vw);aspect-ratio:1;margin:0 auto;border-radius:50%;border:3px solid #d4a017;background:radial-gradient(circle,#fffdf5,#ffefc2);position:relative}
-#jarum{position:absolute;inset:0;transition:transform .3s}
+#jarum{position:absolute;inset:0;transition:transform .15s linear}
 #jarum::before{content:"🕋";position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:2rem}
 #jarum::after{content:"";position:absolute;left:50%;top:16%;width:5px;height:36%;background:linear-gradient(#1e7a46,#d4a017);border-radius:99px;transform:translateX(-50%)}
 .artikel{padding:16px 4px;border-bottom:1px solid #f3e3ae}.artikel h3{margin:0 0 6px;color:#8a6508}
@@ -158,8 +158,11 @@ html[data-tema="gelap"] .status-sholat.kosong{background:#1d1a10;color:#cbbd8f}
 <div class="card" style="text-align:center">
 <div id="kompas"><div id="jarum"></div></div>
 <p style="font-weight:800;font-size:1.2rem" id="kiblatInfo">Menghitung arah kiblat…</p>
+<p id="kiblatStatus" style="font-weight:800;font-size:1.05rem;min-height:1.4em"></p>
+<p class="note" id="kiblatDetail"></p>
 <button class="btn" id="btnKompas" type="button">🧭 Aktifkan Kompas HP</button>
-<p class="note">Panah menunjuk arah Kaaba dari lokasimu. Di HP, aktifkan kompas lalu putar badan sampai 🕋 di atas.</p>
+<p class="note">Panah menunjuk arah Kaaba dari lokasimu. Di HP, aktifkan kompas lalu putar badan sampai 🕋 di atas dan muncul ✅ Tepat menghadap kiblat.</p>
+<p class="note">Akurasi kompas tergantung sensor &amp; kalibrasi HP, tidak bisa dijamin 100%. Bila jarum meleset: jauhkan HP dari logam, magnet, speaker, dan casing magnetik, lalu kalibrasi dengan menggerakkan HP membentuk angka 8 beberapa kali. Pegang HP mendatar.</p>
 </div></section>
 
 </div>
@@ -178,11 +181,44 @@ html[data-tema="gelap"] .status-sholat.kosong{background:#1d1a10;color:#cbbd8f}
 <script>
 const $=id=>document.getElementById(id);
 const esc=x=>String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
-let lat=-6.2088,lon=106.8456,namaLokasi="Jakarta (default)",jadwal={},qiblaDeg=295;
+let lat=-6.2088,lon=106.8456,namaLokasi="Jakarta (default)",jadwal={},qiblaDeg=295,gpsAkurasi=null,headingHp=null,kompasAkurasi=null,kompasAktif=false,tepatSebelumnya=false,headingHalus=null;
 const NAMA={Fajr:"Subuh",Sunrise:"Syuruq",Dhuhr:"Dzuhur",Asr:"Ashar",Maghrib:"Maghrib",Isha:"Isya",Imsak:"Imsak"};
 const URUT=["Imsak","Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"];
 const WAJIB=["Fajr","Dhuhr","Asr","Maghrib","Isha"];
 function bearing(lat1,lon1,lat2,lon2){const r=Math.PI/180;const y=Math.sin((lon2-lon1)*r)*Math.cos(lat2*r);const x=Math.cos(lat1*r)*Math.sin(lat2*r)-Math.sin(lat1*r)*Math.cos(lat2*r)*Math.cos((lon2-lon1)*r);return (Math.atan2(y,x)/r+360)%360;}
+function selisihDeg(a,b){let d=(a-b)%360;if(d>180)d-=360;if(d<-180)d+=360;return d;}
+function paintKiblat(){
+  const info=$("kiblatInfo"),detail=$("kiblatDetail"),status=$("kiblatStatus"),jarum=$("jarum");
+  if(!info)return;
+  info.textContent="Arah kiblat: "+qiblaDeg.toFixed(1)+"° dari utara";
+  let teks=[];
+  if(gpsAkurasi!=null)teks.push("📍 Akurasi GPS ±"+Math.round(gpsAkurasi)+" m");
+  if(headingHp!=null){
+    const sel=selisihDeg(qiblaDeg,headingHp);
+    jarum.style.transform="rotate("+sel+"deg)";
+    teks.push("🧭 HP menghadap "+headingHp.toFixed(1)+"°");
+    teks.push("Selisih ke kiblat "+Math.abs(sel).toFixed(1)+"°"+(Math.abs(sel)<=2?"":sel>0?" (putar ke kanan)":" (putar ke kiri)"));
+    if(kompasAkurasi!=null&&kompasAkurasi>=0)teks.push("Akurasi kompas ±"+Math.round(kompasAkurasi)+"°"+(kompasAkurasi>15?" — kurang bagus, kalibrasi gerakan angka 8":""));
+    const tepat=Math.abs(sel)<=2;
+    status.textContent=tepat?"✅ Tepat menghadap kiblat":"";
+    status.style.color=tepat?"#1e7a46":"";
+    if(tepat&&!tepatSebelumnya&&navigator.vibrate)navigator.vibrate(120);
+    tepatSebelumnya=tepat;
+  }else{
+    jarum.style.transform="rotate("+qiblaDeg+"deg)";
+    status.textContent="";
+  }
+  if(detail)detail.textContent=teks.join(" · ");
+}
+function ambilLokasiPresisi(berhasil,gagal){
+  if(!navigator.geolocation){if(gagal)gagal();return;}
+  navigator.geolocation.getCurrentPosition(p=>{
+    lat=p.coords.latitude;lon=p.coords.longitude;gpsAkurasi=p.coords.accuracy;
+    namaLokasi="Lokasi saya ("+lat.toFixed(5)+", "+lon.toFixed(5)+")";
+    qiblaDeg=bearing(lat,lon,21.4225,39.8262);paintKiblat();
+    if(berhasil)berhasil();
+  },()=>{if(gagal)gagal();},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
 async function muatJadwal(){
   try{
     const d=new Date();const tgl=String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
@@ -192,8 +228,7 @@ async function muatJadwal(){
     $("hijriInfo").textContent=h.day+" "+h.month.en+" "+h.year+" H · "+j.data.date.readable;
     $("lokasiInfo").textContent="📍 "+namaLokasi;
     qiblaDeg=bearing(lat,lon,21.4225,39.8262);
-    $("kiblatInfo").textContent="Arah kiblat: "+qiblaDeg.toFixed(1)+"° dari utara";
-    $("jarum").style.transform="rotate("+qiblaDeg+"deg)";
+    paintKiblat();
     paintJadwal();paintAgenda();
   }catch(e){$("jadwalGrid").innerHTML='<p class="note">Gagal memuat jadwal, cek koneksi lalu refresh.</p>';}
 }
@@ -218,8 +253,7 @@ setInterval(()=>{
 },1000);
 $("btnLokasi").onclick=()=>{
   if(!navigator.geolocation)return alert("Browser tidak mendukung lokasi.");
-  navigator.geolocation.getCurrentPosition(p=>{lat=p.coords.latitude;lon=p.coords.longitude;namaLokasi="Lokasi saya ("+lat.toFixed(3)+", "+lon.toFixed(3)+")";muatJadwal();},
-  ()=>alert("Izin lokasi ditolak, jadwal memakai Jakarta. Kamu bisa cari kota manual."));
+  ambilLokasiPresisi(()=>muatJadwal(),()=>alert("Izin lokasi ditolak, jadwal memakai Jakarta. Kamu bisa cari kota manual."));
 };
 $("btnKota").onclick=async()=>{
   const kota=$("kotaInput").value.trim();if(!kota)return;
@@ -312,17 +346,44 @@ function cekAdzan(){
     if(jadwal[k]===jam&&adzanTerakhir!==k+jam){adzanTerakhir=k+jam;mulaiAlarm("Waktu "+NAMA[k]+" telah tiba");}
   }
 }
-// Kompas
+// Kompas akurat: heading absolut + smoothing + orientasi layar
+function sudutLayar(){
+  if(screen.orientation&&typeof screen.orientation.angle==="number")return screen.orientation.angle;
+  return window.orientation||0;
+}
+function olahHeading(e){
+  let heading=null;
+  if(e.webkitCompassHeading!=null){
+    heading=e.webkitCompassHeading;
+    if(e.webkitCompassAccuracy!=null)kompasAkurasi=e.webkitCompassAccuracy;
+  }else if(e.alpha!=null){
+    heading=360-e.alpha;
+  }
+  if(heading==null)return;
+  heading=(heading+sudutLayar()+360)%360;
+  // smoothing sirkular agar jarum stabil tidak loncat
+  const r=Math.PI/180;
+  if(headingHalus==null)headingHalus=heading;
+  else{
+    const x=Math.cos(headingHalus*r)*0.75+Math.cos(heading*r)*0.25;
+    const y=Math.sin(headingHalus*r)*0.75+Math.sin(heading*r)*0.25;
+    headingHalus=(Math.atan2(y,x)/r+360)%360;
+  }
+  headingHp=headingHalus;
+  paintKiblat();
+}
 $("btnKompas").onclick=async()=>{
   try{
     if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){
       const p=await DeviceOrientationEvent.requestPermission();if(p!=="granted")return alert("Izin kompas ditolak.");
     }
-    window.addEventListener("deviceorientation",e=>{
-      const heading=e.webkitCompassHeading!=null?e.webkitCompassHeading:(360-(e.alpha||0));
-      $("jarum").style.transform="rotate("+(qiblaDeg-heading)+"deg)";
-    });
-    alert("Kompas aktif — putar HP sampai 🕋 berada di atas.");
+    ambilLokasiPresisi(()=>muatJadwal(),null);
+    if(!kompasAktif){
+      kompasAktif=true;
+      if("ondeviceorientationabsolute" in window)window.addEventListener("deviceorientationabsolute",olahHeading);
+      else window.addEventListener("deviceorientation",olahHeading);
+    }
+    alert("Kompas aktif — pegang HP mendatar, putar badan sampai muncul ✅ Tepat menghadap kiblat. Bila meleset, jauhkan dari logam/magnet dan gerakkan HP membentuk angka 8 untuk kalibrasi.");
   }catch(e){alert("Kompas tidak tersedia di perangkat ini, panah tetap menunjuk derajat kiblat.");}
 };
 // Quran
@@ -454,7 +515,7 @@ setInterval(()=>{
 },1000);
 muatRamadhan();
 muatJadwal();muatSurah();paintAgenda();
-if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{lat=p.coords.latitude;lon=p.coords.longitude;namaLokasi="Lokasi saya ("+lat.toFixed(3)+", "+lon.toFixed(3)+")";muatJadwal();},()=>{});
+ambilLokasiPresisi(()=>muatJadwal(),null);
 </script><style id="hamburgerCss">
 #btnHamburger{display:none;background:none;border:none;font-size:1.7rem;cursor:pointer;color:#0b6e4f;padding:4px 6px}
 @media(max-width:760px){#btnHamburger{display:inline-flex}header nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fffdf5;flex-direction:column;padding:10px 16px;box-shadow:0 12px 24px rgba(0,0,0,.12);border-top:1px solid #e8dcc0}header nav.buka{display:flex}header nav a{padding:12px 4px;border-bottom:1px solid #f0e6cf}}

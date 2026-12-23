@@ -240,6 +240,7 @@ function berikutnya(){
   return{nama:"Subuh (besok)",waktu:besok};
 }
 function paintJadwal(){
+  if(typeof jadwalkanAdzan==="function")jadwalkanAdzan();
   const nx=berikutnya();
   $("jadwalGrid").innerHTML=URUT.map(k=>'<div class="sholat'+((NAMA[k]===nx.nama||(nx.nama==="Subuh (besok)"&&k==="Fajr"))?" berikutnya":"")+'"><div>'+NAMA[k]+'</div><b>'+jadwal[k]+'</b></div>').join("");
 }
@@ -314,7 +315,7 @@ $("agendaHariIni").onclick=()=>{agendaTgl=tglISO(new Date());dengarSholat();pain
 let audioCtx=null,getarTimer=null,suaraTimer=null,adzanTerakhir="";
 function bunyiSekali(){
   try{
-    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();
     const nada=[523.25,659.25,783.99,659.25];
     nada.forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.value=f;
       g.gain.setValueAtTime(.0001,audioCtx.currentTime+i*.45);g.gain.exponentialRampToValueAtTime(.35,audioCtx.currentTime+i*.45+.08);
@@ -322,11 +323,23 @@ function bunyiSekali(){
       o.connect(g);g.connect(audioCtx.destination);o.start(audioCtx.currentTime+i*.45);o.stop(audioCtx.currentTime+i*.45+.45);});
   }catch(e){}
 }
+// Notifikasi sistem via service worker (andal di Android), fallback Notification biasa
+let swReg=null;
+if("serviceWorker"in navigator){navigator.serviceWorker.register("sw.js").then(r=>{swReg=r;}).catch(()=>{});}
+function notifSistem(judul,isi){
+  if(!("Notification"in window)||Notification.permission!=="granted")return;
+  const opsi={body:isi||judul,tag:"religizz-adzan",renotify:true,requireInteraction:true,vibrate:[800,300,800,300,800]};
+  const tampil=r=>r.showNotification("🕌 Religizz",opsi);
+  if(swReg)tampil(swReg).catch(()=>{try{new Notification("🕌 Religizz",{body:isi||judul});}catch(e){}});
+  else if("serviceWorker"in navigator)navigator.serviceWorker.ready.then(tampil).catch(()=>{try{new Notification("🕌 Religizz",{body:isi||judul});}catch(e){}});
+  else{try{new Notification("🕌 Religizz",{body:isi||judul});}catch(e){}}
+}
+window.notifSistem=notifSistem;
 function mulaiAlarm(judul){
   $("adzanJudul").textContent=judul;$("overlayAdzan").style.display="flex";
-  bunyiSekali();suaraTimer=setInterval(bunyiSekali,4000);
-  if(navigator.vibrate){navigator.vibrate([800,300,800,300,800]);getarTimer=setInterval(()=>navigator.vibrate([800,300,800,300,800]),3200);}
-  if("Notification"in window&&Notification.permission==="granted")new Notification("🕌 Religizz",{body:judul});
+  bunyiSekali();clearInterval(suaraTimer);suaraTimer=setInterval(bunyiSekali,4000);
+  if(navigator.vibrate){navigator.vibrate([800,300,800,300,800]);clearInterval(getarTimer);getarTimer=setInterval(()=>navigator.vibrate([800,300,800,300,800]),3200);}
+  notifSistem(judul);
 }
 function berhentiAlarm(){
   $("overlayAdzan").style.display="none";
@@ -335,17 +348,50 @@ function berhentiAlarm(){
 }
 $("adzanClose").onclick=berhentiAlarm;$("adzanOk").onclick=berhentiAlarm;
 $("btnTes").onclick=()=>mulaiAlarm("Tes suara & getar adzan");
+// Buka kunci suara setelah interaksi pertama (browser memblokir suara sebelum ada ketukan)
+document.addEventListener("pointerdown",function bukaSuara(){
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();}catch(e){}
+  document.removeEventListener("pointerdown",bukaSuara);
+});
 $("btnNotif").onclick=async()=>{
-  if(!("Notification"in window))return alert("Browser ini tidak mendukung notifikasi. Di iPhone: tambahkan Religizz ke Layar Utama dulu, lalu buka dari ikonnya.");
+  if(!("Notification"in window))return alert("Browser ini tidak mendukung notifikasi. Di iPhone: tambahkan Religizz ke Layar Utama dulu (Bagikan ⎋ → Tambahkan ke Layar Utama), lalu buka dari ikonnya dan ketuk 🔔 lagi.");
+  if(Notification.permission==="denied")return alert("Izin notifikasi ditolak browser. Aktifkan manual: ketuk ikon gembok/info di address bar → Izin situs → Notifikasi → Izinkan, lalu refresh Religizz dan ketuk 🔔 lagi.");
+  try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")await audioCtx.resume();}catch(e){}
   const p=await Notification.requestPermission();
-  alert(p==="granted"?"Notifikasi adzan & artikel baru dinyalakan ✓":"Izin notifikasi belum diberikan.");
+  if(p==="granted"){notifSistem("Notifikasi adzan aktif ✓","Religizz akan memberi tahu saat waktu sholat tiba.");alert("Notifikasi adzan & artikel baru dinyalakan ✓");}
+  else alert("Izin notifikasi belum diberikan. Ketuk 🔔 lagi lalu pilih Izinkan, atau aktifkan lewat ikon gembok di address bar → Notifikasi → Izinkan.");
 };
+// Pemicu adzan: jendela 5 menit setelah waktu tiba (tidak terlewat saat tab tidur),
+// penanda localStorage per tanggal+sholat agar refresh tidak mengulang.
+let adzanTimer=null;
+function kunciAdzan(k,now){return "religizzAdzanDipicu:"+now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0")+":"+k;}
 function cekAdzan(){
-  const now=new Date();const jam=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  if(!jadwal.Fajr)return;
+  const now=new Date();
   for(const k of WAJIB){
-    if(jadwal[k]===jam&&adzanTerakhir!==k+jam){adzanTerakhir=k+jam;mulaiAlarm("Waktu "+NAMA[k]+" telah tiba");}
+    if(!jadwal[k])continue;
+    const t=waktuHariIni(jadwal[k]);
+    const telat=now-t;
+    if(telat>=0&&telat<=5*60*1000){
+      let sudah=false;
+      try{sudah=localStorage.getItem(kunciAdzan(k,now))==="1";}catch(e){}
+      if(!sudah){
+        try{localStorage.setItem(kunciAdzan(k,now),"1");}catch(e){}
+        mulaiAlarm("Waktu "+NAMA[k]+" telah tiba ("+jadwal[k]+")");
+      }
+    }
   }
 }
+// Timer tepat ke detik adzan berikutnya, selain interval 1 detik
+function jadwalkanAdzan(){
+  clearTimeout(adzanTimer);
+  if(!jadwal.Fajr)return;
+  const nx=berikutnya();
+  const jeda=Math.max(0,nx.waktu-new Date());
+  adzanTimer=setTimeout(()=>{cekAdzan();jadwalkanAdzan();},Math.min(jeda+500,2147483647));
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){cekAdzan();jadwalkanAdzan();}});
+window.addEventListener("focus",()=>{cekAdzan();});
 // Kompas akurat: heading absolut + smoothing + orientasi layar
 function sudutLayar(){
   if(screen.orientation&&typeof screen.orientation.angle==="number")return screen.orientation.angle;
@@ -456,7 +502,7 @@ try{
           toast.innerHTML="📰 Artikel baru: "+esc(a.judul||"")+'<button type="button" class="toast-x" aria-label="Tutup">✕</button>';
           toast.style.display="block";
           toast.onclick=e=>{if(e.target.classList.contains("toast-x")){toast.style.display="none";return;}toast.style.display="none";document.getElementById("artikel").scrollIntoView({behavior:"smooth"});};
-          if("Notification"in window&&Notification.permission==="granted")new Notification("📰 Artikel baru di Religizz",{body:a.judul||""});
+          if(window.notifSistem)window.notifSistem("📰 Artikel baru di Religizz",a.judul||"");
           localStorage.setItem("religizzArtikelDilihat",JSON.stringify(ids));
         }
       }

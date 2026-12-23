@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Religizz — Jadwal Adzan, Quran Digital, Kiblat</title>
 <meta name="theme-color" content="#b8860b">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23fffaf0%22/><text x=%2250%22 y=%2274%22 font-size=%2264%22 text-anchor=%22middle%22>🕌</text></svg>">
+<link rel="icon" id="faviconLink" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23fffaf0%22/><text x=%2250%22 y=%2274%22 font-size=%2264%22 text-anchor=%22middle%22>🕌</text></svg>">
 <style>
 *{box-sizing:border-box}html,body{overflow-x:clip}
 body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#3f3413;background:linear-gradient(160deg,#fffdf5,#fff7e0 45%,#eef7ee);min-height:100dvh}
@@ -47,13 +47,22 @@ input[type=checkbox]{width:24px;height:24px;accent-color:#1e7a46;flex:none}
 #overlayAdzan{display:none;position:fixed;inset:0;z-index:9999;background:rgba(30,40,10,.72);align-items:center;justify-content:center;padding:20px}
 footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 .clearx-wrap{position:relative;flex:1}.clearx-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#d4a017;color:#fff;font-weight:800}
+.fab-menu{position:fixed;right:18px;bottom:22px;z-index:80;display:flex;flex-direction:column;align-items:center;gap:3px}
+.fab-menu button{width:60px;height:60px;border-radius:50%;border:none;cursor:pointer;color:#fff;font-size:24px;padding:0;background:linear-gradient(135deg,#b8860b,#d4a017 45%,#1e7a46 90%);box-shadow:0 12px 28px rgba(138,101,8,.5)}
+.fab-menu span{font-size:.72rem;font-weight:800;color:#8a6508;text-shadow:0 1px 6px rgba(255,255,255,.9)}
+#fabPilihan{position:fixed;right:18px;bottom:104px;z-index:80;display:none;flex-direction:column;gap:10px;align-items:flex-end}
+#fabPilihan button{padding:13px 20px;border-radius:999px;border:1.5px solid #e8c96a;background:#fffdf5;color:#6b5207;font-weight:800;box-shadow:0 10px 26px rgba(138,101,8,.25);font-size:1rem}
+#panelFitur{display:none;position:fixed;inset:0;z-index:90;background:rgba(30,40,10,.6);overflow-y:auto;padding:18px clamp(10px,3vw,40px) 40px}
+#panelFitur .panel-isi{max-width:1100px;margin:0 auto;background:linear-gradient(160deg,#fffdf5,#fff7e0 45%,#eef7ee);border:2px solid #e8c96a;border-radius:24px;padding:8px clamp(14px,3vw,36px) 30px;position:relative}
+#panelTutup{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:#f7ead0;color:#8a6508;font-weight:800;font-size:1.05rem;z-index:2}
+.agenda-admin-item{padding:14px 4px;border-bottom:1px solid #f3e3ae}
+.chip{display:inline-block;padding:3px 12px;border-radius:999px;background:#eaf6ec;color:#1e7a46;font-weight:800;font-size:.82rem;border:1px solid #bfe3cc}
 @media(max-width:760px){nav{margin-left:0}.arab{font-size:1.55rem}}
 </style></head><body>
 <header>
-<div class="logo">🕌 Religi<span>zz</span></div>
+<div class="logo"><img id="logoImg" alt="Logo Religizz" style="display:none;height:44px;width:auto;max-width:180px;object-fit:contain;vertical-align:middle"> <span id="logoTeks">🕌 Religi<span>zz</span></span></div>
 <nav>
-<a href="#adzan">🕐 Jadwal Adzan</a><a href="#agenda">✅ Agenda Sholat</a><a href="#quran">📖 Quran</a>
-<a href="#kiblat">🧭 Kiblat</a><a href="#artikel">📰 Artikel</a>
+<a href="#adzan">🕐 Jadwal Adzan</a><a href="#agendaAdmin">🗓️ Agenda</a><a href="#artikel">📰 Artikel</a>
 <a href="https://farizgenz.github.io/farizgenz/">🏠 farizgenz</a>
 <a href="admin.html">👤 Admin</a>
 </nav></header>
@@ -79,7 +88,23 @@ footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 <p class="note">Metode perhitungan Kemenag RI (Aladhan), update otomatis tiap hari &amp; mengikuti lokasi.</p>
 </div></section>
 
-<section id="agenda"><h2>✅ Agenda Sholat Hari Ini</h2>
+<section id="agendaAdmin"><h2>🗓️ Agenda Religizz</h2>
+<div class="card" id="agendaAdminList"><p class="note">⏳ Memuat agenda…</p></div></section>
+
+<section id="artikel"><h2>📰 Artikel</h2>
+<div class="card" id="artikelList"><p class="note">⏳ Memuat artikel…</p></div></section>
+</main>
+<footer>🕌 Religizz · bagian dari farizgenz</footer>
+
+<div id="fabPilihan">
+<button type="button" data-fitur="agenda">✅ Agenda Sholat</button>
+<button type="button" data-fitur="quran">📖 Quran Digital</button>
+<button type="button" data-fitur="kiblat">🧭 Arah Kiblat</button>
+</div>
+<div class="fab-menu"><button id="fabMenuBtn" type="button" aria-label="Menu Religizz">🕌</button><span>Menu</span></div>
+<div id="panelFitur"><div class="panel-isi">
+<button type="button" id="panelTutup" aria-label="Tutup">✕</button>
+<div id="view-agenda" hidden><section id="agenda"><h2>✅ Agenda Sholat Hari Ini</h2>
 <div class="card">
 <p class="note" id="agendaTanggal"></p>
 <div id="agendaList"></div>
@@ -87,7 +112,8 @@ footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 <p class="note">Centang tersimpan di perangkat ini dan reset otomatis tiap hari.</p>
 </div></section>
 
-<section id="quran"><h2>📖 Quran Digital</h2>
+</div>
+<div id="view-quran" hidden><section id="quran"><h2>📖 Quran Digital</h2>
 <div class="card">
 <div class="clearx-wrap" style="margin-bottom:12px"><input id="cariSurah" placeholder="🔍 Cari nama surah…"></div>
 <div class="surah-list" id="surahList"><p class="note">⏳ Memuat daftar surah…</p></div>
@@ -95,7 +121,8 @@ footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 <p class="note">Teks Arab, latin, terjemahan Indonesia &amp; tajwid berwarna dari API AlQuran Cloud. Warna tajwid: <span style="color:#c0392b;font-weight:800">merah = mad</span>, <span style="color:#1e7a46;font-weight:800">hijau = ghunnah/idgham</span>, <span style="color:#2563eb;font-weight:800">biru = qalqalah</span>, <span style="color:#9333ea;font-weight:800">ungu = ikhfa</span>.</p>
 </div></section>
 
-<section id="kiblat"><h2>🧭 Penunjuk Arah Kiblat</h2>
+</div>
+<div id="view-kiblat" hidden><section id="kiblat"><h2>🧭 Penunjuk Arah Kiblat</h2>
 <div class="card" style="text-align:center">
 <div id="kompas"><div id="jarum"></div></div>
 <p style="font-weight:800;font-size:1.2rem" id="kiblatInfo">Menghitung arah kiblat…</p>
@@ -103,10 +130,8 @@ footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 <p class="note">Panah menunjuk arah Kaaba dari lokasimu. Di HP, aktifkan kompas lalu putar badan sampai 🕋 di atas.</p>
 </div></section>
 
-<section id="artikel"><h2>📰 Artikel</h2>
-<div class="card" id="artikelList"><p class="note">⏳ Memuat artikel…</p></div></section>
-</main>
-<footer>🕌 Religizz · bagian dari farizgenz</footer>
+</div>
+</div></div>
 
 <div id="overlayAdzan"><div class="card" style="max-width:380px;width:100%;text-align:center;position:relative">
 <button type="button" id="adzanClose" aria-label="Tutup" style="position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:50%;background:#f7ead0;color:#8a6508;font-weight:800">✕</button>
@@ -174,18 +199,24 @@ $("btnKota").onclick=async()=>{
 // Agenda sholat
 function kunciHari(){const d=new Date();return "religizzAgenda-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
 function bacaAgenda(){try{return JSON.parse(localStorage.getItem(kunciHari())||"{}");}catch(e){return{};}}
+const SUNNAH=[["tahajud","Tahajud"],["witir","Witir"],["qabliyahSubuh","Qabliyah Subuh"],["dhuha","Dhuha"],["qabliyahDzuhur","Qabliyah Dzuhur"],["badiyahDzuhur","Ba'diyah Dzuhur"],["qabliyahAshar","Qabliyah Ashar"],["qabliyahMaghrib","Qabliyah Maghrib"],["badiyahMaghrib","Ba'diyah Maghrib"],["qabliyahIsya","Qabliyah Isya"],["badiyahIsya","Ba'diyah Isya"],["tahiyatulMasjid","Tahiyatul Masjid"],["istikharah","Istikharah"],["hajat","Hajat"],["taubat","Taubat"],["tasbih","Tasbih"]];
+function barisAgenda(k,nama,jam,data){
+  const v=data[k]||{};
+  return '<div class="agenda-item"><input type="checkbox" data-agenda="'+k+'"'+(v.sudah?" checked":"")+' aria-label="Sudah sholat '+nama+'">'
+  +'<span class="nama">'+nama+(jam?' <span class="note">'+jam+'</span>':"")+'</span>'
+  +'<span class="pilih"><button type="button" data-cara="'+k+':berjamaah" class="'+(v.cara==="berjamaah"?"on":"")+'">👥 Berjamaah</button>'
+  +'<button type="button" data-cara="'+k+':sendiri" class="'+(v.cara==="sendiri"?"on":"")+'">🧍 Sendiri</button></span></div>';
+}
 function paintAgenda(){
   const data=bacaAgenda();
   $("agendaTanggal").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  $("agendaList").innerHTML=WAJIB.map(k=>{
-    const v=data[k]||{};
-    return '<div class="agenda-item"><input type="checkbox" data-agenda="'+k+'"'+(v.sudah?" checked":"")+' aria-label="Sudah sholat '+NAMA[k]+'">'
-    +'<span class="nama">'+NAMA[k]+' <span class="note">'+(jadwal[k]||"")+'</span></span>'
-    +'<span class="pilih"><button type="button" data-cara="'+k+':berjamaah" class="'+(v.cara==="berjamaah"?"on":"")+'">👥 Berjamaah</button>'
-    +'<button type="button" data-cara="'+k+':sendiri" class="'+(v.cara==="sendiri"?"on":"")+'">🧍 Sendiri</button></span></div>';
-  }).join("");
+  $("agendaList").innerHTML='<h3 style="color:#1e7a46;margin:6px 0">Sholat Wajib</h3>'
+    +WAJIB.map(k=>barisAgenda(k,NAMA[k],jadwal[k]||"",data)).join("")
+    +'<h3 style="color:#1e7a46;margin:18px 0 6px">Sholat Sunnah</h3>'
+    +SUNNAH.map(([k,nama])=>barisAgenda(k,nama,"",data)).join("");
   const selesai=WAJIB.filter(k=>data[k]&&data[k].sudah).length;
-  $("agendaRingkas").textContent="Sudah "+selesai+" dari 5 sholat wajib hari ini"+(selesai===5?" — masya Allah, lengkap! 🌟":"");
+  const sunnahSelesai=SUNNAH.filter(([k])=>data[k]&&data[k].sudah).length;
+  $("agendaRingkas").textContent="Wajib "+selesai+" dari 5 · Sunnah "+sunnahSelesai+" dari "+SUNNAH.length+" hari ini"+(selesai===5?" — masya Allah, wajib lengkap! 🌟":"");
   document.querySelectorAll("[data-agenda]").forEach(c=>c.onchange=()=>{const d=bacaAgenda();d[c.dataset.agenda]=Object.assign({},d[c.dataset.agenda],{sudah:c.checked});localStorage.setItem(kunciHari(),JSON.stringify(d));paintAgenda();});
   document.querySelectorAll("[data-cara]").forEach(b=>b.onclick=()=>{const[k,cara]=b.dataset.cara.split(":");const d=bacaAgenda();d[k]=Object.assign({},d[k],{cara:cara,sudah:true});localStorage.setItem(kunciHari(),JSON.stringify(d));paintAgenda();});
 }
@@ -276,6 +307,23 @@ async function bukaSurah(no){
 // Artikel dari Firebase religizz node religizzSite
 try{
   firebase.initializeApp({"apiKey": "AIzaSyDNIrnpUe_GAvkrS-jm2Vk01tlwcUENnTk", "authDomain": "religizz.firebaseapp.com", "databaseURL": "https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "religizz", "storageBucket": "religizz.firebasestorage.app", "messagingSenderId": "525199010299", "appId": "1:525199010299:web:dce3d0a166ee8a2596c35e"});
+  firebase.database().ref("religizzSite/settings").on("value",snap=>{
+    const v=snap.val()||{};
+    if(v.logo){$("logoImg").src=v.logo;$("logoImg").style.display="inline-block";$("logoTeks").style.display="none";}
+    if(v.favicon)$("faviconLink").href=v.favicon;
+  });
+  firebase.database().ref("religizzSite/agenda").on("value",snap=>{
+    const v=snap.val()||{};
+    const items=Object.values(v).sort((a,b)=>String(a.tanggal||"").localeCompare(String(b.tanggal||"")));
+    $("agendaAdminList").innerHTML=items.length?items.map(a=>{
+      const t=a.tanggal?new Date(a.tanggal):null;
+      const waktu=t&&!isNaN(t)?t.toLocaleString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit"}).replace(".",":")+" WIB":"";
+      return '<div class="agenda-admin-item"><h3 style="margin:0 0 4px;color:#8a6508">'+esc(a.judul)+'</h3>'
+      +(a.kategori?'<span class="chip">'+esc(a.kategori)+'</span> ':"")
+      +(waktu?'<span class="note">🗓️ '+waktu+'</span>':"")
+      +(a.keterangan?'<div style="white-space:pre-wrap;margin-top:6px">'+esc(a.keterangan)+'</div>':"")+'</div>';
+    }).join(""):'<p class="note">Belum ada agenda dari admin Religizz.</p>';
+  },()=>{$("agendaAdminList").innerHTML='<p class="note">Agenda belum bisa dimuat.</p>';});
   firebase.database().ref("religizzSite/articles").on("value",snap=>{
     const v=snap.val()||{};const items=Object.values(v).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
     $("artikelList").innerHTML=items.length?items.map(a=>'<article class="artikel"><h3>'+esc(a.judul)+'</h3>'
@@ -293,6 +341,18 @@ document.querySelectorAll("input").forEach(inp=>{
   inp.addEventListener("input",()=>b.style.display=inp.value?"flex":"none");
   b.onclick=()=>{inp.value="";b.style.display="none";inp.dispatchEvent(new Event("input"));inp.focus();};
 });
+// Tombol melayang seperti farizgenz
+$("fabMenuBtn").onclick=()=>{const f=$("fabPilihan");f.style.display=f.style.display==="flex"?"none":"flex";};
+document.querySelectorAll("[data-fitur]").forEach(b=>b.onclick=()=>{
+  $("fabPilihan").style.display="none";
+  ["agenda","quran","kiblat"].forEach(v=>$("view-"+v).hidden=v!==b.dataset.fitur);
+  $("panelFitur").style.display="block";document.body.style.overflow="hidden";
+  if(b.dataset.fitur==="agenda")paintAgenda();
+});
+function tutupPanel(){$("panelFitur").style.display="none";document.body.style.overflow="";}
+$("panelTutup").onclick=tutupPanel;
+$("panelFitur").onclick=e=>{if(e.target===$("panelFitur"))tutupPanel();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")tutupPanel();});
 muatJadwal();muatSurah();paintAgenda();
 if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{lat=p.coords.latitude;lon=p.coords.longitude;namaLokasi="Lokasi saya ("+lat.toFixed(3)+", "+lon.toFixed(3)+")";muatJadwal();},()=>{});
 </script></body></html>

@@ -57,6 +57,17 @@ footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 #panelTutup{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:#f7ead0;color:#8a6508;font-weight:800;font-size:1.05rem;z-index:2}
 .agenda-admin-item{padding:14px 4px;border-bottom:1px solid #f3e3ae}
 .chip{display:inline-block;padding:3px 12px;border-radius:999px;background:#eaf6ec;color:#1e7a46;font-weight:800;font-size:.82rem;border:1px solid #bfe3cc}
+.status-sholat{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:999px;font-weight:800;border:1.5px solid #ecd28a;background:#fff8e6;color:#8a6508}
+.status-sholat.berjamaah{background:#eaf6ec;color:#1e7a46;border-color:#1e7a46}
+.status-sholat.sendiri{background:#fff3d6;color:#8a6508;border-color:#d4a017}
+.status-sholat.tidak{background:#fdecec;color:#b42318;border-color:#f0a8a0}
+.status-sholat.kosong{background:#f3f0e6;color:#8a7a4a;border-style:dashed}
+#agendaList{max-height:56dvh;overflow-y:auto;padding-right:6px}
+html[data-tema="gelap"] .status-sholat{background:#262115;color:#e8c96a;border-color:#6b5207}
+html[data-tema="gelap"] .status-sholat.berjamaah{background:#17301f;color:#4ade80;border-color:#1e7a46}
+html[data-tema="gelap"] .status-sholat.sendiri{background:#2a2110;color:#e8c96a;border-color:#d4a017}
+html[data-tema="gelap"] .status-sholat.tidak{background:#3a1712;color:#fda29b;border-color:#b42318}
+html[data-tema="gelap"] .status-sholat.kosong{background:#1d1a10;color:#cbbd8f}
 @media(max-width:760px){nav{margin-left:0}.arab{font-size:1.55rem}}
 </style>
 <script>try{if(localStorage.getItem("religizzTema")==="gelap")document.documentElement.dataset.tema="gelap";}catch(e){}</script>
@@ -119,12 +130,18 @@ footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 <div class="fab-menu"><button id="fabMenuBtn" type="button" aria-label="Menu Religizz">🕌</button></div>
 <div id="panelFitur"><div class="panel-isi">
 <button type="button" id="panelTutup" aria-label="Tutup">✕</button>
-<div id="view-agenda" hidden><section id="agenda"><h2>✅ Agenda Sholat Hari Ini</h2>
+<div id="view-agenda" hidden><section id="agenda"><h2>✅ Agenda Sholat</h2>
 <div class="card">
+<div class="row" style="margin-bottom:6px">
+<button class="btn ghost" id="agendaPrev" type="button" aria-label="Tanggal sebelumnya">‹</button>
+<input type="date" id="agendaTanggalPilih" style="flex:1;min-width:170px" aria-label="Pilih tanggal agenda sholat">
+<button class="btn ghost" id="agendaNext" type="button" aria-label="Tanggal berikutnya">›</button>
+<button class="btn" id="agendaHariIni" type="button">Hari Ini</button>
+</div>
 <p class="note" id="agendaTanggal"></p>
-<div id="agendaList"></div>
-<p class="note" id="agendaRingkas"></p>
-<p class="note">Centang tersimpan di perangkat ini dan reset otomatis tiap hari.</p>
+<div id="agendaList"><p class="note">⏳ Memuat agenda sholat…</p></div>
+<p class="note" id="agendaRingkas" style="font-weight:800"></p>
+<p class="note">Hasil ini diisi oleh admin Religizz. Pilih tanggal lain untuk melihat riwayat — kelihatan sholat yang berjamaah, sendiri, tidak sholat, atau belum diisi.</p>
 </div></section>
 
 </div>
@@ -211,30 +228,54 @@ $("btnKota").onclick=async()=>{
   $("lokasiInfo").textContent="📍 "+kota;paintJadwal();paintAgenda();}
   catch(e){alert("Kota tidak ditemukan, coba nama kota lain.");}
 };
-// Agenda sholat
-function kunciHari(){const d=new Date();return "religizzAgenda-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
-function bacaAgenda(){try{return JSON.parse(localStorage.getItem(kunciHari())||"{}");}catch(e){return{};}}
+// Agenda sholat: hasil input admin (religizzSite/sholat/{YYYY-MM-DD})
 const SUNNAH=[["tahajud","Tahajud"],["witir","Witir"],["qabliyahSubuh","Qabliyah Subuh"],["dhuha","Dhuha"],["qabliyahDzuhur","Qabliyah Dzuhur"],["badiyahDzuhur","Ba'diyah Dzuhur"],["qabliyahAshar","Qabliyah Ashar"],["qabliyahMaghrib","Qabliyah Maghrib"],["badiyahMaghrib","Ba'diyah Maghrib"],["qabliyahIsya","Qabliyah Isya"],["badiyahIsya","Ba'diyah Isya"],["tahiyatulMasjid","Tahiyatul Masjid"],["istikharah","Istikharah"],["hajat","Hajat"],["taubat","Taubat"],["tasbih","Tasbih"]];
+const LABEL_STATUS={berjamaah:"👥 Berjamaah",sendiri:"🧍 Sendiri",tidak:"❌ Tidak Sholat"};
+function tglISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+let agendaTgl=tglISO(new Date()),sholatData=null,sholatRef=null,dbSholat=null;
 function barisAgenda(k,nama,jam,data){
-  const v=data[k]||{};
-  return '<div class="agenda-item"><input type="checkbox" data-agenda="'+k+'"'+(v.sudah?" checked":"")+' aria-label="Sudah sholat '+nama+'">'
-  +'<span class="nama">'+nama+(jam?' <span class="note">'+jam+'</span>':"")+'</span>'
-  +'<span class="pilih"><button type="button" data-cara="'+k+':berjamaah" class="'+(v.cara==="berjamaah"?"on":"")+'">👥 Berjamaah</button>'
-  +'<button type="button" data-cara="'+k+':sendiri" class="'+(v.cara==="sendiri"?"on":"")+'">🧍 Sendiri</button></span></div>';
+  const st=data&&data[k]&&data[k].status;
+  const chip=st&&LABEL_STATUS[st]
+    ?'<span class="status-sholat '+st+'">'+LABEL_STATUS[st]+'</span>'
+    :'<span class="status-sholat kosong">— Belum diisi</span>';
+  return '<div class="agenda-item"><span class="nama">'+nama+(jam?' <span class="note">'+jam+'</span>':"")+'</span>'+chip+'</div>';
+}
+function ringkasSholat(keys,data){
+  const c={berjamaah:0,sendiri:0,tidak:0};
+  keys.forEach(k=>{const st=data&&data[k]&&data[k].status;if(c[st]!=null)c[st]++;});
+  const terisi=c.berjamaah+c.sendiri+c.tidak;
+  return terisi+" dari "+keys.length+" terisi (👥 "+c.berjamaah+" · 🧍 "+c.sendiri+" · ❌ "+c.tidak+")";
 }
 function paintAgenda(){
-  const data=bacaAgenda();
-  $("agendaTanggal").textContent=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const inp=$("agendaTanggalPilih");if(inp&&inp.value!==agendaTgl)inp.value=agendaTgl;
+  const d=new Date(agendaTgl+"T00:00:00");
+  $("agendaTanggal").textContent=d.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})
+    +(agendaTgl===tglISO(new Date())?" (hari ini)":"");
+  const data=sholatData||{};
+  const hariIni=agendaTgl===tglISO(new Date());
   $("agendaList").innerHTML='<h3 style="color:#1e7a46;margin:6px 0">Sholat Wajib</h3>'
-    +WAJIB.map(k=>barisAgenda(k,NAMA[k],jadwal[k]||"",data)).join("")
+    +WAJIB.map(k=>barisAgenda(k,NAMA[k],hariIni?(jadwal[k]||""):"",data)).join("")
     +'<h3 style="color:#1e7a46;margin:18px 0 6px">Sholat Sunnah</h3>'
     +SUNNAH.map(([k,nama])=>barisAgenda(k,nama,"",data)).join("");
-  const selesai=WAJIB.filter(k=>data[k]&&data[k].sudah).length;
-  const sunnahSelesai=SUNNAH.filter(([k])=>data[k]&&data[k].sudah).length;
-  $("agendaRingkas").textContent="Wajib "+selesai+" dari 5 · Sunnah "+sunnahSelesai+" dari "+SUNNAH.length+" hari ini"+(selesai===5?" — masya Allah, wajib lengkap! 🌟":"");
-  document.querySelectorAll("[data-agenda]").forEach(c=>c.onchange=()=>{const d=bacaAgenda();d[c.dataset.agenda]=Object.assign({},d[c.dataset.agenda],{sudah:c.checked});localStorage.setItem(kunciHari(),JSON.stringify(d));paintAgenda();});
-  document.querySelectorAll("[data-cara]").forEach(b=>b.onclick=()=>{const[k,cara]=b.dataset.cara.split(":");const d=bacaAgenda();d[k]=Object.assign({},d[k],{cara:cara,sudah:true});localStorage.setItem(kunciHari(),JSON.stringify(d));paintAgenda();});
+  $("agendaRingkas").textContent="Wajib "+ringkasSholat(WAJIB,data)+" · Sunnah "+ringkasSholat(SUNNAH.map(x=>x[0]),data)
+    +(sholatData?"":" — admin belum mengisi tanggal ini.");
 }
+function dengarSholat(){
+  if(!dbSholat)return;
+  if(sholatRef)sholatRef.off();
+  sholatData=null;paintAgenda();
+  sholatRef=dbSholat.ref("religizzSite/sholat/"+agendaTgl);
+  sholatRef.on("value",snap=>{sholatData=snap.val();paintAgenda();},
+    ()=>{$("agendaList").innerHTML='<p class="note">Agenda sholat belum bisa dimuat.</p>';});
+}
+function geserAgenda(hari){
+  const d=new Date(agendaTgl+"T00:00:00");d.setDate(d.getDate()+hari);
+  agendaTgl=tglISO(d);dengarSholat();paintAgenda();
+}
+$("agendaTanggalPilih").onchange=e=>{if(e.target.value){agendaTgl=e.target.value;dengarSholat();paintAgenda();}};
+$("agendaPrev").onclick=()=>geserAgenda(-1);
+$("agendaNext").onclick=()=>geserAgenda(1);
+$("agendaHariIni").onclick=()=>{agendaTgl=tglISO(new Date());dengarSholat();paintAgenda();};
 // Suara + getar adzan
 let audioCtx=null,getarTimer=null,suaraTimer=null,adzanTerakhir="";
 function bunyiSekali(){
@@ -322,6 +363,7 @@ async function bukaSurah(no){
 // Artikel dari Firebase religizz node religizzSite
 try{
   firebase.initializeApp({"apiKey": "AIzaSyDNIrnpUe_GAvkrS-jm2Vk01tlwcUENnTk", "authDomain": "religizz.firebaseapp.com", "databaseURL": "https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "religizz", "storageBucket": "religizz.firebasestorage.app", "messagingSenderId": "525199010299", "appId": "1:525199010299:web:dce3d0a166ee8a2596c35e"});
+  dbSholat=firebase.database();dengarSholat();
   firebase.database().ref("religizzSite/settings").on("value",snap=>{
     const v=snap.val()||{};
     if(v.logo){$("logoImg").src=v.logo;const hl=$("heroLogo");if(hl)hl.src=v.logo;}

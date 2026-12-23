@@ -343,19 +343,25 @@ function notifSistem(judul,isi){
   else{try{new Notification("🕌 Religizz",{body:isi||judul});}catch(e){}}
 }
 window.notifSistem=notifSistem;
+let audioAdzan=null;
 function mulaiAlarm(judul){
   $("adzanJudul").textContent=judul;$("overlayAdzan").style.display="flex";
-  bunyiSekali();clearInterval(suaraTimer);suaraTimer=setInterval(bunyiSekali,4000);
+  try{
+    audioAdzan=audioAdzan||new Audio("https://cdn.aladhan.com/audio/adhans/a9.mp3");
+    audioAdzan.loop=true;audioAdzan.currentTime=0;
+    audioAdzan.play().catch(()=>{bunyiSekali();clearInterval(suaraTimer);suaraTimer=setInterval(bunyiSekali,4000);});
+  }catch(e){bunyiSekali();clearInterval(suaraTimer);suaraTimer=setInterval(bunyiSekali,4000);}
   if(navigator.vibrate){navigator.vibrate([800,300,800,300,800]);clearInterval(getarTimer);getarTimer=setInterval(()=>navigator.vibrate([800,300,800,300,800]),3200);}
   notifSistem(judul);
 }
 function berhentiAlarm(){
   $("overlayAdzan").style.display="none";
   clearInterval(suaraTimer);clearInterval(getarTimer);
+  if(audioAdzan){audioAdzan.pause();audioAdzan.currentTime=0;}
   if(navigator.vibrate)navigator.vibrate(0);
 }
 $("adzanClose").onclick=berhentiAlarm;$("adzanOk").onclick=berhentiAlarm;
-$("btnTes").onclick=()=>mulaiAlarm("Tes suara & getar adzan");
+$("btnTes").onclick=()=>mulaiAlarm("Tes suara adzan syahdu & getar");
 // Buka kunci suara setelah interaksi pertama (browser memblokir suara sebelum ada ketukan)
 document.addEventListener("pointerdown",function bukaSuara(){
   try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();}catch(e){}

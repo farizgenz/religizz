@@ -613,6 +613,10 @@ async function shareAyat(a){
   try{
     const blob=await gambarAyat(a);
     const file=new File([blob],"religizz-"+surahAktif.nama.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-ayat-"+a.no+".png",{type:"image/png"});
+    // otomatis terunduh juga, supaya bisa dibagikan manual ke semua sosmed termasuk WA
+    const urlUnduh=URL.createObjectURL(blob);const linkUnduh=document.createElement("a");
+    linkUnduh.href=urlUnduh;linkUnduh.download=file.name;document.body.appendChild(linkUnduh);linkUnduh.click();linkUnduh.remove();
+    setTimeout(()=>URL.revokeObjectURL(urlUnduh),4000);
     const teks=a.arab+"\n\n"+a.arti+"\n\n(QS. "+surahAktif.nama+" : "+a.no+") — Religizz";
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       await navigator.share({files:[file],title:"QS. "+surahAktif.nama+" : "+a.no,text:teks});
@@ -659,16 +663,11 @@ async function gambarAyat(a){
     if(src){
       const img=new Image();
       await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=src;});
-      ctx.save();ctx.globalAlpha=.28;
-      const ukuran=340;ctx.drawImage(img,(1080-ukuran)/2,(1080-ukuran)/2,ukuran,ukuran);
-      ctx.restore();
-      ctx.save();ctx.globalAlpha=.95;
-      ctx.drawImage(img,540-55,1080-190,110,110);
+      ctx.save();ctx.globalAlpha=.98;
+      const ukuran=230;ctx.drawImage(img,540-ukuran/2,1080-ukuran-56,ukuran,ukuran);
       ctx.restore();
     }
   }catch(e){}
-  ctx.fillStyle="#8a6508";ctx.font="800 40px Georgia,serif";
-  ctx.fillText("🕌 Religizz",540,1010);
   return new Promise(res=>c.toBlob(res,"image/png"));
 }
 const tafsirCache={};

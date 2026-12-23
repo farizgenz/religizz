@@ -493,7 +493,7 @@ html[data-tema="gelap"] .chip{background:#17301f;color:#4ade80;border-color:#1e7
 </script>
 <script id="logoWebJs">
 fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings/logo.json").then(r=>r.json()).then(logo=>{
- if(logo){var img=document.getElementById("logoImg");if(img)img.src=logo;}
+ if(logo){var img=document.getElementById("logoImg");if(img)img.src=logo;var h=document.getElementById("heroLogo");if(h)h.src=logo;}
 }).catch(function(){});
 fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings/favicon.json").then(r=>r.json()).then(f=>{
  if(f){var l=document.getElementById("faviconLink");if(l)l.href=f;}

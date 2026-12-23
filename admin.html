@@ -55,6 +55,13 @@ input,textarea,select{width:100%;padding:12px 15px;border:1.5px solid #ecd28a;bo
 <p class="note" id="sholatRingkas" style="font-weight:800"></p>
 <div class="msg" id="sholatMsg"></div></div>
 
+<div class="card"><h2 style="color:#8a6508;margin-top:0">🔔 Notifikasi Push Adzan</h2>
+<p class="note">Agar notifikasi adzan tetap masuk meski web ditutup / layar HP mati. Ambil kunci publik VAPID dari Firebase Console project <b>religizz</b> → ⚙️ Project settings → Cloud Messaging → Web Push certificates → Generate key pair, lalu tempel kunci publiknya di sini dan simpan. Setelah itu buka web publik Religizz dan ketuk 🔔 di tiap HP yang mau menerima push.</p>
+<label>Kunci VAPID publik</label>
+<input id="vapidKey" placeholder="Tempel kunci VAPID di sini" autocomplete="off">
+<button class="btn" id="vapidSave" type="button">💾 Simpan Kunci VAPID</button>
+<div class="msg" id="vapidMsg"></div>
+<p class="note" id="pushTokenInfo">Perangkat terdaftar push: memuat…</p></div>
 <div class="card"><h2 style="color:#8a6508;margin-top:0">🖼️ Logo &amp; Favicon Religizz</h2>
 <label>Logo web (PNG transparan dipertahankan, HD)</label><input id="inLogo" type="file" accept="image/*">
 <img id="logoPreview" alt="" style="display:none;max-height:90px;margin-top:10px">
@@ -122,7 +129,7 @@ auth.onAuthStateChanged(u=>{
   const ok=u&&u.email===ADMIN;
   $("loginCard").hidden=!!ok;$("panel").hidden=!ok;$("btnProfil").hidden=!ok;
   if(u&&!ok)$("loginMsg").textContent="Akun "+u.email+" bukan admin Religizz.";
-  if(ok){$("profilEmail").textContent=u.email;muatArtikel();muatAgendaAdmin();muatSholatAdmin();}
+  if(ok){$("profilEmail").textContent=u.email;muatArtikel();muatAgendaAdmin();muatSholatAdmin();muatVapid();}
 });
 $("btnProfil").onclick=()=>$("popupProfil").style.display="flex";
 $("profilX").onclick=()=>$("popupProfil").style.display="none";
@@ -286,6 +293,19 @@ $("sholatPrev").onclick=()=>geserSholatAdmin(-1);
 $("sholatNext").onclick=()=>geserSholatAdmin(1);
 $("sholatHariIni").onclick=()=>{sholatTgl=tglISOAdmin(new Date());muatSholatAdmin();};
 paintSholatAdmin();
+function muatVapid(){
+  db.ref("religizzSite/vapidKey").once("value").then(s=>{if(s.val())$("vapidKey").value=s.val();}).catch(()=>{});
+  db.ref("religizzSite/pushTokens").on("value",snap=>{
+    const v=snap.val()||{};const n=Object.keys(v).length;
+    $("pushTokenInfo").textContent="Perangkat terdaftar push: "+n+" perangkat"+(n?" — push adzan dikirim ke perangkat ini meski web ditutup.":" — belum ada; buka web publik Religizz lalu ketuk 🔔.");
+  },e=>{$("pushTokenInfo").textContent="Daftar perangkat push belum bisa dibaca: "+e.message;});
+}
+$("vapidSave").onclick=async()=>{
+  const v=$("vapidKey").value.trim();
+  if(!v)return $("vapidMsg").textContent="Tempel kunci VAPID dulu.";
+  try{await db.ref("religizzSite/vapidKey").set(v);$("vapidMsg").textContent="Kunci VAPID tersimpan ✓ Sekarang buka web publik Religizz dan ketuk 🔔 di tiap HP.";}
+  catch(e){$("vapidMsg").textContent="Gagal menyimpan: "+e.message;}
+};
 document.querySelectorAll(".clearx-wrap input,.clearx-wrap textarea").forEach(inp=>{
   const b=document.createElement("button");b.type="button";b.className="clearx-btn";b.textContent="✕";b.style.display="none";
   if(inp.tagName==="TEXTAREA"){b.style.top="12px";b.style.transform="none";}

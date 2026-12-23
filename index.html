@@ -283,9 +283,9 @@ async function bukaSurah(no){
     $("quranIsi").scrollIntoView({behavior:"smooth"});
   }catch(e){$("quranIsi").innerHTML='<p class="note">Gagal memuat surah, coba lagi.</p>';}
 }
-// Artikel dari Firebase agenda-fariz node religizzSite
+// Artikel dari Firebase religizz node religizzSite
 try{
-  firebase.initializeApp({"apiKey": "AIzaSyCf0R9CFk5Xh7e37PLV_urUFKAmqI3WGmc", "authDomain": "agenda-fariz.firebaseapp.com", "databaseURL": "https://agenda-fariz-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "agenda-fariz", "storageBucket": "agenda-fariz.firebasestorage.app", "messagingSenderId": "1026996602407", "appId": "1:1026996602407:web:785f5477ea5601e364f002"});
+  firebase.initializeApp({"apiKey": "AIzaSyDNIrnpUe_GAvkrS-jm2Vk01tlwcUENnTk", "authDomain": "religizz.firebaseapp.com", "databaseURL": "https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "religizz", "storageBucket": "religizz.firebasestorage.app", "messagingSenderId": "525199010299", "appId": "1:525199010299:web:dce3d0a166ee8a2596c35e"});
   firebase.database().ref("religizzSite/articles").on("value",snap=>{
     const v=snap.val()||{};const items=Object.values(v).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
     $("artikelList").innerHTML=items.length?items.map(a=>'<article class="artikel"><h3>'+esc(a.judul)+'</h3>'

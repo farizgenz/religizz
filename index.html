@@ -72,7 +72,7 @@ footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 <button id="btnTema" type="button" aria-label="Mode gelap / terang" title="Mode gelap / terang">🌙</button>
 </div></header>
 <div class="hero">
-<h1>🕌 Religizz</h1>
+<h1 style="margin:0"><img id="heroLogo" alt="Logo Religizz" style="height:96px;width:auto;max-width:min(360px,85vw);object-fit:contain"></h1><script>document.getElementById("heroLogo").src=document.getElementById("logoImg").src;</script>
 <p id="lokasiInfo">Memuat lokasi &amp; jadwal adzan…</p>
 <div id="nextPrayer">Sholat berikutnya</div>
 <div id="countdown">--:--:--</div>
@@ -189,7 +189,7 @@ function berikutnya(){
 }
 function paintJadwal(){
   const nx=berikutnya();
-  $("jadwalGrid").innerHTML=URUT.map(k=>'<div class="sholat'+(NAMA[k]===nx.nama?" berikutnya":"")+'"><div>'+NAMA[k]+'</div><b>'+jadwal[k]+'</b></div>').join("");
+  $("jadwalGrid").innerHTML=URUT.map(k=>'<div class="sholat'+((NAMA[k]===nx.nama||(nx.nama==="Subuh (besok)"&&k==="Fajr"))?" berikutnya":"")+'"><div>'+NAMA[k]+'</div><b>'+jadwal[k]+'</b></div>').join("");
 }
 setInterval(()=>{
   if(!jadwal.Fajr)return;
@@ -324,7 +324,7 @@ try{
   firebase.initializeApp({"apiKey": "AIzaSyDNIrnpUe_GAvkrS-jm2Vk01tlwcUENnTk", "authDomain": "religizz.firebaseapp.com", "databaseURL": "https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "religizz", "storageBucket": "religizz.firebasestorage.app", "messagingSenderId": "525199010299", "appId": "1:525199010299:web:dce3d0a166ee8a2596c35e"});
   firebase.database().ref("religizzSite/settings").on("value",snap=>{
     const v=snap.val()||{};
-    if(v.logo){$("logoImg").src=v.logo;}
+    if(v.logo){$("logoImg").src=v.logo;const hl=$("heroLogo");if(hl)hl.src=v.logo;}
     if(v.favicon)$("faviconLink").href=v.favicon;
   });
   firebase.database().ref("religizzSite/agenda").on("value",snap=>{
@@ -493,7 +493,7 @@ html[data-tema="gelap"] .chip{background:#17301f;color:#4ade80;border-color:#1e7
 </script>
 <script id="logoWebJs">
 fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings/logo.json").then(r=>r.json()).then(logo=>{
- if(logo){var img=document.getElementById("logoImg");if(img)img.src=logo;}
+ if(logo){var img=document.getElementById("logoImg");if(img)img.src=logo;var h=document.getElementById("heroLogo");if(h)h.src=logo;}
 }).catch(function(){});
 fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings/favicon.json").then(r=>r.json()).then(f=>{
  if(f){var l=document.getElementById("faviconLink");if(l)l.href=f;}

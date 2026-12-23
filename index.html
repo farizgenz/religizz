@@ -2,6 +2,13 @@
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Religizz — Jadwal Adzan, Quran Digital, Kiblat</title>
 <meta name="theme-color" content="#b8860b">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Religizz">
+<link rel="apple-touch-icon" href="icon.svg">
+
 <link rel="icon" id="faviconLink" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%23fffaf0%22/><text x=%2250%22 y=%2274%22 font-size=%2264%22 text-anchor=%22middle%22>🕌</text></svg>">
 <style>
 *{box-sizing:border-box}html,body{overflow-x:clip}
@@ -354,8 +361,16 @@ document.addEventListener("pointerdown",function bukaSuara(){
   document.removeEventListener("pointerdown",bukaSuara);
 });
 $("btnNotif").onclick=async()=>{
-  if(!("Notification"in window))return alert("Browser ini tidak mendukung notifikasi. Di iPhone: tambahkan Religizz ke Layar Utama dulu (Bagikan ⎋ → Tambahkan ke Layar Utama), lalu buka dari ikonnya dan ketuk 🔔 lagi.");
-  if(Notification.permission==="denied")return alert("Izin notifikasi ditolak browser. Aktifkan manual: ketuk ikon gembok/info di address bar → Izin situs → Notifikasi → Izinkan, lalu refresh Religizz dan ketuk 🔔 lagi.");
+  const ua=navigator.userAgent;
+  const ios=/iphone|ipad|ipod/i.test(ua);
+  const dariIkon=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if(!("Notification"in window)){
+    if(ios&&!dariIkon)return alert("Kamu membuka Religizz dari Safari biasa. Notifikasi iPhone hanya bisa dinyalakan dari aplikasi layar utama: ketuk Bagikan ⎋ → Tambahkan ke Layar Utama, lalu buka Religizz dari ikon barunya dan ketuk 🔔 lagi. Bila ikon lama sudah ada, hapus dulu ikonnya lalu tambah ulang.");
+    if(ios)return alert("iPhone ini belum mendukung notifikasi web. Perlu iOS 16.4 atau lebih baru, dan Religizz dibuka dari ikon Layar Utama. Cek Pengaturan → Umum → Pembaruan Perangkat Lunak.");
+    return alert("Browser ini tidak mendukung notifikasi. Coba Chrome di Android, lalu ketuk 🔔 lagi.");
+  }
+  if(ios&&!dariIkon)return alert("Buka Religizz dari ikon di Layar Utama dulu, bukan dari Safari. Bila ikonnya dibuat sebelum hari ini, hapus ikon lama, lalu Bagikan ⎋ → Tambahkan ke Layar Utama lagi, buka dari ikon baru, dan ketuk 🔔.");
+  if(Notification.permission==="denied")return alert(ios?"Izin notifikasi ditolak. Buka Pengaturan iPhone → Notifikasi → Religizz → Izinkan Notifikasi, lalu buka lagi dari ikon Layar Utama dan ketuk 🔔.":"Izin notifikasi ditolak browser. Aktifkan manual: ketuk ikon gembok/info di address bar → Izin situs → Notifikasi → Izinkan, lalu refresh Religizz dan ketuk 🔔 lagi.");
   try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")await audioCtx.resume();}catch(e){}
   const p=await Notification.requestPermission();
   if(p==="granted"){notifSistem("Notifikasi adzan aktif ✓","Religizz akan memberi tahu saat waktu sholat tiba.");alert("Notifikasi adzan & artikel baru dinyalakan ✓");}

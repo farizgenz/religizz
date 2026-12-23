@@ -99,7 +99,7 @@ html[data-tema="gelap"] .status-sholat.kosong{background:#1d1a10;color:#cbbd8f}
 <button class="btn" id="btnLokasi" type="button">📍 Pakai Lokasi Saya</button>
 <button class="btn ghost" id="btnNotif" type="button">🔔 Aktifkan Notifikasi Adzan</button>
 <button class="btn ghost" id="btnTes" type="button">▶️ Tes Suara &amp; Getar</button>
-</div></div>
+</div><p class="note" id="statusPush" style="margin-top:10px"></p></div>
 <main>
 <section id="ramadhan"><h2>🌙 Menuju Bulan Ramadhan</h2>
 <div class="card" style="text-align:center">
@@ -185,6 +185,7 @@ html[data-tema="gelap"] .status-sholat.kosong{background:#1d1a10;color:#cbbd8f}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=x=>String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
@@ -360,6 +361,38 @@ document.addEventListener("pointerdown",function bukaSuara(){
   try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();}catch(e){}
   document.removeEventListener("pointerdown",bukaSuara);
 });
+
+// Web Push FCM: notifikasi adzan tetap masuk meski web ditutup / layar HP mati.
+// Token + lokasi + zona waktu disimpan ke religizzSite/pushTokens; pengirim di
+// server Muse membaca jadwal adzan per koordinat lalu mengirim push tepat waktu.
+let pushTerdaftar=false;
+function setStatusPush(teks){const el=$("statusPush");if(el)el.textContent=teks;}
+async function daftarPushReligizz(beriTahu){
+  try{
+    if(!("serviceWorker" in navigator)||!firebase.messaging){setStatusPush("🔔 Push saat web tertutup belum didukung browser ini.");return false;}
+    if(!firebase.apps.length){setStatusPush("🔔 Push belum siap, coba ketuk 🔔 lagi sebentar lagi.");return false;}
+    const reg=swReg||await navigator.serviceWorker.register("sw.js");
+    const vapid=(await firebase.database().ref("religizzSite/vapidKey").once("value")).val();
+    if(!vapid){setStatusPush("🔔 Notifikasi di halaman ini aktif. Push saat web tertutup menunggu kunci VAPID dipasang admin Religizz.");if(beriTahu)alert("Notifikasi aktif ✓\n\nPush saat web tertutup/layar mati menunggu admin memasang kunci VAPID di Admin Religizz (kartu 🔔 Notifikasi Push). Setelah itu ketuk 🔔 lagi di sini.");return false;}
+    const token=await firebase.messaging().getToken({vapidKey:vapid,serviceWorkerRegistration:reg});
+    if(!token){setStatusPush("🔔 Token push belum didapat. Ketuk 🔔 lagi untuk mencoba.");return false;}
+    const key=token.replace(/[^A-Za-z0-9]/g,"").slice(-40);
+    await firebase.database().ref("religizzSite/pushTokens/"+key).set({
+      token:token,lat:lat,lon:lon,namaLokasi:namaLokasi,
+      tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"Asia/Jakarta"),
+      ua:navigator.userAgent.slice(0,120),at:Date.now()});
+    try{localStorage.setItem("religizzPushToken",token);}catch(e){}
+    pushTerdaftar=true;
+    setStatusPush("🔔 Push adzan AKTIF ✓ — tetap masuk meski web ditutup / layar HP mati.");
+    if(beriTahu)alert("Notifikasi push adzan aktif ✓\nReligizz akan memberi tahu saat waktu sholat tiba, meski web ditutup atau layar HP mati.");
+    return true;
+  }catch(e){
+    console.log("push religizz",e);
+    setStatusPush("🔔 Push saat web tertutup belum aktif: "+e.message+" (cek kunci VAPID + rules pushTokens, lalu ketuk 🔔 lagi).");
+    if(beriTahu)alert("Notifikasi di halaman ini aktif, tapi push saat web tertutup belum bisa: "+e.message+"\n\nAdmin perlu memasang kunci VAPID + rules pushTokens dulu, lalu ketuk 🔔 lagi di sini.");
+    return false;
+  }
+}
 $("btnNotif").onclick=async()=>{
   const ua=navigator.userAgent;
   const ios=/iphone|ipad|ipod/i.test(ua);
@@ -373,7 +406,7 @@ $("btnNotif").onclick=async()=>{
   if(Notification.permission==="denied")return alert(ios?"Izin notifikasi ditolak. Buka Pengaturan iPhone → Notifikasi → Religizz → Izinkan Notifikasi, lalu buka lagi dari ikon Layar Utama dan ketuk 🔔.":"Izin notifikasi ditolak browser. Aktifkan manual: ketuk ikon gembok/info di address bar → Izin situs → Notifikasi → Izinkan, lalu refresh Religizz dan ketuk 🔔 lagi.");
   try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")await audioCtx.resume();}catch(e){}
   const p=await Notification.requestPermission();
-  if(p==="granted"){notifSistem("Notifikasi adzan aktif ✓","Religizz akan memberi tahu saat waktu sholat tiba.");alert("Notifikasi adzan & artikel baru dinyalakan ✓");}
+  if(p==="granted"){notifSistem("Notifikasi adzan aktif ✓","Religizz akan memberi tahu saat waktu sholat tiba, meski web ditutup.");await daftarPushReligizz(true);}
   else alert("Izin notifikasi belum diberikan. Ketuk 🔔 lagi lalu pilih Izinkan, atau aktifkan lewat ikon gembok di address bar → Notifikasi → Izinkan.");
 };
 // Pemicu adzan: jendela 5 menit setelah waktu tiba (tidak terlewat saat tab tidur),
@@ -486,6 +519,7 @@ async function bukaSurah(no){
 try{
   firebase.initializeApp({"apiKey": "AIzaSyDNIrnpUe_GAvkrS-jm2Vk01tlwcUENnTk", "authDomain": "religizz.firebaseapp.com", "databaseURL": "https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "religizz", "storageBucket": "religizz.firebasestorage.app", "messagingSenderId": "525199010299", "appId": "1:525199010299:web:dce3d0a166ee8a2596c35e"});
   dbSholat=firebase.database();dengarSholat();
+  if(("Notification" in window)&&Notification.permission==="granted")daftarPushReligizz(false);
   firebase.database().ref("religizzSite/settings").on("value",snap=>{
     const v=snap.val()||{};
     if(v.logo){$("logoImg").src=v.logo;const hl=$("heroLogo");if(hl)hl.src=v.logo;}

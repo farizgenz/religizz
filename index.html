@@ -40,12 +40,18 @@ input,select,textarea{width:100%;padding:12px 15px;border:1.5px solid #ecd28a;bo
 .pilih button.on{background:#1e7a46;color:#fff;border-color:#1e7a46}
 input[type=checkbox]{width:24px;height:24px;accent-color:#1e7a46;flex:none}
 .surah-list{max-height:340px;overflow-y:auto;padding-right:6px}
-.surah-list button{display:flex;width:100%;height:52px;padding:0 14px;border:0;border-bottom:1px solid #f3e3ae;background:#fff;justify-content:space-between;font-weight:700;color:#3f3413}
+.surah-list button{display:flex;width:100%;min-height:58px;padding:8px 14px;border:0;border-bottom:1px solid #f3e3ae;background:#fff;align-items:center;gap:12px;font-weight:700;color:#3f3413;text-align:left;cursor:pointer}
+.surah-no{display:inline-flex;flex:none;width:34px;height:34px;border-radius:50%;background:#d4a017;color:#fff;font-weight:800;align-items:center;justify-content:center}
+.surah-info{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.surah-info small{font-weight:500;opacity:.68}
+.surah-arab{flex:none;font-size:1.25rem;color:#8a6508}
 .ayat{padding:18px 4px;border-bottom:1px solid #f3e3ae}
 .ayat-penanda{background:#fff8e1;border:1px solid #d4af37;border-radius:14px;padding-left:12px;padding-right:12px}
 .label-penanda{display:inline-block;margin-left:10px;background:#d4af37;color:#3f3413;font-weight:800;font-size:.78rem;padding:3px 10px;border-radius:999px;vertical-align:middle}
 .ayat-tools{display:flex;gap:8px;margin-top:12px}
-.ayat-tools button{width:42px;height:42px;border:1px solid #d4af37;border-radius:50%;background:#fff8e1;font-size:1.05rem;cursor:pointer}
+.ayat-tools{flex-wrap:wrap}
+.ayat-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:58px;height:52px;padding:4px 8px;border:1px solid #d4af37;border-radius:14px;background:#fff8e1;font-size:1.1rem;cursor:pointer;color:#3f3413}
+.ayat-tools button small{font-size:.68rem;font-weight:800}
 .ayat.tanpa-latin-arti .latin,.ayat.tanpa-latin-arti .arti{display:none}
 html[data-tema="gelap"] .ayat-penanda{background:#2e2712}
 html[data-tema="gelap"] .ayat-tools button{background:#262115}
@@ -498,7 +504,13 @@ $("btnKompas").onclick=async()=>{
 let daftarSurah=[];
 async function muatSurah(){
   try{
-    const r=await fetch("https://api.alquran.cloud/v1/surah");const j=await r.json();daftarSurah=j.data;paintSurah("");
+    const r=await fetch("https://api.alquran.cloud/v1/surah");const j=await r.json();daftarSurah=j.data;
+    try{
+      const r2=await fetch("https://equran.id/api/v2/surat");const j2=await r2.json();
+      const peta={};(j2.data||[]).forEach(x=>peta[x.nomor]=x);
+      daftarSurah.forEach(x=>{const e=peta[x.number];if(e){x.namaIndo=e.namaLatin;x.artiIndo=e.arti;}});
+    }catch(e){}
+    paintSurah("");
   }catch(e){$("surahList").innerHTML='<p class="note">Gagal memuat daftar surah.</p>';}
 }
 const ALIAS_SURAH={1:"alfatihah fatihah",2:"albaqarah baqarah",3:"aliimran imran",18:"alkahfi kahfi",19:"maryam",36:"yasin yasiin",55:"arrahman rahman",56:"alwaqiah waqiah",67:"almulk mulk",78:"annaba naba",97:"alqadr qadr lailatulqadar",105:"alfil fil",108:"alkautsar kautsar",112:"alikhlas ikhlas",113:"alfalaq falaq",114:"annas nas"};
@@ -506,7 +518,7 @@ const normSurah=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 function paintSurah(q){
   const nq=normSurah(q);
   const list=daftarSurah.filter(s=>!nq||normSurah(s.englishName).includes(nq)||normSurah(s.englishNameTranslation).includes(nq)||(ALIAS_SURAH[s.number]||"").split(" ").some(a=>a.includes(nq))||String(s.number)===nq);
-  $("surahList").innerHTML=list.map(s=>'<button type="button" data-surah="'+s.number+'"><span>'+s.number+'. '+esc(s.englishName)+' <span class="note">('+esc(s.englishNameTranslation)+')</span></span><span>'+esc(s.name)+'</span></button>').join("")||'<p class="note">Surah tidak ditemukan.</p>';
+  $("surahList").innerHTML=list.map(s=>'<button type="button" data-surah="'+s.number+'"><span class="surah-no">'+s.number+'</span><span class="surah-info"><b>'+esc(s.namaIndo||s.englishName)+'</b><small>'+esc(s.artiIndo||s.englishNameTranslation)+' · '+s.numberOfAyahs+' ayat · '+(s.revelationType==="Meccan"?"Makkiyah":"Madaniyah")+'</small></span><span class="surah-arab">'+esc(s.name)+'</span></button>').join("")||'<p class="note">Surah tidak ditemukan.</p>';
   document.querySelectorAll("[data-surah]").forEach(b=>b.onclick=()=>bukaSurah(b.dataset.surah));
 }
 $("cariSurah").oninput=e=>paintSurah(e.target.value.trim().toLowerCase());
@@ -523,11 +535,12 @@ async function bukaSurah(no,keAyat){
   try{
     const r=await fetch("https://api.alquran.cloud/v1/surah/"+no+"/editions/quran-tajweed,en.transliteration,id.indonesian");
     const j=await r.json();const[arab,latin,arti]=j.data;
-    surahAktif={no:arab.number,nama:arab.englishName,namaArab:arab.name,artiNama:arab.englishNameTranslation,turun:arab.revelationType,jumlah:arab.numberOfAyahs,
+    const infoIndo=daftarSurah.find(x=>x.number===arab.number)||{};
+    surahAktif={no:arab.number,nama:infoIndo.namaIndo||arab.englishName,namaArab:arab.name,artiNama:infoIndo.artiIndo||arab.englishNameTranslation,turun:arab.revelationType,jumlah:arab.numberOfAyahs,
       halaman:(arab.ayahs[arab.ayahs.length-1].page-arab.ayahs[0].page+1),
       ayat:arab.ayahs.map((a,i)=>({no:a.numberInSurah,juz:a.juz,halaman:a.page,arab:bersihArab(a.text),latin:latin.ayahs[i].text,arti:arti.ayahs[i].text}))};
     const penanda=ambilPenanda();
-    $("quranIsi").innerHTML="<h3 style='color:#8a6508'>"+arab.number+". "+esc(arab.englishName)+" — "+esc(arab.name)+"</h3>"
+    $("quranIsi").innerHTML="<h3 style='color:#8a6508'>"+arab.number+". "+esc(surahAktif.nama)+" ("+esc(surahAktif.artiNama)+") — "+esc(arab.name)+"</h3>"
      +arab.ayahs.map((a,i)=>{
        const ditandai=penanda&&penanda.surah===arab.number&&penanda.ayat===a.numberInSurah;
        return '<div class="ayat'+(ditandai?" ayat-penanda":"")+'" id="ayat-'+a.numberInSurah+'"><span class="nomor">'+a.numberInSurah+'</span>'
@@ -535,11 +548,11 @@ async function bukaSurah(no,keAyat){
        +'<div class="arab">'+warnaTajwid(a.text)+'</div>'
        +'<div class="latin">'+esc(latin.ayahs[i].text)+'</div><div class="arti">'+esc(arti.ayahs[i].text)+'</div>'
        +'<div class="ayat-tools">'
-       +'<button type="button" data-tool="penanda" data-ayat="'+a.numberInSurah+'" title="Tandai terakhir dibaca">🔖</button>'
-       +'<button type="button" data-tool="copy" data-ayat="'+a.numberInSurah+'" title="Copy ayat">📋</button>'
-       +'<button type="button" data-tool="share" data-ayat="'+a.numberInSurah+'" title="Bagikan ayat">📤</button>'
-       +'<button type="button" data-tool="mata" data-ayat="'+a.numberInSurah+'" title="Sembunyikan/tampilkan latin & terjemahan">👁️</button>'
-       +'<button type="button" data-tool="info" data-ayat="'+a.numberInSurah+'" title="Rincian ayat & surah">ℹ️</button>'
+       +'<button type="button" data-tool="penanda" data-ayat="'+a.numberInSurah+'" title="Tandai terakhir dibaca">🔖<small>Penanda</small></button>'
+       +'<button type="button" data-tool="copy" data-ayat="'+a.numberInSurah+'" title="Copy ayat">📋<small>Copy</small></button>'
+       +'<button type="button" data-tool="share" data-ayat="'+a.numberInSurah+'" title="Bagikan ayat">📤<small>Share</small></button>'
+       +'<button type="button" data-tool="mata" data-ayat="'+a.numberInSurah+'" title="Sembunyikan/tampilkan latin & terjemahan"><span class="mata-ikon">👁️</span><small>Latin</small></button>'
+       +'<button type="button" data-tool="info" data-ayat="'+a.numberInSurah+'" title="Rincian ayat & surah">ℹ️<small>Rincian</small></button>'
        +'</div></div>';}).join("");
     document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>toolAyat(b.dataset.tool,Number(b.dataset.ayat),b));
     if(keAyat){const el=$("ayat-"+keAyat);if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"center"}),150);}
@@ -576,7 +589,7 @@ function toolAyat(tool,noAyat,btn){
   else if(tool==="mata"){
     const el=$("ayat-"+noAyat);
     const sembunyi=el.classList.toggle("tanpa-latin-arti");
-    btn.textContent=sembunyi?"🙈":"👁️";
+    btn.querySelector(".mata-ikon").textContent=sembunyi?"🙈":"👁️";
   }
   else if(tool==="copy"){menuCopy(a,btn);}
   else if(tool==="share"){shareAyat(a);}

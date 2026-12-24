@@ -1004,7 +1004,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 <div id="popupUnduhApk" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:98;display:flex;align-items:center;justify-content:center;padding:18px">
 <style>#popupUnduhApk[hidden]{display:none!important}</style>
 <div style="background:linear-gradient(160deg,#06231a,#0b3d2e);color:#fff;border:1.5px solid #c9a227;border-radius:24px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)">
-<div style="font-size:2.6rem">🕌</div>
+<img id="popupApkLogo" alt="Religizz" style="max-width:220px;max-height:120px;object-fit:contain">
 <h3 style="margin:8px 0 6px;color:#f6d365">Aplikasi Religizz</h3>
 <p id="popupApkTeks" style="margin:0 0 18px;opacity:.92;line-height:1.55">Unduh aplikasi Religizz versi terbaru 1.7 — adzan bersuara + getar sampai selesai, meski web ditutup atau layar HP mati.</p>
 <button id="btnUnduhApk" type="button" style="width:100%;padding:14px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;font-size:1rem;cursor:pointer">⬇️ Unduh Aplikasi Terbaru</button>
@@ -1019,6 +1019,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
   }
   localStorage.setItem("religizzApkVersiDilihat",VERSI_APK);
   var popup=document.getElementById("popupUnduhApk");
+  fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings/logo.json").then(function(r){return r.json();}).then(function(logo){if(logo)document.getElementById("popupApkLogo").src=logo;}).catch(function(){});
   setTimeout(function(){popup.hidden=false;},600);
   document.getElementById("btnTutupPopupApk").onclick=function(){popup.hidden=true;};
   popup.addEventListener("click",function(e){if(e.target===popup)popup.hidden=true;});

@@ -26,7 +26,7 @@ h1{color:#8a6508;margin:0 0 6px}h2{color:#8a6508}
 .note{color:#7a6414;font-size:.92rem}
 input{width:100%;padding:12px 15px;border:1.5px solid #ecd28a;border-radius:14px;font:inherit;background:#fff;color:#3f3413}
 .clearx-wrap{position:relative;flex:1}.clearx-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#d4a017;color:#fff;font-weight:800}
-.doa-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
+.doa-list{max-height:calc(100dvh - 300px);min-height:320px;overflow-y:auto;padding-right:6px;margin-top:16px}
 .doa-card{background:linear-gradient(160deg,#fffdf5,#fff3d6);border:1.5px solid #e8c96a;border-radius:20px;padding:20px 14px;text-align:center;cursor:pointer;box-shadow:0 10px 26px rgba(138,101,8,.10);transition:transform .15s ease,box-shadow .15s ease;color:#3f3413;font:inherit}
 .doa-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(138,101,8,.18)}
 .doa-ikon{display:inline-flex;width:62px;height:62px;border-radius:50%;align-items:center;justify-content:center;font-size:1.9rem;background:radial-gradient(circle at 35% 30%,#fff8e1,#f3d98b);border:1.5px solid #d4af37;margin-bottom:10px}
@@ -77,7 +77,7 @@ html[data-tema="gelap"] footer{color:#e8c96a}
 <main>
 <p style="margin:0 0 10px"><a href="./" style="font-weight:800;color:#1e7a46;text-decoration:none">← Kembali ke Beranda Religizz</a></p>
 <h1>🤲 Doa Sehari-hari</h1>
-<p class="note">Kumpulan doa harian lengkap dengan teks Arab, latin, dan artinya. Ketuk kartu doa untuk membukanya.</p>
+<p class="note">Kumpulan doa harian lengkap dengan teks Arab, latin, dan artinya. Geser daftarnya untuk melihat doa lainnya.</p>
 <div class="clearx-wrap"><input id="cariDoa" placeholder="🔍 Cari doa… mis. makan, tidur, kendaraan"></div>
 <div class="doa-list" id="doaList"></div>
 <p class="note" id="doaInfo"></p>
@@ -100,10 +100,34 @@ function paintDoa(q){
   const list=DOA.filter(d=>!nq||d[0].toLowerCase().includes(nq)||d[2].toLowerCase().includes(nq)||d[3].toLowerCase().includes(nq));
   $("doaList").innerHTML=list.map(d=>{
     const i=DOA.indexOf(d);
-    return '<button type="button" class="doa-card" data-doa="'+i+'"><span class="doa-ikon">'+ikonDoa(d[0])+'</span><b>Doa '+esc(d[0])+'</b><small>Ketuk untuk membuka</small></button>';
+    return '<article class="doa-item" id="doa-'+i+'"><h3>'+(i+1)+'. Doa '+esc(d[0])+'</h3>'
+      +'<div class="arab">'+esc(d[1])+'</div><div class="latin">'+esc(d[2])+'</div><div class="arti">'+esc(d[3])+'</div>'
+      +'<div class="doa-tools">'
+      +'<button type="button" data-doa-tool="share" data-doa-i="'+i+'">📤<small>Share</small></button>'
+      +'<button type="button" data-doa-tool="copy" data-doa-i="'+i+'">📋<small>Copy</small></button>'
+      +'<button type="button" data-doa-tool="latin" data-doa-i="'+i+'"><span class="mata-ikon">👁️</span><small>Latin</small></button>'
+      +'</div></article>';
   }).join("")||'<p class="note">Doa tidak ditemukan, coba kata lain.</p>';
-  document.querySelectorAll("[data-doa]").forEach(b=>b.onclick=()=>bukaDoa(Number(b.dataset.doa)));
-  $("doaInfo").textContent="Menampilkan "+list.length+" dari "+DOA.length+" doa. Ketuk kartu untuk membuka doanya.";
+  document.querySelectorAll("[data-doa-tool]").forEach(b=>b.onclick=()=>toolDoa(b.dataset.doaTool,Number(b.dataset.doaI),b));
+  $("doaInfo").textContent="Menampilkan "+list.length+" dari "+DOA.length+" doa.";
+}
+function toolDoa(tool,i,btn){
+  const d=DOA[i];if(!d)return;
+  if(tool==="latin"){
+    const el=$("doa-"+i);
+    const sembunyi=el.classList.toggle("tanpa-latin-arti");
+    btn.querySelector(".mata-ikon").textContent=sembunyi?"🙈":"👁️";
+  }else if(tool==="copy"){
+    const teks=d[1]+"\n\n"+d[2]+"\n\n"+d[3]+"\n\n— Doa "+d[0]+" · Religizz";
+    const selesai=()=>toastDoa("📋 Doa tersalin ✓");
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(teks).then(selesai).catch(()=>copyCadangan(teks,selesai));
+    else copyCadangan(teks,selesai);
+  }else if(tool==="share"){shareDoa(d);}
+}
+function copyCadangan(teks,selesai){
+  const ta=document.createElement("textarea");ta.value=teks;document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");selesai();}catch(e){toastDoa("Gagal menyalin, coba lagi");}
+  ta.remove();
 }
 function toastDoa(pesan){
   let t=$("toastDoa");

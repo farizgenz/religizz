@@ -66,7 +66,13 @@ html[data-tema="gelap"] .ayat-tools button{background:#262115}
 #jarum{position:absolute;inset:0;transition:transform .15s linear}
 #jarum::before{content:"🕋";position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:2rem}
 #jarum::after{content:"";position:absolute;left:50%;top:16%;width:5px;height:36%;background:linear-gradient(#1e7a46,#d4a017);border-radius:99px;transform:translateX(-50%)}
-.artikel{padding:16px 4px;border-bottom:1px solid #f3e3ae}.artikel h3{margin:0 0 6px;color:#8a6508}
+.artikel-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.artikel-kartu{background:rgba(255,255,255,.92);border:1.5px solid #ecd28a;border-radius:18px;padding:14px;cursor:pointer;text-align:left;font:inherit;color:inherit;box-shadow:0 8px 22px rgba(138,101,8,.08);transition:transform .15s ease}
+.artikel-kartu:hover{transform:translateY(-3px)}
+.artikel-kartu img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:10px}
+.artikel-kartu h3{margin:0 0 6px;color:#8a6508;font-size:1rem;line-height:1.35}
+.artikel-kartu p{margin:0;font-size:.88rem;line-height:1.5;opacity:.85}
+@media(max-width:760px){.artikel-grid{grid-template-columns:repeat(2,1fr);gap:10px}}
 .note{color:#7a6414;font-size:.92rem}
 #overlayAdzan{display:none;position:fixed;inset:0;z-index:9999;background:rgba(30,40,10,.72);align-items:center;justify-content:center;padding:20px}
 footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
@@ -154,7 +160,7 @@ html[data-tema="gelap"] .status-sholat.kosong{background:#1d1a10;color:#cbbd8f}
 <div class="card" id="agendaAdminList"><p class="note">⏳ Memuat agenda…</p></div></section>
 
 <section id="artikel"><h2>📰 Artikel</h2>
-<div class="card" id="artikelList"><p class="note">⏳ Memuat artikel…</p></div></section>
+<div id="artikelList"><p class="note">⏳ Memuat artikel…</p></div></section>
 </main>
 <footer>🕌 Religizz · bagian dari farizgenz</footer>
 
@@ -813,13 +819,50 @@ try{
         }
       }
     }catch(e){}
-    $("artikelList").innerHTML=items.length?items.map(a=>'<article class="artikel"><h3>'+esc(a.judul)+'</h3>'
-      +(a.gambar?'<img src="'+a.gambar+'" alt="" style="width:100%;border-radius:14px;margin:8px 0">':"")
-      +'<div style="white-space:pre-wrap">'+esc(a.isi)+'</div>'
-      +'<p class="note">'+new Date(a.createdAt||Date.now()).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'</p></article>').join("")
-      :'<p class="note">Belum ada artikel. Admin bisa menulis artikel pertama dari halaman Admin.</p>';
+    window._artikelSemua=items;window._artikelTampil=0;paintArtikel();
   },()=>{$("artikelList").innerHTML='<p class="note">Artikel belum bisa dimuat (rules database perlu ditambah node religizzSite).</p>';});
 }catch(e){$("artikelList").innerHTML='<p class="note">Artikel belum bisa dimuat.</p>';}
+function batasArtikel(){return window.innerWidth<=760?4:10;}
+function paintArtikel(){
+  const items=window._artikelSemua||[];
+  if(!items.length){$("artikelList").innerHTML='<p class="note">Belum ada artikel. Admin bisa menulis artikel pertama dari halaman Admin.</p>';return;}
+  if(!window._artikelTampil)window._artikelTampil=batasArtikel();
+  const tampil=items.slice(0,window._artikelTampil);
+  let h='<div class="artikel-grid">'+tampil.map((a,i)=>{
+    const ringkas=String(a.isi||"").replace(/\s+/g," ").slice(0,110);
+    return '<button type="button" class="artikel-kartu" data-artikel="'+i+'">'
+      +(a.gambar?'<img src="'+a.gambar+'" alt="">':"")
+      +'<h3>'+esc(a.judul)+'</h3><p>'+esc(ringkas)+'...</p>'
+      +'<p class="note" style="margin-top:8px">'+new Date(a.createdAt||Date.now()).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'</p></button>';
+  }).join("")+"</div>";
+  if(window._artikelTampil<items.length)h+='<button class="btn" id="btnArtikelLainnya" type="button" style="width:100%;margin-top:16px">Lihat Artikel Lainnya</button>';
+  $("artikelList").innerHTML=h;
+  document.querySelectorAll("[data-artikel]").forEach(b=>b.onclick=()=>bukaArtikel(Number(b.dataset.artikel)));
+  const lain=$("btnArtikelLainnya");
+  if(lain)lain.onclick=()=>{window._artikelTampil+=batasArtikel();paintArtikel();};
+}
+function bukaArtikel(i){
+  const items=window._artikelSemua||[];const a=items[i];if(!a)return;
+  tutupArtikel();
+  const ov=document.createElement("div");ov.id="artikelOv";
+  ov.style.cssText="position:fixed;inset:0;background:rgba(20,16,4,.62);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px";
+  ov.innerHTML='<div style="background:#fffaf0;color:#3f3413;border-radius:22px;max-width:640px;width:100%;max-height:88dvh;overflow-y:auto;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.4)">'
+    +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><h3 style="margin:0;color:#8a6508">'+esc(a.judul)+'</h3>'
+    +'<button type="button" id="artikelX" style="width:36px;height:36px;flex:none;border:0;border-radius:50%;background:#dc2626;color:#fff;font-weight:800;cursor:pointer">✕</button></div>'
+    +'<p class="note">'+new Date(a.createdAt||Date.now()).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'</p>'
+    +(a.gambar?'<img src="'+a.gambar+'" alt="" style="width:100%;border-radius:14px;margin:8px 0">':"")
+    +'<div style="white-space:pre-wrap;line-height:1.7">'+esc(a.isi)+'</div>'
+    +'<div style="display:flex;gap:10px;margin-top:20px">'
+    +'<button class="btn ghost" id="artikelPrev" type="button" style="flex:1" '+(i<=0?"disabled":"")+'>‹ Artikel Sebelumnya</button>'
+    +'<button class="btn ghost" id="artikelNext" type="button" style="flex:1" '+(i>=items.length-1?"disabled":"")+'>Artikel Selanjutnya ›</button>'
+    +'</div></div>';
+  document.body.appendChild(ov);
+  ov.onclick=e=>{if(e.target===ov)tutupArtikel();};
+  $("artikelX").onclick=tutupArtikel;
+  $("artikelPrev").onclick=()=>bukaArtikel(i-1);
+  $("artikelNext").onclick=()=>bukaArtikel(i+1);
+}
+function tutupArtikel(){const ov=$("artikelOv");if(ov)ov.remove();}
 // ✕ clear untuk input
 document.querySelectorAll("input").forEach(inp=>{
   const wrap=inp.parentElement;if(!wrap.classList.contains("clearx-wrap"))return;

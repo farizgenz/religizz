@@ -39,6 +39,9 @@ input,select,textarea{width:100%;padding:12px 15px;border:1.5px solid #ecd28a;bo
 .pilih{display:flex;gap:6px}.pilih button{padding:8px 14px;border-radius:999px;border:1.5px solid #ecd28a;background:#fff;font-weight:700;color:#8a6508}
 .pilih button.on{background:#1e7a46;color:#fff;border-color:#1e7a46}
 input[type=checkbox]{width:24px;height:24px;accent-color:#1e7a46;flex:none}
+#tabelBulanan th{background:#14532d;color:#fff;padding:9px 6px;text-align:center}
+#tabelBulanan td{padding:8px 6px;text-align:center;border-bottom:1px solid #f3e3ae;font-variant-numeric:tabular-nums}
+#tabelBulanan tr.hari-ini td{background:#fff3d6;font-weight:800;color:#8a6508}
 .surah-list{max-height:340px;overflow-y:auto;padding-right:6px}
 .surah-list button{display:flex;width:100%;min-height:58px;padding:8px 14px;border:0;border-bottom:1px solid #f3e3ae;background:#fff;align-items:center;gap:12px;font-weight:700;color:#3f3413;text-align:left;cursor:pointer}
 .surah-no{display:inline-flex;flex:none;width:34px;height:34px;border-radius:50%;background:#d4a017;color:#fff;font-weight:800;align-items:center;justify-content:center}
@@ -132,6 +135,18 @@ html[data-tema="gelap"] .status-sholat.kosong{background:#1d1a10;color:#cbbd8f}
 <button class="btn" id="btnKota" type="button" style="flex:none">Cari Kota</button>
 </div>
 <div class="grid" id="jadwalGrid"><p class="note">⏳ Memuat jadwal…</p></div>
+<div style="display:flex;gap:8px;margin-top:16px">
+<button class="btn" id="btnJadwalHarian" type="button" style="flex:1">📅 Hari Ini</button>
+<button class="btn ghost" id="btnJadwalBulanan" type="button" style="flex:1">🗓️ Per Bulan</button>
+</div>
+<div id="jadwalBulanan" hidden style="margin-top:14px">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px">
+<button class="btn ghost" id="bulanPrev" type="button" aria-label="Bulan sebelumnya">‹</button>
+<b id="bulanJudul" style="color:#8a6508;text-align:center"></b>
+<button class="btn ghost" id="bulanNext" type="button" aria-label="Bulan berikutnya">›</button>
+</div>
+<div style="overflow-x:auto"><table id="tabelBulanan" style="width:100%;border-collapse:collapse;font-size:.88rem;min-width:560px"></table></div>
+</div>
 <p class="note">Metode perhitungan Kemenag RI (Aladhan), update otomatis tiap hari &amp; mengikuti lokasi.</p>
 </div></section>
 
@@ -253,6 +268,7 @@ async function muatJadwal(){
     qiblaDeg=bearing(lat,lon,21.4225,39.8262);
     paintKiblat();
     paintJadwal();paintAgenda();
+    if(!$("jadwalBulanan").hidden)muatBulanan();
   }catch(e){$("jadwalGrid").innerHTML='<p class="note">Gagal memuat jadwal, cek koneksi lalu refresh.</p>';}
 }
 function waktuHariIni(jam){const[a,b]=jam.split(":").map(Number);const d=new Date();d.setHours(a,b,0,0);return d;}
@@ -267,6 +283,37 @@ function paintJadwal(){
   const nx=berikutnya();
   $("jadwalGrid").innerHTML=URUT.map(k=>'<div class="sholat'+((NAMA[k]===nx.nama||(nx.nama==="Subuh (besok)"&&k==="Fajr"))?" berikutnya":"")+'"><div>'+NAMA[k]+'</div><b>'+jadwal[k]+'</b></div>').join("");
 }
+let bulanTampil=new Date();bulanTampil.setDate(1);
+const NAMA_BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+async function muatBulanan(){
+  const th=bulanTampil.getFullYear(),bl=bulanTampil.getMonth()+1;
+  $("bulanJudul").textContent=NAMA_BULAN[bl-1]+" "+th+" · 📍 "+namaLokasi;
+  $("tabelBulanan").innerHTML='<tr><td class="note">⏳ Memuat jadwal sebulan…</td></tr>';
+  try{
+    const r=await fetch("https://api.aladhan.com/v1/calendar/"+th+"/"+bl+"?latitude="+lat+"&longitude="+lon+"&method=20");
+    const j=await r.json();
+    const hariIni=new Date();
+    const kolom=[["Imsak","Imsak"],["Fajr","Subuh"],["Sunrise","Syuruq"],["Dhuhr","Dzuhur"],["Asr","Ashar"],["Maghrib","Maghrib"],["Isha","Isya"]];
+    let h="<tr><th>Tgl</th>"+kolom.map(k=>"<th>"+k[1]+"</th>").join("")+"</tr>";
+    h+=j.data.map(d=>{
+      const tgl=Number(d.date.gregorian.day);
+      const ini=th===hariIni.getFullYear()&&bl===hariIni.getMonth()+1&&tgl===hariIni.getDate();
+      return '<tr class="'+(ini?"hari-ini":"")+'"><td>'+tgl+"</td>"+kolom.map(k=>"<td>"+String(d.timings[k[0]]).slice(0,5)+"</td>").join("")+"</tr>";
+    }).join("");
+    $("tabelBulanan").innerHTML=h;
+  }catch(e){$("tabelBulanan").innerHTML='<tr><td class="note">Gagal memuat jadwal bulanan, cek koneksi lalu coba lagi.</td></tr>';}
+}
+function tampilJadwal(bulanan){
+  $("jadwalBulanan").hidden=!bulanan;
+  $("jadwalGrid").style.display=bulanan?"none":"";
+  $("btnJadwalHarian").className="btn"+(bulanan?" ghost":"");
+  $("btnJadwalBulanan").className="btn"+(bulanan?"":" ghost");
+  if(bulanan)muatBulanan();
+}
+$("btnJadwalHarian").onclick=()=>tampilJadwal(false);
+$("btnJadwalBulanan").onclick=()=>tampilJadwal(true);
+$("bulanPrev").onclick=()=>{bulanTampil.setMonth(bulanTampil.getMonth()-1);muatBulanan();};
+$("bulanNext").onclick=()=>{bulanTampil.setMonth(bulanTampil.getMonth()+1);muatBulanan();};
 setInterval(()=>{
   if(!jadwal.Fajr)return;
   const nx=berikutnya();let s=Math.max(0,Math.floor((nx.waktu-new Date())/1000));
@@ -283,6 +330,8 @@ $("btnKota").onclick=async()=>{
   const kota=$("kotaInput").value.trim();if(!kota)return;
   try{const r=await fetch("https://api.aladhan.com/v1/timingsByCity?city="+encodeURIComponent(kota)+"&country=Indonesia&method=20");
   const j=await r.json();jadwal=j.data.timings;namaLokasi=kota;
+  if(j.data.meta){lat=j.data.meta.latitude;lon=j.data.meta.longitude;}
+  if(!$("jadwalBulanan").hidden)muatBulanan();
   $("lokasiInfo").textContent="📍 "+kota;paintJadwal();paintAgenda();}
   catch(e){alert("Kota tidak ditemukan, coba nama kota lain.");}
 };

@@ -1001,4 +1001,40 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
  if(f){var l=document.getElementById("faviconLink");if(l)l.href=f;}
 }).catch(function(){});
 </script>
+<div id="popupUnduhApk" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:98;display:flex;align-items:center;justify-content:center;padding:18px">
+<style>#popupUnduhApk[hidden]{display:none!important}</style>
+<div style="background:linear-gradient(160deg,#06231a,#0b3d2e);color:#fff;border:1.5px solid #c9a227;border-radius:24px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)">
+<div style="font-size:2.6rem">🕌</div>
+<h3 style="margin:8px 0 6px;color:#f6d365">Aplikasi Religizz</h3>
+<p id="popupApkTeks" style="margin:0 0 18px;opacity:.92;line-height:1.55">Unduh aplikasi Religizz versi terbaru 1.7 — adzan bersuara + getar sampai selesai, meski web ditutup atau layar HP mati.</p>
+<button id="btnUnduhApk" type="button" style="width:100%;padding:14px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;font-size:1rem;cursor:pointer">⬇️ Unduh Aplikasi Terbaru</button>
+<button id="btnTutupPopupApk" type="button" style="width:100%;margin-top:10px;padding:12px;border:1.5px solid #c9a227;border-radius:999px;background:transparent;color:#fff;font-weight:700;cursor:pointer">Nanti Saja</button>
+</div></div>
+<script>
+(function(){
+  var VERSI_APK="1.7";
+  var dilihat=localStorage.getItem("religizzApkVersiDilihat");
+  if(dilihat&&dilihat!==VERSI_APK){
+    document.getElementById("popupApkTeks").textContent="Ada update aplikasi Religizz versi terbaru "+VERSI_APK+"! Unduh sekarang supaya adzan, getar, dan tampilannya makin bagus.";
+  }
+  localStorage.setItem("religizzApkVersiDilihat",VERSI_APK);
+  var popup=document.getElementById("popupUnduhApk");
+  setTimeout(function(){popup.hidden=false;},600);
+  document.getElementById("btnTutupPopupApk").onclick=function(){popup.hidden=true;};
+  popup.addEventListener("click",function(e){if(e.target===popup)popup.hidden=true;});
+  document.getElementById("btnUnduhApk").onclick=async function(){
+    var btn=this;btn.disabled=true;btn.textContent="Menyiapkan unduhan…";
+    try{
+      var bagian=["religizz-apk-00.txt","religizz-apk-01.txt","religizz-apk-02.txt","religizz-apk-03.txt"];
+      var b64="";
+      for(var j=0;j<bagian.length;j++){var r=await fetch(bagian[j]+"?v="+VERSI_APK);if(r.ok)b64+=(await r.text()).trim();}
+      var bin=atob(b64);var bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      var blob=new Blob([bytes],{type:"application/vnd.android.package-archive"});
+      var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="religizz.apk";a.click();
+      btn.textContent="⬇️ Unduh Aplikasi Terbaru";btn.disabled=false;
+    }catch(e){btn.textContent="Gagal, coba lagi";btn.disabled=false;}
+  };
+})();
+</script>
 </body></html>

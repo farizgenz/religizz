@@ -616,7 +616,7 @@ async function bukaSurah(no,keAyat){
     const infoIndo=daftarSurah.find(x=>x.number===arab.number)||{};
     surahAktif={no:arab.number,nama:infoIndo.namaIndo||arab.englishName,namaArab:arab.name,artiNama:infoIndo.artiIndo||arab.englishNameTranslation,turun:arab.revelationType,jumlah:arab.numberOfAyahs,
       halaman:(arab.ayahs[arab.ayahs.length-1].page-arab.ayahs[0].page+1),
-      ayat:arab.ayahs.map((a,i)=>({no:a.numberInSurah,juz:a.juz,halaman:a.page,arab:bersihArab(a.text),latin:latin.ayahs[i].text,arti:arti.ayahs[i].text}))};
+      ayat:arab.ayahs.map((a,i)=>({no:a.numberInSurah,global:a.number,juz:a.juz,halaman:a.page,arab:bersihArab(a.text),latin:latin.ayahs[i].text,arti:arti.ayahs[i].text}))};
     const penanda=ambilPenanda();
     $("quranIsi").innerHTML="<h3 style='color:#8a6508'>"+arab.number+". "+esc(surahAktif.nama)+" ("+esc(surahAktif.artiNama)+") — "+esc(arab.name)+"</h3>"
      +arab.ayahs.map((a,i)=>{
@@ -626,6 +626,7 @@ async function bukaSurah(no,keAyat){
        +'<div class="arab">'+warnaTajwid(a.text)+'</div>'
        +'<div class="latin">'+esc(latin.ayahs[i].text)+'</div><div class="arti">'+esc(arti.ayahs[i].text)+'</div>'
        +'<div class="ayat-tools">'
+       +'<button type="button" data-tool="audio" data-ayat="'+a.numberInSurah+'" title="Dengarkan ayat ini"><span class="audio-ikon">🔊</span><small>Audio</small></button>'
        +'<button type="button" data-tool="penanda" data-ayat="'+a.numberInSurah+'" title="Tandai terakhir dibaca">🔖<small>Penanda</small></button>'
        +'<button type="button" data-tool="copy" data-ayat="'+a.numberInSurah+'" title="Copy ayat">📋<small>Copy</small></button>'
        +'<button type="button" data-tool="share" data-ayat="'+a.numberInSurah+'" title="Bagikan ayat">📤<small>Share</small></button>'
@@ -669,9 +670,22 @@ function toolAyat(tool,noAyat,btn){
     const sembunyi=el.classList.toggle("tanpa-latin-arti");
     btn.querySelector(".mata-ikon").textContent=sembunyi?"🙈":"👁️";
   }
+  else if(tool==="audio"){putarAudioAyat(a,btn);}
   else if(tool==="copy"){menuCopy(a,btn);}
   else if(tool==="share"){shareAyat(a);}
   else if(tool==="info"){rincianAyat(a);}
+}
+
+let audioAyat=null,audioBtn=null;
+function resetAudioBtn(){if(audioBtn){const i=audioBtn.querySelector(".audio-ikon");if(i)i.textContent="🔊";}audioBtn=null;}
+function putarAudioAyat(a,btn){
+  if(audioAyat&&audioBtn===btn&&!audioAyat.paused){audioAyat.pause();resetAudioBtn();return;}
+  if(audioAyat){audioAyat.pause();resetAudioBtn();}
+  audioAyat=new Audio("https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+a.global+".mp3");
+  audioBtn=btn;btn.querySelector(".audio-ikon").textContent="⏸";
+  audioAyat.onended=resetAudioBtn;
+  audioAyat.onerror=()=>{resetAudioBtn();toastQuran("⚠️ Audio ayat gagal dimuat, coba lagi");};
+  audioAyat.play().catch(()=>{resetAudioBtn();toastQuran("⚠️ Audio ayat gagal diputar");});
 }
 function menuCopy(a,btn){
   tutupMenuCopy();

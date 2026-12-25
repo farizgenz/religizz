@@ -208,4 +208,21 @@ Religizz — Masjid Terdekat</footer>
 </script>
 <!-- /menuBawahReligizz -->
 <!-- headerSeragam -->
+<script id="petaPopup">
+(function(){
+var d=document.createElement("div");d.id="petaPop";d.style.cssText="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:14px";
+d.innerHTML='<div style="background:#fff;border-radius:16px;overflow:hidden;width:100%;max-width:720px"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-weight:700"><span>🗺️ Peta</span><button id="petaTutup" style="width:36px;height:36px;border-radius:50%;border:none;background:#eee;font-size:1rem">✕</button></div><iframe id="petaFrame" style="width:100%;height:65vh;border:0" loading="lazy"></iframe></div>';
+document.body.appendChild(d);
+function tutup(){d.style.display="none";document.getElementById("petaFrame").src="about:blank";}
+document.getElementById("petaTutup").onclick=tutup;
+d.addEventListener("click",function(e){if(e.target===d)tutup();});
+document.addEventListener("click",function(e){
+ var a=e.target.closest&&e.target.closest('a[href*="google.com/maps"]');if(!a)return;
+ e.preventDefault();
+ var u=new URL(a.href),q=u.searchParams.get("query")||u.searchParams.get("destination")||"";
+ document.getElementById("petaFrame").src="https://www.google.com/maps?q="+encodeURIComponent(q)+"&output=embed";
+ d.style.display="flex";
+},true);
+})();
+</script>
 </body></html>

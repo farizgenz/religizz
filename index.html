@@ -1023,7 +1023,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
   var popup=document.getElementById("popupUnduhApk");
   var diApkReligizz=/;\s*wv\)/.test(navigator.userAgent);
   if(diApkReligizz){
-    var cocokVersi=navigator.userAgent.match(/ReligizzApp\/([0-9.]+)/);
+    var cocokVersi=navigator.userAgent.match(/religizzapp\/([0-9.]+)/i);
     var versiTerpasang=cocokVersi?cocokVersi[1]:null;
     if(versiTerpasang&&versiTerpasang===VERSI_APK){
       document.getElementById("popupApkTeks").textContent="✅ APK Religizz kamu sudah versi paling terbaru ("+VERSI_APK+").";

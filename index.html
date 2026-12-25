@@ -1120,6 +1120,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
   });
   var fitur=new URLSearchParams(location.search).get("fitur");
   if(fitur==="agenda"||fitur==="quran"||fitur==="kiblat")bukaFitur(fitur);
+  if(new URLSearchParams(location.search).get("notif")==="1"){var bn=document.getElementById("btnNotif");if(bn)setTimeout(function(){bn.click();},600);}
 })();
 </script>
 </body></html>

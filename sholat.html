@@ -134,6 +134,10 @@ html.wv *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 <h2>🕌 Sholat Jumat</h2>
 <div id="daftarJumat"></div>
 
+<h2>🧳 Sholat Jamak &amp; Qashar (Musafir)</h2>
+<p class="note">Keringanan (rukhshah) dari Allah untuk orang yang bepergian: sholat boleh digabung (jamak) dan diringkas (qashar).</p>
+<div id="daftarJamak"></div>
+
 <h2>🌙 Sholat Sunnah Lainnya</h2>
 <div id="daftarSunnah"></div>
 <p class="note" id="sholatInfo"></p>
@@ -210,6 +214,65 @@ $("daftarJumat").innerHTML=kartu("🕌","Sholat Jumat",["2 rakaat","Wajib bagi l
   +'<p><b>Khutbah Jumat</b> terdiri dari dua khutbah yang dipisahkan duduk singkat. Rukun khutbah: memuji Allah (hamdalah), sholawat kepada Nabi ﷺ, wasiat takwa, membaca ayat Al-Quran (pada salah satu khutbah), dan doa untuk kaum muslimin (pada khutbah kedua). Contoh pembuka khutbah:</p>'
   +bacaan("Pembuka Khutbah Jumat","إِنَّ الْحَمْدَ لِلَّهِ نَحْمَدُهُ وَنَسْتَعِينُهُ وَنَسْتَغْفِرُهُ، وَنَعُوذُ بِاللَّهِ مِنْ شُرُورِ أَنْفُسِنَا وَمِنْ سَيِّئَاتِ أَعْمَالِنَا، مَنْ يَهْدِهِ اللَّهُ فَلَا مُضِلَّ لَهُ، وَمَنْ يُضْلِلْ فَلَا هَادِيَ لَهُ، وَأَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ. يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ حَقَّ تُقَاتِهِ وَلَا تَمُوتُنَّ إِلَّا وَأَنْتُمْ مُسْلِمُونَ","Innal-ḥamda lillāhi naḥmaduhū wa nasta‘īnuhū wa nastaghfiruh, wa na‘ūdzu billāhi min syurūri anfusinā wa min sayyi’āti a‘mālinā, man yahdihillāhu falā mudhilla lah, wa man yudhlil falā hādiya lah, wa asyhadu an lā ilāha illallāhu waḥdahū lā syarīka lah, wa asyhadu anna muḥammadan ‘abduhū wa rasūluh. Yā ayyuhalladzīna āmanuttaqullāha ḥaqqa tuqātihī wa lā tamūtunna illā wa antum muslimūn","Sesungguhnya segala puji bagi Allah, kami memuji-Nya, memohon pertolongan dan ampunan-Nya. Kami berlindung kepada Allah dari keburukan diri kami dan kejelekan amal kami. Siapa yang diberi petunjuk oleh Allah, tidak ada yang dapat menyesatkannya; siapa yang disesatkan-Nya, tidak ada yang dapat memberi petunjuk. Aku bersaksi tidak ada tuhan selain Allah semata, tidak ada sekutu bagi-Nya, dan Muhammad adalah hamba dan utusan-Nya. Wahai orang-orang beriman, bertakwalah kepada Allah dengan sebenar-benar takwa dan janganlah kamu mati kecuali dalam keadaan muslim. (QS. Ali Imran: 102)"),
   "jumat khutbah");
+</script>
+
+<script>
+// ===== Sholat Jamak & Qashar =====
+(function(){
+function P(t){return '<p>'+t+'</p>';}
+var isiPengertian=
+ P('<b>Jamak</b> artinya menggabungkan dua sholat fardhu dalam satu waktu. <b>Qashar</b> artinya meringkas sholat yang 4 rakaat menjadi 2 rakaat. Keduanya keringanan untuk <b>musafir</b> (orang yang bepergian jauh), berdasarkan firman Allah dalam QS. An-Nisa: 101 dan praktik Nabi ﷺ.')
+ +P('<b>Sholat yang boleh dijamak hanya dua pasang:</b> Dzuhur dengan Ashar, dan Maghrib dengan Isya. <b>Subuh tidak boleh dijamak</b> dengan sholat apa pun, karena waktunya berdiri sendiri.')
+ +P('<b>Sholat yang boleh diqashar hanya yang 4 rakaat:</b> Dzuhur, Ashar, dan Isya menjadi 2 rakaat. Maghrib tetap 3 rakaat dan Subuh tetap 2 rakaat, tidak diringkas.')
+ +P('Jamak dan qashar boleh dikerjakan salah satu saja, atau keduanya sekaligus (<b>jamak qashar</b>), misalnya Dzuhur 2 rakaat + Ashar 2 rakaat di waktu Dzuhur.');
+var isiSyarat=
+ P('Menurut mazhab Syafi\'i yang umum dipakai di Indonesia, syarat jamak qashar bagi musafir:')
+ +P('1. <b>Perjalanan jauh</b> mencapai jarak qashar, yaitu sekitar <b>±81 km</b> (2 marhalah / 16 farsakh) dari batas kota tempat tinggal. Sebagian ulama menghitungnya ±80–90 km.<br>'
+ +'2. <b>Tujuan perjalanan jelas</b> dan bukan perjalanan maksiat (bukan untuk berbuat dosa).<br>'
+ +'3. <b>Sudah keluar dari batas kota/kampung</b> tempat tinggal (melewati bangunan terakhir) — selama masih di dalam kota belum boleh qashar.<br>'
+ +'4. <b>Niat</b> jamak/qashar di dalam hati saat takbiratul ihram sholat pertama (untuk jamak taqdim) atau sebelum waktu sholat pertama habis (untuk jamak ta\'khir).<br>'
+ +'5. Untuk jamak taqdim: <b>berurutan</b> (sholat pertama dulu), <b>bersambung</b> (tidak diselingi kegiatan lain yang lama di antara keduanya), dan masih dalam perjalanan sampai sholat kedua selesai.')
+ +P('Selama masih dalam perjalanan dan belum menetap, keringanan ini terus berlaku, walaupun perjalanan berlangsung berhari-hari di jalan (misalnya sopir, pelaut, atau perjalanan dinas berpindah-pindah).');
+var isiTaqdim=
+ P('<b>Jamak taqdim</b> = sholat kedua dimajukan ke waktu sholat pertama. Contoh: Ashar dikerjakan di waktu Dzuhur, atau Isya di waktu Maghrib.')
+ +P('<b>Tata cara:</b><br>1. Masuk waktu sholat pertama (mis. Dzuhur).<br>2. Niat jamak taqdim di hati saat takbiratul ihram sholat pertama.<br>3. Sholat pertama dikerjakan (boleh qashar 2 rakaat).<br>4. Salam, lalu <b>langsung</b> berdiri sholat kedua tanpa diselingi kegiatan lain (boleh iqamah lagi).<br>5. Sholat kedua dikerjakan (boleh qashar 2 rakaat), lalu salam. Selesai — di waktu Ashar nanti tidak sholat lagi.')
+ +P('<b>Contoh niat jamak taqdim Dzuhur–Ashar</b> (sholat pertama, diqashar):')
+ +bacaan("Niat Jamak Taqdim Dzuhur-Ashar (Qashar)","أُصَلِّي فَرْضَ الظُّهْرِ رَكْعَتَيْنِ قَصْرًا مَجْمُوعًا إِلَيْهِ الْعَصْرُ جَمْعَ تَقْدِيمٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلَّهِ تَعَالَى","Ushallī fardhaẓh-ẓhuhri rak‘ataini qashran majmū‘an ilaihil-‘aṣhru jam‘a taqdīmin mustaqbilal-qiblati adā’an lillāhi ta‘ālā","Aku niat sholat fardhu Dzuhur dua rakaat dengan qashar, yang digabung kepadanya sholat Ashar dengan jamak taqdim, menghadap kiblat, tunai karena Allah Ta'ala.")
+ +P('Lalu sholat Ashar 2 rakaat dengan niat Ashar qashar biasa. Untuk Maghrib–Isya taqdim: Maghrib tetap 3 rakaat, lalu Isya 2 rakaat (qashar).')
+ +bacaan("Niat Jamak Taqdim Maghrib-Isya","أُصَلِّي فَرْضَ الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ مَجْمُوعًا إِلَيْهِ الْعِشَاءُ جَمْعَ تَقْدِيمٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلَّهِ تَعَالَى","Ushallī fardhal-maghribi tsalātsa raka‘ātin majmū‘an ilaihil-‘isyā’u jam‘a taqdīmin mustaqbilal-qiblati adā’an lillāhi ta‘ālā","Aku niat sholat fardhu Maghrib tiga rakaat, yang digabung kepadanya sholat Isya dengan jamak taqdim, menghadap kiblat, tunai karena Allah Ta'ala.");
+var isiTakhir=
+ P('<b>Jamak ta\'khir</b> = sholat pertama diakhirkan ke waktu sholat kedua. Contoh: Dzuhur dikerjakan di waktu Ashar, atau Maghrib di waktu Isya.')
+ +P('<b>Tata cara:</b><br>1. Saat masih waktu sholat pertama, <b>niat di hati</b> akan menjamak ta\'khir (wajib, supaya tidak dianggap meninggalkan sholat).<br>2. Tunggu masuk waktu sholat kedua.<br>3. Kerjakan sholat pertama dulu (mis. Dzuhur 2 rakaat qashar), salam.<br>4. Langsung lanjut sholat kedua (Ashar 2 rakaat qashar), salam.')
+ +P('<b>Contoh niat jamak ta\'khir Dzuhur–Ashar</b> (dikerjakan di waktu Ashar, sholat pertama):')
+ +bacaan("Niat Jamak Ta'khir Dzuhur-Ashar (Qashar)","أُصَلِّي فَرْضَ الظُّهْرِ رَكْعَتَيْنِ قَصْرًا مَجْمُوعًا إِلَى الْعَصْرِ جَمْعَ تَأْخِيرٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلَّهِ تَعَالَى","Ushallī fardhaẓh-ẓhuhri rak‘ataini qashran majmū‘an ilal-‘aṣhri jam‘a ta’khīrin mustaqbilal-qiblati adā’an lillāhi ta‘ālā","Aku niat sholat fardhu Dzuhur dua rakaat dengan qashar, digabung kepada sholat Ashar dengan jamak ta'khir, menghadap kiblat, tunai karena Allah Ta'ala.")
+ +P('Untuk Maghrib–Isya ta\'khir: di waktu Isya, kerjakan Maghrib 3 rakaat dulu, lalu Isya 2 rakaat (qashar).')
+ +bacaan("Niat Jamak Ta'khir Maghrib-Isya","أُصَلِّي فَرْضَ الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ مَجْمُوعًا إِلَى الْعِشَاءِ جَمْعَ تَأْخِيرٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلَّهِ تَعَالَى","Ushallī fardhal-maghribi tsalātsa raka‘ātin majmū‘an ilal-‘isyā’i jam‘a ta’khīrin mustaqbilal-qiblati adā’an lillāhi ta‘ālā","Aku niat sholat fardhu Maghrib tiga rakaat, digabung kepada sholat Isya dengan jamak ta'khir, menghadap kiblat, tunai karena Allah Ta'ala.");
+var isiQashar=
+ P('<b>Qashar</b> = sholat 4 rakaat (Dzuhur, Ashar, Isya) dikerjakan 2 rakaat saja, seperti sholat Subuh: 2 rakaat lalu tasyahud akhir dan salam. Bacaan tetap pelan untuk Dzuhur/Ashar, dan untuk Isya rakaat 1–2 dibaca keras (jahr) seperti biasa.')
+ +P('<b>Tata cara:</b> niat qashar di hati saat takbiratul ihram, sholat 2 rakaat, tasyahud akhir, salam. Tidak ada tasyahud awal terpisah karena hanya 2 rakaat.')
+ +bacaan("Niat Qashar Dzuhur","أُصَلِّي فَرْضَ الظُّهْرِ رَكْعَتَيْنِ قَصْرًا مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلَّهِ تَعَالَى","Ushallī fardhaẓh-ẓhuhri rak‘ataini qashran mustaqbilal-qiblati adā’an lillāhi ta‘ālā","Aku niat sholat fardhu Dzuhur dua rakaat dengan qashar menghadap kiblat, tunai karena Allah Ta'ala.")
+ +bacaan("Niat Qashar Ashar","أُصَلِّي فَرْضَ الْعَصْرِ رَكْعَتَيْنِ قَصْرًا مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلَّهِ تَعَالَى","Ushallī fardhal-‘aṣhri rak‘ataini qashran mustaqbilal-qiblati adā’an lillāhi ta‘ālā","Aku niat sholat fardhu Ashar dua rakaat dengan qashar menghadap kiblat, tunai karena Allah Ta'ala.")
+ +bacaan("Niat Qashar Isya","أُصَلِّي فَرْضَ الْعِشَاءِ رَكْعَتَيْنِ قَصْرًا مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلَّهِ تَعَالَى","Ushallī fardhal-‘isyā’i rak‘ataini qashran mustaqbilal-qiblati adā’an lillāhi ta‘ālā","Aku niat sholat fardhu Isya dua rakaat dengan qashar menghadap kiblat, tunai karena Allah Ta'ala.")
+ +P('<b>Jamak qashar sekaligus</b> adalah yang paling umum dipraktikkan musafir: Dzuhur 2 + Ashar 2 dalam satu waktu, atau Maghrib 3 + Isya 2 dalam satu waktu. Niatnya seperti contoh jamak taqdim/ta\'khir di atas.');
+var isiAturan=
+ P('<b>Berjamaah imam–makmum:</b><br>'
+ +'• Musafir menjadi makmum imam yang mukim (menetap): <b>wajib sholat sempurna 4 rakaat</b> mengikuti imam, tidak boleh qashar.<br>'
+ +'• Musafir menjadi imam bagi makmum mukim: imam sholat 2 rakaat (qashar) lalu salam, makmum mukim <b>menyempurnakan sendiri</b> 2 rakaat sisanya. Imam dianjurkan memberi tahu jamaah bahwa ia musafir.<br>'
+ +'• Sesama musafir berjamaah: semuanya qashar 2 rakaat.')
+ +P('<b>Kapan keringanan berhenti:</b><br>'
+ +'• Sudah <b>sampai di kota tujuan</b> dan berniat menetap di sana.<br>'
+ +'• Berniat tinggal di suatu tempat <b>lebih dari 4 hari</b> (tidak termasuk hari datang dan hari pulang) — menurut mazhab Syafi\'i, sejak berniat begitu ia menjadi mukim dan sholat sempurna. Jika tinggalnya tidak pasti (menunggu urusan selesai), boleh tetap qashar menurut pendapat yang kuat, sebagian ulama membatasinya 18 hari.<br>'
+ +'• Sudah <b>kembali ke kampung halaman</b> — sejak masuk batas kota, sholat sempurna lagi.')
+ +P('<b>Jamak karena hujan, sakit, dan keperluan:</b> mazhab Syafi\'i membolehkan jamak taqdim (bukan qashar) bagi yang mukim karena hujan lebat yang menyulitkan pergi ke masjid berjamaah. Sebagian ulama (antara lain mazhab Hanbali dan sebagian ulama Syafi\'i) juga membolehkan jamak karena sakit berat atau keperluan mendesak yang sangat menyulitkan, berdasarkan hadis Nabi ﷺ menjamak di Madinah tanpa takut dan tanpa safar agar umatnya tidak kesusahan. Qashar tetap khusus musafir. Perbedaan pendapat ini wajar; ambillah yang paling menenangkan hati dan tidak dijadikan kebiasaan tanpa sebab.')
+ +P('<b>Contoh praktik perjalanan:</b> berangkat dari Jakarta pagi menuju Bandung (±150 km). Di rest area saat Dzuhur, sholat Dzuhur 2 rakaat + Ashar 2 rakaat jamak taqdim qashar. Malamnya di perjalanan saat Maghrib, sholat Maghrib 3 + Isya 2 jamak taqdim. Subuh tetap 2 rakaat pada waktunya. Jika menginap di Bandung 2 malam lalu pulang, selama di Bandung masih boleh jamak qashar karena belum menetap lebih dari 4 hari; jika berniat tinggal seminggu, sholat sempurna sejak tiba.');
+$("daftarJamak").innerHTML=
+ kartu("🧳","Pengertian Jamak & Qashar",["Dzuhur–Ashar","Maghrib–Isya","Subuh tidak dijamak"],isiPengertian,"jamak qashar musafir pengertian safar perjalanan")
++kartu("📏","Syarat Jamak Qashar",["±81 km","Bukan maksiat","Niat"],isiSyarat,"syarat jarak 81 km marhalah musafir safar")
++kartu("⏩","Jamak Taqdim (Dimajukan)",["Di waktu sholat pertama"],isiTaqdim,"jamak taqdim niat dzuhur ashar maghrib isya")
++kartu("⏪","Jamak Ta'khir (Diakhirkan)",["Di waktu sholat kedua"],isiTakhir,"jamak takhir niat dzuhur ashar maghrib isya")
++kartu("✂️","Qashar (Meringkas 4 Jadi 2)",["Dzuhur · Ashar · Isya"],isiQashar,"qashar niat dua rakaat jamak qashar")
++kartu("📌","Aturan Imam–Makmum, Berhenti & Jamak Selain Safar",["Hujan · Sakit · Keperluan"],isiAturan,"imam makmum mukim musafir empat hari hujan sakit keperluan contoh perjalanan");
+})();
 </script>
 <script>
 const SUNNAH=[

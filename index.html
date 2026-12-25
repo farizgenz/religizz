@@ -1088,7 +1088,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
   document.querySelectorAll("#menuBawah a").forEach(function(a){
     a.addEventListener("click",function(e){
       var k=a.dataset.bawah;
-      if(k==="sholat"||k==="doa")return;
+      if(k==="sholat"||k==="doa"||k==="masjid")return;
       e.preventDefault();
       if(k==="beranda"){tutupPanel();window.scrollTo({top:0,behavior:"smooth"});}
       else bukaFitur(k);

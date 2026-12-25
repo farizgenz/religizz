@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masjid Terdekat — Religizz</title>
+<meta name="theme-color" content="#b8860b">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Religizz">
+<link rel="icon" id="faviconWeb" href="icon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2c2408;background:linear-gradient(160deg,#fffdf5,#fdf6dd 45%,#eef7ee);min-height:100vh}
+header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:8px 18px;background:rgba(255,253,245,.95);border-bottom:2px solid #e8c96a;backdrop-filter:blur(8px)}
+.logo img{height:56px;width:auto;max-width:200px;object-fit:contain;display:block}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+nav a{text-decoration:none;color:#8a6508;font-weight:800;padding:8px 13px;border-radius:999px;border:1.5px solid #ecd28a;background:#fff}
+nav a.aktif{background:linear-gradient(135deg,#d4a017,#1e7a46);color:#fff;border-color:transparent}
+.hdr-aksi{display:flex;gap:8px;align-items:center}
+.hdr-aksi button{width:44px;height:44px;border-radius:50%;border:1.5px solid #ecd28a;background:#fff;font-size:1.15rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+#btnHamburger{display:none;background:none;border:none;font-size:1.7rem;cursor:pointer;color:#0b6e4f;padding:4px 6px}
+main{max-width:900px;margin:0 auto;padding:22px 16px 40px}
+h1{color:#8a6508;margin:6px 0}
+.note{color:#5c4a12;line-height:1.55}
+.kartu{background:rgba(255,255,255,.92);border:1.5px solid #ecd28a;border-radius:20px;padding:18px 20px;margin-bottom:14px;box-shadow:0 10px 30px rgba(138,101,8,.08)}
+.baris{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:999px;padding:12px 20px;font-weight:800;cursor:pointer;font-size:.95rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-utama{background:linear-gradient(135deg,#d4a017,#1e7a46);color:#fff;box-shadow:0 8px 20px rgba(30,122,70,.3)}
+.btn-garis{background:#fff;color:#8a6508;border:1.5px solid #d4a017}
+.clearx-wrap{position:relative;flex:1;min-width:200px}
+.clearx-wrap input{width:100%;padding:12px 42px 12px 16px;border:1.5px solid #ecd28a;border-radius:999px;font-size:1rem;background:#fff;color:inherit}
+.clearx-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:#f3e6bd;color:#8a6508;font-weight:900;cursor:pointer;display:none;align-items:center;justify-content:center;line-height:1}
+.clearx-wrap.ada-isi .clearx-btn{display:inline-flex}
+#statusMasjid{font-weight:700;color:#1e7a46;margin:14px 2px}
+.masjid-item{display:flex;gap:14px;align-items:flex-start}
+.masjid-ikon{font-size:1.9rem;line-height:1;padding:12px;border-radius:18px;background:linear-gradient(135deg,#fdf0c0,#dff2e2);flex:none}
+.masjid-isi{flex:1;min-width:0}
+.masjid-isi h3{margin:0 0 4px;color:#8a6508;font-size:1.08rem}
+.jarak{display:inline-block;background:#1e7a46;color:#fff;font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+.alamat{color:#5c4a12;font-size:.92rem;line-height:1.5;margin:0 0 10px}
+.masjid-aksi{display:flex;gap:8px;flex-wrap:wrap}
+.masjid-aksi .btn{padding:9px 16px;font-size:.88rem}
+.putar{display:inline-block;width:18px;height:18px;border:3px solid #ecd28a;border-top-color:#1e7a46;border-radius:50%;animation:putar .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes putar{to{transform:rotate(360deg)}}
+footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
+@media(max-width:760px){#logoImg{height:50px!important;max-width:170px!important}
+#btnHamburger{display:inline-flex}header nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fffdf5;flex-direction:column;padding:10px 16px;box-shadow:0 12px 24px rgba(0,0,0,.12);border-top:1px solid #e8dcc0}
+header nav.buka{display:flex}header nav a{padding:12px 4px;border-bottom:1px solid #f0e6cf}.hdr-aksi{margin-left:auto}}
+html[data-tema="gelap"] body{color:#f3e9cf;background:linear-gradient(160deg,#171410,#1d1a10 45%,#101a12)}
+html[data-tema="gelap"] header{background:rgba(24,21,14,.94);border-bottom-color:#8a6508}
+html[data-tema="gelap"] nav a{background:#262115;color:#f3e9cf;border-color:#8a6508}
+html[data-tema="gelap"] nav a.aktif{background:linear-gradient(135deg,#d4a017,#1e7a46);color:#fff}
+html[data-tema="gelap"] .hdr-aksi button{background:#262115;border-color:#8a6508}
+html[data-tema="gelap"] #btnHamburger{color:#4ade80}
+html[data-tema="gelap"] header nav{background:#1d1a10}
+html[data-tema="gelap"] header nav a{border-bottom-color:#3a331f}
+html[data-tema="gelap"] h1,html[data-tema="gelap"] .masjid-isi h3{color:#e8c96a}
+html[data-tema="gelap"] .note,html[data-tema="gelap"] .alamat{color:#cbbd8f}
+html[data-tema="gelap"] .kartu{background:rgba(32,28,18,.95);border-color:#6b5207}
+html[data-tema="gelap"] input{background:#262115;color:#f3e9cf;border-color:#6b5207}
+html[data-tema="gelap"] .btn-garis{background:#262115;color:#e8c96a}
+html[data-tema="gelap"] .masjid-ikon{background:#17301f}
+html[data-tema="gelap"] footer{color:#e8c96a}
+html.wv *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
+<script>try{if(localStorage.getItem("religizzTema")==="gelap")document.documentElement.dataset.tema="gelap";}catch(e){}</script>
+<script>try{if(/;\s*wv\)/.test(navigator.userAgent))document.documentElement.classList.add("wv");}catch(e){}</script>
+</head><body>
+<header>
+<div class="logo"><a href="./" aria-label="Beranda Religizz"><img id="logoImg" alt="Logo Religizz" src="icon.svg"></a></div>
+<nav id="navAtas">
+<a href="./#adzan">🕐 Jadwal Adzan</a><a href="./#agendaAdmin">🗓️ Agenda</a><a href="./#artikel">📰 Artikel</a><a href="sholat.html">🕌 Sholat</a><a href="masjid.html" class="aktif">🕌 Masjid</a><a href="doa.html">🤲 Doa</a>
+<a href="https://farizgenz.github.io/farizgenz/">🏠 farizgenz</a>
+</nav>
+<div class="hdr-aksi">
+<button id="btnTema" type="button" aria-label="Mode gelap / terang" title="Mode gelap / terang">🌙</button>
+</div></header>
+<main>
+<p style="margin:0 0 10px"><a href="./" style="font-weight:800;color:#1e7a46;text-decoration:none">← Kembali ke Beranda Religizz</a></p>
+<h1>🕌 Masjid Terdekat</h1>
+<p class="note">Masjid dan musholla terdekat dari lokasimu, urut dari yang paling dekat. Ketuk <b>Rute</b> untuk petunjuk arah di Google Maps.</p>
+
+<div class="kartu">
+<div class="baris">
+<button id="btnLokasiSaya" type="button" class="btn btn-utama">📍 Pakai Lokasi Saya</button>
+</div>
+<p class="note" style="margin:14px 0 8px">Atau cari di sekitar kota/daerah lain:</p>
+<div class="baris">
+<div class="clearx-wrap" id="bungkusKota"><input id="cariKota" placeholder="🔍 Nama kota/daerah… mis. Bandung, Surabaya"><button type="button" class="clearx-btn" id="hapusKota" aria-label="Hapus pencarian">✕</button></div>
+<button id="btnCariKota" type="button" class="btn btn-garis">Cari</button>
+</div>
+</div>
+
+<p id="statusMasjid" role="status"></p>
+<div id="daftarMasjid"></div>
+<div id="aksiUlang" style="display:none;text-align:center;margin:18px 0">
+<button id="btnCobaLagi" type="button" class="btn btn-utama">🔄 Coba Lagi</button>
+</div>
+</main>
+<footer>Religizz — Masjid Terdekat</footer>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var statusEl=$("statusMasjid"),daftarEl=$("daftarMasjid"),aksiUlang=$("aksiUlang");
+var lokasiTerakhir=null; // {lat,lon,nama}
+try{var simpan=JSON.parse(localStorage.getItem("religizzMasjidLokasi")||"null");if(simpan&&simpan.lat)lokasiTerakhir=simpan;}catch(e){}
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function setStatus(html){statusEl.innerHTML=html;}
+function jarakKm(a,b,c,d){var r=6371,p=Math.PI/180;var x=Math.sin((c-a)*p/2),y=Math.sin((d-b)*p/2);var h=x*x+Math.cos(a*p)*Math.cos(c*p)*y*y;return 2*r*Math.asin(Math.sqrt(h));}
+function fmtJarak(km){return km<1?Math.round(km*1000)+" m":km.toFixed(1).replace(".",",")+" km";}
+
+function queryOverpass(lat,lon,radius){
+  var q='[out:json][timeout:25];(node["amenity"="place_of_worship"]["religion"="muslim"](around:'+radius+','+lat+','+lon+');way["amenity"="place_of_worship"]["religion"="muslim"](around:'+radius+','+lat+','+lon+');relation["amenity"="place_of_worship"]["religion"="muslim"](around:'+radius+','+lat+','+lon+'););out center tags 60;';
+  return fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)})
+    .then(function(r){if(!r.ok)throw new Error("Overpass "+r.status);return r.json();});
+}
+
+function alamatDari(tags){
+  var bagian=[];
+  if(tags["addr:street"])bagian.push((tags["addr:street"])+(tags["addr:housenumber"]?" No. "+tags["addr:housenumber"]:""));
+  if(tags["addr:suburb"])bagian.push(tags["addr:suburb"]);
+  if(tags["addr:city"])bagian.push(tags["addr:city"]);
+  if(!bagian.length&&tags["addr:full"])bagian.push(tags["addr:full"]);
+  return bagian.join(", ");
+}
+
+function tampilHasil(elemen,lat,lon,radius,namaLokasi){
+  var hasil=[];
+  elemen.forEach(function(e){
+    var la=e.lat!=null?e.lat:(e.center&&e.center.lat);
+    var lo=e.lon!=null?e.lon:(e.center&&e.center.lon);
+    if(la==null||lo==null)return;
+    var tags=e.tags||{};
+    hasil.push({nama:tags.name||"Masjid / Musholla",lat:la,lon:lo,alamat:alamatDari(tags),jarak:jarakKm(lat,lon,la,lo)});
+  });
+  hasil.sort(function(a,b){return a.jarak-b.jarak;});
+  hasil=hasil.slice(0,30);
+  if(!hasil.length)return false;
+  setStatus("✅ Ditemukan "+hasil.length+" masjid/musholla dalam radius "+(radius/1000)+" km dari "+esc(namaLokasi)+".");
+  daftarEl.innerHTML=hasil.map(function(m){
+    var rute="https://www.google.com/maps/dir/?api=1&origin="+lat+","+lon+"&destination="+m.lat+","+m.lon;
+    var peta="https://www.google.com/maps/search/?api=1&query="+m.lat+","+m.lon;
+    return '<div class="kartu masjid-item"><div class="masjid-ikon">🕌</div><div class="masjid-isi">'
+      +'<h3>'+esc(m.nama)+'</h3><span class="jarak">📍 '+fmtJarak(m.jarak)+'</span>'
+      +(m.alamat?'<p class="alamat">'+esc(m.alamat)+'</p>':'')
+      +'<div class="masjid-aksi"><a class="btn btn-utama" target="_blank" rel="noopener" href="'+rute+'">🧭 Rute</a>'
+      +'<a class="btn btn-garis" target="_blank" rel="noopener" href="'+peta+'">🗺️ Lihat di Peta</a></div>'
+      +'</div></div>';
+  }).join("");
+  aksiUlang.style.display="none";
+  return true;
+}
+
+function cariMasjid(lat,lon,namaLokasi){
+  lokasiTerakhir={lat:lat,lon:lon,nama:namaLokasi};
+  try{localStorage.setItem("religizzMasjidLokasi",JSON.stringify(lokasiTerakhir));}catch(e){}
+  daftarEl.innerHTML="";aksiUlang.style.display="none";
+  var radiusList=[2000,5000,10000],i=0;
+  function coba(){
+    var radius=radiusList[i];
+    setStatus('<span class="putar"></span>Mencari masjid dalam radius '+(radius/1000)+' km dari '+esc(namaLokasi)+'…');
+    queryOverpass(lat,lon,radius).then(function(d){
+      if(tampilHasil(d.elements||[],lat,lon,radius,namaLokasi))return;
+      i++;
+      if(i<radiusList.length){coba();return;}
+      setStatus("😔 Belum ditemukan masjid/musholla dalam radius 10 km dari "+esc(namaLokasi)+". Data peta di daerah ini mungkin belum lengkap — coba cari nama kota lain di atas.");
+      aksiUlang.style.display="block";
+    }).catch(function(){
+      setStatus("⚠️ Gagal mengambil data masjid (jaringan/server peta sibuk). Periksa koneksi lalu coba lagi.");
+      aksiUlang.style.display="block";
+    });
+  }
+  coba();
+}
+
+function pakaiLokasiSaya(){
+  if(!navigator.geolocation){
+    if(lokasiTerakhir){cariMasjid(lokasiTerakhir.lat,lokasiTerakhir.lon,lokasiTerakhir.nama);return;}
+    setStatus("⚠️ Perangkat ini tidak mendukung lokasi. Cari nama kota di atas saja ya.");
+    return;
+  }
+  setStatus('<span class="putar"></span>Meminta izin lokasi…');
+  navigator.geolocation.getCurrentPosition(function(pos){
+    cariMasjid(pos.coords.latitude,pos.coords.longitude,"lokasi saya");
+  },function(err){
+    if(lokasiTerakhir){
+      setStatus("📍 Izin lokasi ditolak/tidak tersedia, memakai lokasi terakhir ("+esc(lokasiTerakhir.nama)+").");
+      cariMasjid(lokasiTerakhir.lat,lokasiTerakhir.lon,lokasiTerakhir.nama);
+    }else{
+      setStatus("⚠️ Izin lokasi ditolak. Izinkan akses lokasi di browser/aplikasi, atau cari nama kota di atas.");
+      aksiUlang.style.display="block";
+    }
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+}
+
+function cariKota(){
+  var nama=$("cariKota").value.trim();
+  if(!nama){setStatus("✏️ Tulis nama kota/daerah dulu ya.");return;}
+  setStatus('<span class="putar"></span>Mencari lokasi "'+esc(nama)+'"…');
+  fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=id&q="+encodeURIComponent(nama))
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(!d||!d.length){setStatus('😔 Kota/daerah "'+esc(nama)+'" tidak ditemukan. Coba nama lain.');aksiUlang.style.display="block";return;}
+      cariMasjid(parseFloat(d[0].lat),parseFloat(d[0].lon),nama);
+    })
+    .catch(function(){setStatus("⚠️ Gagal mencari kota (jaringan). Coba lagi ya.");aksiUlang.style.display="block";});
+}
+
+$("btnLokasiSaya").addEventListener("click",pakaiLokasiSaya);
+$("btnCariKota").addEventListener("click",cariKota);
+$("btnCobaLagi").addEventListener("click",function(){
+  if(lokasiTerakhir)cariMasjid(lokasiTerakhir.lat,lokasiTerakhir.lon,lokasiTerakhir.nama);
+  else pakaiLokasiSaya();
+});
+var inputKota=$("cariKota"),bungkus=$("bungkusKota");
+inputKota.addEventListener("input",function(){bungkus.classList.toggle("ada-isi",!!inputKota.value);});
+inputKota.addEventListener("keydown",function(e){if(e.key==="Enter")cariKota();});
+$("hapusKota").addEventListener("click",function(){inputKota.value="";bungkus.classList.remove("ada-isi");inputKota.focus();});
+
+// tema + hamburger + logo admin
+$("btnTema").addEventListener("click",function(){
+  var gelap=document.documentElement.dataset.tema!=="gelap";
+  document.documentElement.dataset.tema=gelap?"gelap":"terang";
+  try{localStorage.setItem("religizzTema",gelap?"gelap":"terang");}catch(e){}
+  $("btnTema").textContent=gelap?"☀️":"🌙";
+});
+if(document.documentElement.dataset.tema==="gelap")$("btnTema").textContent="☀️";
+var b=document.createElement("button");b.id="btnHamburger";b.textContent="☰";b.setAttribute("aria-label","Menu");
+b.addEventListener("click",function(){$("navAtas").classList.toggle("buka");});
+document.querySelector("header").insertBefore(b,document.querySelector(".hdr-aksi"));
+fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings.json")
+  .then(function(r){return r.json();})
+  .then(function(s){if(s&&s.logo)$("logoImg").src=s.logo;if(s&&s.favicon)$("faviconWeb").href=s.favicon;})
+  .catch(function(){});
+
+// mulai: lokasi tersimpan langsung dipakai, kalau belum ada minta lokasi
+if(lokasiTerakhir)cariMasjid(lokasiTerakhir.lat,lokasiTerakhir.lon,lokasiTerakhir.nama);
+else pakaiLokasiSaya();
+})();
+</script>
+<!-- menuBawahReligizz -->
+<style id="menuBawahCss">
+#menuBawah{display:none}
+@media(max-width:760px){
+  body{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+  .fab-menu,#fabPilihan{display:none!important}
+  #panelFitur{padding-bottom:128px}
+  #toastArtikel{bottom:96px}
+  #menuBawah{display:flex;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:95;background:rgba(255,253,245,.97);border:1.5px solid #e8c96a;border-radius:26px;box-shadow:0 14px 34px rgba(138,101,8,.28);padding:7px 6px;align-items:stretch}
+  #menuBawah a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0 2px;text-decoration:none;color:#8a6508;font-size:.56rem;font-weight:800;line-height:1.1;border-radius:14px}
+  #menuBawah a .mb-ikon{font-size:1.12rem;line-height:1;padding:3px 8px;border-radius:999px}
+  #menuBawah a.aktif{color:#1e7a46}
+  #menuBawah a.aktif .mb-ikon{background:linear-gradient(135deg,#d4a017,#1e7a46);color:#fff;box-shadow:0 6px 16px rgba(30,122,70,.35)}
+  html[data-tema="gelap"] #menuBawah{background:rgba(24,21,14,.97);border-color:#8a6508}
+  html[data-tema="gelap"] #menuBawah a{color:#e8c96a}
+  html[data-tema="gelap"] #menuBawah a.aktif{color:#4ade80}
+}
+</style>
+<nav id="menuBawah" aria-label="Menu bawah Religizz">
+<a href="./" data-bawah="beranda"><span class="mb-ikon">🏠</span>Beranda</a>
+<a href="./?fitur=agenda" data-bawah="agenda"><span class="mb-ikon">✅</span>Agenda</a>
+<a href="./?fitur=quran" data-bawah="quran"><span class="mb-ikon">📖</span>Quran</a>
+<a href="sholat.html" data-bawah="sholat"><span class="mb-ikon">🧎</span>Sholat</a>
+<a href="masjid.html" data-bawah="masjid"><span class="mb-ikon">🕌</span>Masjid</a>
+<a href="doa.html" data-bawah="doa"><span class="mb-ikon">🤲</span>Doa</a>
+<a href="./?fitur=kiblat" data-bawah="kiblat"><span class="mb-ikon">🧭</span>Kiblat</a>
+</nav>
+<script id="menuBawahJs">
+(function(){
+  var p=location.pathname;
+  var aktif=p.indexOf("masjid.html")>-1?"masjid":(p.indexOf("sholat.html")>-1?"sholat":(p.indexOf("doa.html")>-1?"doa":"beranda"));
+  window.setAktifBawah=function(k){
+    document.querySelectorAll("#menuBawah a").forEach(function(a){a.classList.toggle("aktif",a.dataset.bawah===k);});
+  };
+  window.setAktifBawah(aktif);
+})();
+</script>
+<!-- /menuBawahReligizz -->
+</body></html>

@@ -151,6 +151,7 @@ function bacaan(judul,arab,latin,arti){
     +(latin?'<div class="latin">'+latin+'</div>':'')
     +(arti?'<div class="arti">'+arti+'</div>':'')
     +'<div class="bacaan-tools">'
+    +'<button type="button" data-aksi="audio" data-audio-btn="1">🔊<small>Audio</small></button>'
     +'<button type="button" data-aksi="share">📤<small>Share</small></button>'
     +'<button type="button" data-aksi="copy">📋<small>Copy</small></button>'
     +'<button type="button" data-aksi="latin">👁️<small>Latin</small></button>'
@@ -343,7 +344,29 @@ $("daftarSunnah").innerHTML=SUNNAH.map(function(s){
 }).join("");
 </script>
 <script>
-// Tombol Share / Copy / Latin per bacaan
+
+function toastSholat(pesan){
+  let t=document.getElementById("toastSholat");
+  if(!t){t=document.createElement("div");t.id="toastSholat";t.style.cssText="position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#14532d;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw;text-align:center";document.body.appendChild(t);}
+  t.textContent=pesan;t.style.display="block";clearTimeout(t._timer);t._timer=setTimeout(()=>t.style.display="none",3200);
+}
+
+let ttsBtn=null;
+function bacaArab(teks,btn,toast){
+  if(!("speechSynthesis" in window)){toast("⚠️ Perangkat ini tidak mendukung suara bacaan");return;}
+  if(ttsBtn===btn&&speechSynthesis.speaking){speechSynthesis.cancel();btn.innerHTML="🔊<small>Audio</small>";ttsBtn=null;return;}
+  speechSynthesis.cancel();
+  document.querySelectorAll("[data-audio-btn]").forEach(b=>b.innerHTML="🔊<small>Audio</small>");
+  const bersih=String(teks||"").replace(/[\u0600-\u06FF]*[\(\[][^)\]]*[\)\]]/g,m=>/[\u0600-\u06FF]/.test(m)?m:"").replace(/۝/g," ").trim();
+  const u=new SpeechSynthesisUtterance(bersih);
+  u.lang="ar-SA";u.rate=0.85;
+  const suara=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));
+  if(suara)u.voice=suara;else toast("ℹ️ Suara Arab mungkin tidak ada di perangkat ini, tetap dicoba");
+  ttsBtn=btn;btn.innerHTML="⏸<small>Audio</small>";
+  u.onend=u.onerror=()=>{btn.innerHTML="🔊<small>Audio</small>";if(ttsBtn===btn)ttsBtn=null;};
+  speechSynthesis.speak(u);
+}
+// Tombol Audio / Share / Copy / Latin per bacaan
 document.addEventListener("click",async function(e){
   var btn=e.target.closest(".bacaan-tools button");if(!btn)return;
   var box=btn.closest(".bacaan");
@@ -352,6 +375,7 @@ document.addEventListener("click",async function(e){
   var latin=(box.querySelector(".latin")||{}).textContent||"";
   var arti=(box.querySelector(".arti")||{}).textContent||"";
   var teks=judul+"\n\n"+arab+(latin?"\n\n"+latin:"")+(arti?"\n\nArtinya: "+arti:"")+"\n\n— Religizz";
+  if(btn.dataset.aksi==="audio"){bacaArab(arab,btn,toastSholat);return;}
   if(btn.dataset.aksi==="latin"){box.classList.toggle("tanpa-latin-arti");return;}
   if(btn.dataset.aksi==="copy"){
     try{await navigator.clipboard.writeText(teks);btn.innerHTML="✅<small>Tersalin</small>";}

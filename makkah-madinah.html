@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makkah & Madinah — Religizz</title>
+<meta name="theme-color" content="#b8860b">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Religizz">
+<link rel="icon" id="faviconLink" href="icon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2c2408;background:linear-gradient(160deg,#fffdf5,#fdf6dd 45%,#eef7ee);min-height:100vh}
+header{position:sticky;top:0;z-index:60;background:rgba(255,253,245,.92);backdrop-filter:blur(12px);border-bottom:2px solid #e8c96a;padding:12px clamp(14px,3vw,40px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-size:2.05rem;white-space:nowrap;font-weight:900;color:#8a6508;letter-spacing:.02em}.logo span{color:#1e7a46}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+nav a{padding:9px 15px;border-radius:999px;text-decoration:none;font-weight:700;color:#6b5207;border:1.5px solid #e8c96a;background:#fff}
+nav a:hover,nav a.aktif{background:linear-gradient(135deg,#d4a017,#b8860b);color:#fff}
+.hdr-aksi{display:flex;gap:8px;align-items:center;margin-left:6px}
+.hdr-aksi button{width:44px;height:44px;border-radius:50%;border:1.5px solid #e8c96a;background:#fff;font-size:1.25rem;padding:0}
+.hdr-aksi button.aktif{background:linear-gradient(135deg,#d4a017,#b8860b);border-color:#b8860b}
+#btnHamburger{display:none;background:none;border:none;font-size:1.7rem;cursor:pointer;color:#0b6e4f;padding:4px 6px}
+main{max-width:900px;margin:0 auto;padding:22px 16px 40px}
+h1{color:#8a6508;margin:6px 0}
+.note{color:#5c4a12;line-height:1.55}
+.kartu{background:rgba(255,255,255,.92);border:1.5px solid #ecd28a;border-radius:20px;padding:18px 20px;margin-bottom:14px;box-shadow:0 10px 30px rgba(138,101,8,.08)}
+.baris{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:999px;padding:12px 20px;font-weight:800;cursor:pointer;font-size:.95rem;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-utama{background:linear-gradient(135deg,#d4a017,#1e7a46);color:#fff;box-shadow:0 8px 20px rgba(30,122,70,.3)}
+.btn-garis{background:#fff;color:#8a6508;border:1.5px solid #d4a017}
+.clearx-wrap{position:relative;flex:1;min-width:200px}
+.clearx-wrap input{width:100%;padding:12px 42px 12px 16px;border:1.5px solid #ecd28a;border-radius:999px;font-size:1rem;background:#fff;color:inherit}
+.clearx-btn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:0;background:#f3e6bd;color:#8a6508;font-weight:900;cursor:pointer;display:none;align-items:center;justify-content:center;line-height:1}
+.clearx-wrap.ada-isi .clearx-btn{display:inline-flex}
+#statusMasjid{font-weight:700;color:#1e7a46;margin:14px 2px}
+.masjid-item{display:flex;gap:14px;align-items:flex-start}
+.masjid-ikon{font-size:1.9rem;line-height:1;padding:12px;border-radius:18px;background:linear-gradient(135deg,#fdf0c0,#dff2e2);flex:none}
+.masjid-isi{flex:1;min-width:0}
+.masjid-isi h3{margin:0 0 4px;color:#8a6508;font-size:1.08rem}
+.jarak{display:inline-block;background:#1e7a46;color:#fff;font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+.alamat{color:#5c4a12;font-size:.92rem;line-height:1.5;margin:0 0 10px}
+.masjid-aksi{display:flex;gap:8px;flex-wrap:wrap}
+.masjid-aksi .btn{padding:9px 16px;font-size:.88rem}
+.putar{display:inline-block;width:18px;height:18px;border:3px solid #ecd28a;border-top-color:#1e7a46;border-radius:50%;animation:putar .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes putar{to{transform:rotate(360deg)}}
+footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
+@media(max-width:760px){.logo{font-size:1.65rem}#logoImg{height:50px!important;max-width:170px!important}.hdr-aksi button{width:42px;height:42px}
+#btnHamburger{display:inline-flex}header nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fffdf5;flex-direction:column;padding:10px 16px;box-shadow:0 12px 24px rgba(0,0,0,.12);border-top:1px solid #e8dcc0}
+header nav.buka{display:flex}header nav a{padding:12px 4px;border-bottom:1px solid #f0e6cf}.hdr-aksi{margin-left:auto}}
+html[data-tema="gelap"] body{color:#f3e9cf;background:linear-gradient(160deg,#171410,#1d1a10 45%,#101a12)}
+html[data-tema="gelap"] header{background:rgba(24,21,14,.94);border-bottom-color:#8a6508}
+html[data-tema="gelap"] .logo{color:#e8c96a}html[data-tema="gelap"] .logo span{color:#4ade80}
+html[data-tema="gelap"] nav a{background:#262115;color:#f3e9cf;border-color:#8a6508}
+html[data-tema="gelap"] .hdr-aksi button{background:#262115;border-color:#8a6508}
+html[data-tema="gelap"] #btnHamburger{color:#4ade80}
+html[data-tema="gelap"] header nav{background:#1d1a10}
+html[data-tema="gelap"] header nav a{border-bottom-color:#3a331f}
+html[data-tema="gelap"] h1,html[data-tema="gelap"] .masjid-isi h3{color:#e8c96a}
+html[data-tema="gelap"] .note,html[data-tema="gelap"] .alamat{color:#cbbd8f}
+html[data-tema="gelap"] .kartu{background:rgba(32,28,18,.95);border-color:#6b5207}
+html[data-tema="gelap"] input{background:#262115;color:#f3e9cf;border-color:#6b5207}
+html[data-tema="gelap"] .btn-garis{background:#262115;color:#e8c96a}
+html[data-tema="gelap"] .masjid-ikon{background:#17301f}
+html[data-tema="gelap"] footer{color:#e8c96a}
+html.wv *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
+<script>try{if(localStorage.getItem("religizzTema")==="gelap")document.documentElement.dataset.tema="gelap";}catch(e){}</script>
+<script>try{if(/;\s*wv\)/.test(navigator.userAgent))document.documentElement.classList.add("wv");}catch(e){}</script>
+<style id="headerRapihMobile">
+@media(max-width:760px){
+ header{flex-wrap:nowrap!important;padding:10px 10px!important;gap:6px!important}
+ #logoImg{height:42px!important;max-width:118px!important}
+ .hdr-aksi{margin-left:auto!important;gap:5px!important;flex:none}
+ .hdr-aksi button,#btnKiblatHdr{width:38px!important;height:38px!important;font-size:1.05rem!important;flex:none}
+ #btnHamburger{flex:none;padding:4px 2px!important}
+ #btnKiblatHdr{background:transparent!important;border:1.5px solid #e8c96a!important;border-radius:50%!important;box-shadow:none!important}
+}
+</style>
+<style id="antiGlitchMobile">
+@media(max-width:760px){
+ *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ section,main,.card{content-visibility:visible!important}
+ header{transform:translateZ(0)}
+
+}
+</style>
+<style>
+.live-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.live-grid{grid-template-columns:1fr}}
+.live-box{position:relative;padding-top:56.25%;border-radius:16px;overflow:hidden;background:#06231a}
+.live-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.live-badge{display:inline-block;background:#c0392b;color:#fff;font-weight:800;font-size:.75rem;padding:3px 10px;border-radius:999px;vertical-align:2px}
+.tempat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.tempat-grid{grid-template-columns:1fr}}
+.tempat{padding:0;overflow:hidden}
+.tempat img{width:100%;height:200px;object-fit:cover;display:block;background:#e8dcc0}
+.tempat .isi{padding:14px 16px 16px}
+.tempat h3{margin:0 0 6px;color:#8a6508}
+html[data-tema="gelap"] .tempat h3{color:#e8c96a}
+.tempat p{margin:0 0 12px;line-height:1.55;color:#5c4a12}
+html[data-tema="gelap"] .tempat p{color:#cbbd8f}
+.kota-tag{display:inline-block;background:#1e7a46;color:#fff;font-weight:800;font-size:.72rem;padding:2px 9px;border-radius:999px;margin-bottom:6px}
+</style>
+</head><body>
+<header>
+<div class="logo"><a href="./" aria-label="Beranda Religizz"><img id="logoImg" alt="Logo Religizz" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 80'%3E%3Cpath d='M40 8c4 10 18 14 18 28H22C22 22 36 18 40 8z' fill='%23d4a017'/%3E%3Crect x='18' y='38' width='44' height='30' rx='4' fill='%231e7a46'/%3E%3Crect x='34' y='48' width='12' height='20' rx='6' fill='%23fff7e0'/%3E%3Crect x='12' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Crect x='62' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Ctext x='80' y='52' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%238a6508'%3EReligi%3Ctspan fill='%231e7a46'%3Ezz%3C/tspan%3E%3C/text%3E%3C/svg%3E" style="display:inline-block;height:64px;width:auto;max-width:250px;object-fit:contain;vertical-align:middle"></a></div>
+<nav>
+<a href="./#adzan">🕐 Jadwal Adzan</a><a href="./#agendaAdmin">🗓️ Agenda</a><a href="./#artikel">📰 Artikel</a><a href="sholat.html">🕌 Sholat</a><a href="masjid.html">🕌 Masjid</a><a href="makkah-madinah.html" class="aktif">🕋 Makkah & Madinah</a><a href="doa.html">🤲 Doa</a>
+<a href="https://farizgenz.github.io/farizgenz/">🏠 farizgenz</a>
+</nav>
+<div class="hdr-aksi">
+<button id="btnNotifHdr" type="button" aria-label="Notifikasi adzan dan artikel baru" title="Notifikasi adzan &amp; artikel baru">🔔</button>
+<button id="btnTema" type="button" aria-label="Mode gelap / terang" title="Mode gelap / terang">🌙</button>
+</div></header>
+<main>
+<p><a href="./" style="color:#1e7a46;font-weight:800;text-decoration:none">← Kembali ke Beranda Religizz</a></p>
+<h1>🕋 Makkah &amp; Madinah</h1>
+<p class="note">Pemandangan asli dua kota suci secara langsung dari siaran resmi Saudi Quran TV dan Sunnah TV, plus tempat-tempat bersejarah Nabi ﷺ.</p>
+<h2 style="color:#8a6508">📺 Siaran Langsung <span class="live-badge">LIVE 24 JAM</span></h2>
+<div class="live-grid">
+<div class="kartu"><h3 style="margin-top:0;color:#8a6508">🕋 Masjidil Haram — Makkah</h3>
+<div class="live-box"><iframe src="https://www.youtube-nocookie.com/embed/IsJTAdC3-Jw?rel=0&playsinline=1" title="Live Masjidil Haram Makkah" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<p class="note">Sumber resmi: قناة القرآن الكريم (Saudi Quran TV).</p>
+<a class="btn btn-utama" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=IsJTAdC3-Jw">▶️ Buka Live Makkah</a></div>
+<div class="kartu"><h3 style="margin-top:0;color:#8a6508">🕌 Masjid Nabawi — Madinah</h3>
+<div class="live-box"><iframe src="https://www.youtube-nocookie.com/embed/N49rpEA5DiQ?rel=0&playsinline=1" title="Live Masjid Nabawi Madinah" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+<p class="note">Sumber resmi: قناة السنة النبوية (Saudi Sunnah TV).</p>
+<a class="btn btn-utama" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=N49rpEA5DiQ">▶️ Buka Live Madinah</a></div>
+</div>
+<h2 style="color:#8a6508">🏛️ Tempat Bersejarah Nabi ﷺ</h2>
+<div class="kartu"><div class="baris"><div class="clearx-wrap" id="bungkusCari"><input id="cariTempat" type="text" placeholder="🔍 Cari tempat… mis. hira, quba, uhud" autocomplete="off"><button class="clearx-btn" id="hapusCari" type="button" aria-label="Hapus pencarian">✕</button></div></div></div>
+<div class="tempat-grid" id="daftarTempat">
+<article class="kartu tempat" data-cari="ka'bah makkah"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/The_Kaaba_during_Hajj_-_edited.jpg/960px-The_Kaaba_during_Hajj_-_edited.jpg" alt="Ka'bah" loading="lazy" onerror="this.style.display='none'"><div class="isi"><span class="kota-tag">Makkah</span><h3>Ka'bah</h3><p>Bangunan suci pertama yang dibangun untuk manusia, kiblat sholat umat Islam sedunia. Nabi Ibrahim dan Ismail membangun fondasinya, dan Rasulullah ﷺ ikut meletakkan Hajar Aswad sebelum kenabian.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Kaaba+Masjid+al-Haram+Makkah">🗺️ Lihat di Peta</a></div></article>
+<article class="kartu tempat" data-cari="hajar aswad makkah"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f3/The_Blackstone.jpg" alt="Hajar Aswad" loading="lazy" onerror="this.style.display='none'"><div class="isi"><span class="kota-tag">Makkah</span><h3>Hajar Aswad</h3><p>Batu hitam dari surga di sudut timur Ka'bah, titik awal dan akhir thawaf. Rasulullah ﷺ menciumnya, dan Umar bin Khattab berkata batu ini tidak memberi manfaat/mudarat kecuali karena mengikuti sunnah Nabi.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Black+Stone+Kaaba+Makkah">🗺️ Lihat di Peta</a></div></article>
+<article class="kartu tempat" data-cari="sumur zamzam makkah"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Zamzamwill.JPG/960px-Zamzamwill.JPG" alt="Sumur Zamzam" loading="lazy" onerror="this.style.display='none'"><div class="isi"><span class="kota-tag">Makkah</span><h3>Sumur Zamzam</h3><p>Sumur air berkah yang muncul untuk Hajar dan bayi Ismail. Airnya tidak pernah kering ribuan tahun dan diminum jutaan jamaah haji dan umrah.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Zamzam+Well+Makkah">🗺️ Lihat di Peta</a></div></article>
+<article class="kartu tempat" data-cari="gua hira makkah"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Cave_Hira.jpg/960px-Cave_Hira.jpg" alt="Gua Hira" loading="lazy" onerror="this.style.display='none'"><div class="isi"><span class="kota-tag">Makkah</span><h3>Gua Hira</h3><p>Di Jabal Nur inilah Rasulullah ﷺ bertahannuts dan menerima wahyu pertama, surah Al-'Alaq ayat 1-5, melalui Malaikat Jibril.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Cave+Hira+Jabal+Nur+Makkah">🗺️ Lihat di Peta</a></div></article>
+<article class="kartu tempat" data-cari="gua tsur makkah"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Jabl_e_Thawr.jpg/960px-Jabl_e_Thawr.jpg" alt="Gua Tsur" loading="lazy" onerror="this.style.display='none'"><div class="isi"><span class="kota-tag">Makkah</span><h3>Gua Tsur</h3><p>Tempat Rasulullah ﷺ dan Abu Bakar bersembunyi tiga malam saat hijrah ke Madinah. Allah menurunkan ketenangan dan pertolongan-Nya di gua ini.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Cave+Thawr+Makkah">🗺️ Lihat di Peta</a></div></article>
+<article class="kartu tempat" data-cari="jabal rahmah & arafah makkah"><div class="isi"><span class="kota-tag">Makkah</span><h3>Jabal Rahmah & Arafah</h3><p>Padang Arafah tempat wukuf, rukun haji terbesar. Di Jabal Rahmah Rasulullah ﷺ menyampaikan khutbah Wada' dan turun ayat penyempurnaan agama.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Jabal+Rahmah+Arafat+Makkah">🗺️ Lihat di Peta</a></div></article>
+<article class="kartu tempat" data-cari="mina makkah"><div class="isi"><span class="kota-tag">Makkah</span><h3>Mina</h3><p>Lembah tenda tempat jamaah haji mabit dan melempar jumrah. Di sinilah Nabi Ibrahim diuji untuk menyembelih Ismail, yang kemudian diganti domba oleh Allah.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Mina+Makkah+Hajj">🗺️ Lihat di Peta</a></div></article>
+<article class="kartu tempat" data-cari="muzdalifah makkah"><div class="isi"><span class="kota-tag">Makkah</span><h3>Muzdalifah</h3><p>Tempat jamaah haji mabit setelah wukuf di Arafah dan mengumpulkan kerikil untuk jumrah, sambil berdzikir mengingat Allah.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Muzdalifah+Makkah">🗺️ Lihat di Peta</a></div></article>
+<article class="kartu tempat" data-cari="masjid nabawi madinah"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Masjid_Nabawi_The_Prophet%27s_Mosque%2C_Madina.jpg/960px-Masjid_Nabawi_The_Prophet%27s_Mosque%2C_Madina.jpg" alt="Masjid Nabawi" loading="lazy" onerror="this.style.display='none'"><div class="isi"><span class="kota-tag">Madinah</span><h3>Masjid Nabawi</h3><p>Masjid yang dibangun Rasulullah ﷺ saat hijrah ke Madinah. Sholat di dalamnya lebih utama dari seribu sholat di masjid lain kecuali Masjidil Haram.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Al-Masjid+an-Nabawi+Madinah">🗺️ Lihat di Peta</a></div></article>
+<article class="kartu tempat" data-cari="raudhah & makam rasulullah ﷺ madinah"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a7/Dome_of_Prophet%27s_Mosque_-_Medina.jpg" alt="Raudhah & Makam Rasulullah ﷺ" loading="lazy" onerror="this.style.display='none'"><div class="isi"><span class="kota-tag">Madinah</span><h3>Raudhah & Makam Rasulullah ﷺ</h3><p>Raudhah adalah taman surga antara mimbar dan rumah Rasulullah ﷺ. Di bawah Kubah Hijau bersemayam makam Rasulullah ﷺ, Abu Bakar, dan Umar bin Khattab.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Rawdah+Prophet+Mosque+Madinah">🗺️ Lihat di Peta</a></div></article>
+<article class="kartu tempat" data-cari="masjid quba madinah"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Quba_Mosque_%282024%29.jpg/960px-Quba_Mosque_%282024%29.jpg" alt="Masjid Quba" loading="lazy" onerror="this.style.display='none'"><div class="isi"><span class="kota-tag">Madinah</span><h3>Masjid Quba</h3><p>Masjid pertama yang dibangun atas dasar takwa saat Rasulullah ﷺ tiba di Madinah. Sholat dua rakaat di sini pahalanya seperti umrah.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Quba+Mosque+Madinah">🗺️ Lihat di Peta</a></div></article>
+<article class="kartu tempat" data-cari="masjid qiblatain madinah"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Masjid_al-Qiblatain.jpg/960px-Masjid_al-Qiblatain.jpg" alt="Masjid Qiblatain" loading="lazy" onerror="this.style.display='none'"><div class="isi"><span class="kota-tag">Madinah</span><h3>Masjid Qiblatain</h3><p>Di masjid ini turun perintah memindahkan kiblat dari Baitul Maqdis ke Ka'bah, dan para sahabat berputar di tengah sholat mengikuti perintah itu.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Masjid+al-Qiblatain+Madinah">🗺️ Lihat di Peta</a></div></article>
+<article class="kartu tempat" data-cari="jabal uhud madinah"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Mount_Uhud.JPG/960px-Mount_Uhud.JPG" alt="Jabal Uhud" loading="lazy" onerror="this.style.display='none'"><div class="isi"><span class="kota-tag">Madinah</span><h3>Jabal Uhud</h3><p>Gunung yang dicintai Rasulullah ﷺ dan mencintai beliau. Di kakinya terjadi Perang Uhud dan dimakamkan para syuhada, termasuk Hamzah bin Abdul Muthalib.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Mount+Uhud+Madinah">🗺️ Lihat di Peta</a></div></article>
+<article class="kartu tempat" data-cari="pemakaman baqi madinah"><div class="isi"><span class="kota-tag">Madinah</span><h3>Pemakaman Baqi</h3><p>Pemakaman utama Madinah sejak zaman Nabi, tempat dimakamkannya banyak sahabat, istri-istri Nabi, dan keluarga beliau. Rasulullah ﷺ sering mendoakan penghuninya.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Jannat+al-Baqi+Madinah">🗺️ Lihat di Peta</a></div></article>
+<article class="kartu tempat" data-cari="masjid tujuh (khandaq) madinah"><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Sab%27u_Masajid.jpg/960px-Sab%27u_Masajid.jpg" alt="Masjid Tujuh (Khandaq)" loading="lazy" onerror="this.style.display='none'"><div class="isi"><span class="kota-tag">Madinah</span><h3>Masjid Tujuh (Khandaq)</h3><p>Kawasan masjid-masjid kecil di bekas parit Perang Khandaq, tempat para sahabat berjaga mempertahankan Madinah atas usulan Salman Al-Farisi.</p><a class="btn btn-garis" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Seven+Mosques+Khandaq+Madinah">🗺️ Lihat di Peta</a></div></article>
+</div>
+<p class="note" id="tidakKetemu" style="display:none">😔 Tempat tidak ditemukan. Coba kata lain.</p>
+<p class="note">Foto: Wikimedia Commons (lisensi bebas). Siaran langsung milik Saudi Broadcasting Authority.</p>
+</main>
+<footer>Religizz — Makkah &amp; Madinah</footer>
+<script>
+(function(){
+ var input=document.getElementById("cariTempat"),bungkus=document.getElementById("bungkusCari");
+ function saring(){
+  var q=input.value.trim().toLowerCase(),ada=false;
+  document.querySelectorAll("#daftarTempat .tempat").forEach(function(el){
+   var cocok=!q||el.dataset.cari.indexOf(q)>-1;
+   el.style.display=cocok?"":"none";if(cocok)ada=true;
+  });
+  document.getElementById("tidakKetemu").style.display=ada?"none":"block";
+  bungkus.classList.toggle("ada-isi",!!input.value);
+ }
+ input.addEventListener("input",saring);
+ document.getElementById("hapusCari").addEventListener("click",function(){input.value="";saring();input.focus();});
+})();
+</script>
+Religizz — Masjid Terdekat</footer>
+
+<!-- menuBawahReligizz -->
+<style id="menuBawahCss">
+#menuBawah{display:none}
+@media(max-width:760px){
+  body{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+  .fab-menu,#fabPilihan{display:none!important}
+  #panelFitur{padding-bottom:128px}
+  #toastArtikel{bottom:96px}
+  #menuBawah{display:flex;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:99;-webkit-tap-highlight-color:transparent;background:rgba(255,253,245,.97);border:1.5px solid #e8c96a;border-radius:26px;box-shadow:0 14px 34px rgba(138,101,8,.28);padding:7px 6px;align-items:stretch}
+  #menuBawah a{flex:1;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0 2px;text-decoration:none;color:#8a6508;font-size:.56rem;font-weight:800;line-height:1.1;border-radius:14px}
+  #menuBawah a .mb-ikon{font-size:1.12rem;line-height:1;padding:3px 8px;border-radius:999px}
+  #menuBawah a{-webkit-tap-highlight-color:transparent;outline:none}
+  #menuBawah a:active,#menuBawah a:focus{background:transparent}
+  #menuBawah a.aktif,#menuBawah a.aktif:active,#menuBawah a.aktif:focus{color:#fff;background:#1e7a46;box-shadow:0 6px 16px rgba(30,122,70,.35)}
+  #menuBawah a.aktif .mb-ikon{background:transparent;color:#fff;box-shadow:none}
+  html[data-tema="gelap"] #menuBawah{background:rgba(24,21,14,.97);border-color:#8a6508}
+  html[data-tema="gelap"] #menuBawah a{color:#e8c96a}
+  html[data-tema="gelap"] #menuBawah a.aktif{color:#fff}
+}
+</style>
+<nav id="menuBawah" aria-label="Menu bawah Religizz">
+<a href="./" data-bawah="beranda"><span class="mb-ikon">🏠</span>Beranda</a>
+<a href="./?fitur=agenda" data-bawah="agenda"><span class="mb-ikon">✅</span>Agenda</a>
+<a href="./?fitur=quran" data-bawah="quran"><span class="mb-ikon">📖</span>Quran</a>
+<a href="sholat.html" data-bawah="sholat"><span class="mb-ikon">🧎</span>Sholat</a>
+<a href="masjid.html" data-bawah="masjid"><span class="mb-ikon">🕌</span>Masjid</a>
+<a href="makkah-madinah.html" data-bawah="makkah"><span class="mb-ikon">🕋</span>Makkah</a>
+<a href="doa.html" data-bawah="doa"><span class="mb-ikon">🤲</span>Doa</a>
+</nav>
+<script id="menuBawahJs">
+(function(){
+  var p=location.pathname;
+  var aktif=p.indexOf("makkah-madinah.html")>-1?"makkah":(p.indexOf("masjid.html")>-1?"masjid":(p.indexOf("sholat.html")>-1?"sholat":(p.indexOf("doa.html")>-1?"doa":"beranda")));
+  window.setAktifBawah=function(k){
+    document.querySelectorAll("#menuBawah a").forEach(function(a){a.classList.toggle("aktif",a.dataset.bawah===k);});
+  };
+  window.setAktifBawah(aktif);
+})();
+</script>
+<!-- /menuBawahReligizz -->
+<!-- headerSeragam -->
+</body></html>

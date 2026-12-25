@@ -263,10 +263,12 @@ document.addEventListener("DOMContentLoaded",function(){
   .fab-menu,#fabPilihan{display:none!important}
   #panelFitur{padding-bottom:128px}
   #toastArtikel{bottom:96px}
-  #menuBawah{display:flex;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:95;background:rgba(255,253,245,.97);border:1.5px solid #e8c96a;border-radius:26px;box-shadow:0 14px 34px rgba(138,101,8,.28);padding:7px 6px;align-items:stretch}
+  #menuBawah{display:flex;position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:99;-webkit-tap-highlight-color:transparent;background:rgba(255,253,245,.97);border:1.5px solid #e8c96a;border-radius:26px;box-shadow:0 14px 34px rgba(138,101,8,.28);padding:7px 6px;align-items:stretch}
   #menuBawah a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0 2px;text-decoration:none;color:#8a6508;font-size:.56rem;font-weight:800;line-height:1.1;border-radius:14px}
   #menuBawah a .mb-ikon{font-size:1.12rem;line-height:1;padding:3px 8px;border-radius:999px}
-  #menuBawah a.aktif{color:#fff;background:linear-gradient(135deg,#d4a017,#1e7a46);box-shadow:0 6px 16px rgba(30,122,70,.35)}
+  #menuBawah a{-webkit-tap-highlight-color:transparent;outline:none}
+  #menuBawah a:active,#menuBawah a:focus{background:transparent}
+  #menuBawah a.aktif,#menuBawah a.aktif:active,#menuBawah a.aktif:focus{color:#fff;background:linear-gradient(135deg,#d4a017,#1e7a46);box-shadow:0 6px 16px rgba(30,122,70,.35)}
   #menuBawah a.aktif .mb-ikon{background:transparent;color:#fff;box-shadow:none}
   html[data-tema="gelap"] #menuBawah{background:rgba(24,21,14,.97);border-color:#8a6508}
   html[data-tema="gelap"] #menuBawah a{color:#e8c96a}

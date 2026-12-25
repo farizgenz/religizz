@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panduan Sholat Lengkap — Religizz</title>
+<meta name="theme-color" content="#b8860b">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Religizz">
+<link rel="icon" id="faviconLink" href="icon.svg">
+<style>
+*{box-sizing:border-box}html,body{overflow-x:clip}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#3f3413;background:linear-gradient(160deg,#fffdf5,#fff7e0 45%,#eef7ee);min-height:100dvh}
+button{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1;cursor:pointer;font:inherit}
+header{position:sticky;top:0;z-index:60;background:rgba(255,253,245,.92);backdrop-filter:blur(12px);border-bottom:2px solid #e8c96a;padding:12px clamp(14px,3vw,40px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+nav a{padding:9px 15px;border-radius:999px;text-decoration:none;font-weight:700;color:#6b5207;border:1.5px solid #e8c96a;background:#fff}
+nav a:hover,nav a.aktif{background:linear-gradient(135deg,#d4a017,#b8860b);color:#fff}
+.hdr-aksi{display:flex;gap:8px;align-items:center;margin-left:6px}
+.hdr-aksi button{width:44px;height:44px;border-radius:50%;border:1.5px solid #e8c96a;background:#fff;font-size:1.25rem;padding:0}
+#btnHamburger{display:none;background:none;border:none;font-size:1.7rem;cursor:pointer;color:#0b6e4f;padding:4px 6px}
+main{width:100%;padding:24px clamp(14px,3vw,40px) 50px}
+h1{color:#8a6508;margin:0 0 6px}h2{color:#8a6508;margin:30px 0 12px}
+.note{color:#7a6414;font-size:.92rem;line-height:1.6}
+input{width:100%;padding:12px 15px;border:1.5px solid #ecd28a;border-radius:14px;font:inherit;background:#fff;color:#3f3413}
+.clearx-wrap{position:relative;flex:1}.clearx-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#d4a017;color:#fff;font-weight:800}
+.chip{display:inline-block;padding:3px 12px;border-radius:999px;background:#eaf6ec;color:#1e7a46;font-weight:800;font-size:.82rem;border:1px solid #bfe3cc;margin:2px 4px 2px 0}
+.tabel-rakaat{width:100%;border-collapse:collapse;background:rgba(255,255,255,.92);border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(138,101,8,.08)}
+.tabel-rakaat th{background:#14532d;color:#fff;padding:11px 8px;text-align:left}
+.tabel-rakaat td{padding:10px 8px;border-bottom:1px solid #f3e3ae;vertical-align:top}
+details.sholat-item{background:rgba(255,255,255,.92);border:1.5px solid #ecd28a;border-radius:20px;margin-bottom:12px;box-shadow:0 10px 30px rgba(138,101,8,.08);overflow:hidden}
+details.sholat-item>summary{cursor:pointer;padding:17px 20px;font-weight:800;color:#8a6508;font-size:1.05rem;list-style:none;display:flex;align-items:center;gap:10px}
+details.sholat-item>summary::-webkit-details-marker{display:none}
+details.sholat-item>summary .panah{margin-left:auto;flex:none;width:32px;height:32px;border-radius:50%;background:#f7ead0;display:inline-flex;align-items:center;justify-content:center;transition:transform .2s}
+details.sholat-item[open]>summary .panah{transform:rotate(180deg)}
+.sholat-isi{padding:0 20px 18px;line-height:1.65}
+.sholat-isi p{margin:8px 0}
+.langkah{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid #f3e3ae}
+.langkah:last-child{border-bottom:0}
+.langkah-no{flex:none;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#d4a017,#1e7a46);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.langkah-isi{flex:1;min-width:0}
+.langkah-isi h3{margin:4px 0 6px;color:#8a6508}
+.gerakan{background:#eef7ee;border:1px solid #bfe3cc;border-radius:14px;padding:10px 14px;margin:8px 0}
+.bacaan{margin:10px 0}
+.arab{font-size:1.8rem;line-height:2.1;text-align:right;direction:rtl;font-family:'Traditional Arabic','Amiri',serif;color:#2c2408;margin-top:8px}
+.latin{color:#1e7a46;font-style:italic;margin-top:6px;line-height:1.7}
+.arti{color:#5c4a12;margin-top:4px;line-height:1.65}
+.bacaan-tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.bacaan-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:64px;height:54px;padding:4px 10px;border:1px solid #d4af37;border-radius:14px;background:#fff8e1;font-size:1.1rem;cursor:pointer;color:#3f3413}
+.bacaan-tools button small{font-size:.68rem;font-weight:800}
+@media(max-width:760px){.bacaan-tools{gap:6px}.bacaan-tools button{min-width:50px;height:44px;padding:3px 6px;font-size:.95rem;border-radius:11px}.bacaan-tools button small{font-size:.58rem}}
+.tanpa-latin-arti .latin,.tanpa-latin-arti .arti{display:none}
+footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
+@media(max-width:760px){#logoImg{height:50px!important;max-width:170px!important}.arab{font-size:1.5rem}
+#btnHamburger{display:inline-flex}header nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fffdf5;flex-direction:column;padding:10px 16px;box-shadow:0 12px 24px rgba(0,0,0,.12);border-top:1px solid #e8dcc0}
+header nav.buka{display:flex}header nav a{padding:12px 4px;border-bottom:1px solid #f0e6cf}.hdr-aksi{margin-left:auto}
+.sholat-isi{padding:0 14px 16px}details.sholat-item>summary{padding:15px 14px}}
+html[data-tema="gelap"] body{color:#f3e9cf;background:linear-gradient(160deg,#171410,#1d1a10 45%,#101a12)}
+html[data-tema="gelap"] header{background:rgba(24,21,14,.94);border-bottom-color:#8a6508}
+html[data-tema="gelap"] nav a{background:#262115;color:#f3e9cf;border-color:#8a6508}
+html[data-tema="gelap"] .hdr-aksi button{background:#262115;border-color:#8a6508}
+html[data-tema="gelap"] #btnHamburger{color:#4ade80}
+html[data-tema="gelap"] header nav{background:#1d1a10}
+html[data-tema="gelap"] header nav a{border-bottom-color:#3a331f}
+html[data-tema="gelap"] h1,html[data-tema="gelap"] h2,html[data-tema="gelap"] .langkah-isi h3,html[data-tema="gelap"] details.sholat-item>summary{color:#e8c96a}
+html[data-tema="gelap"] .note{color:#cbbd8f}
+html[data-tema="gelap"] input{background:#262115;color:#f3e9cf;border-color:#6b5207}
+html[data-tema="gelap"] details.sholat-item{background:rgba(32,28,18,.95);border-color:#6b5207}
+html[data-tema="gelap"] details.sholat-item>summary .panah{background:#262115}
+html[data-tema="gelap"] .gerakan{background:#17301f;border-color:#1e7a46}
+html[data-tema="gelap"] .arab{color:#f7efda}
+html[data-tema="gelap"] .latin{color:#4ade80}
+html[data-tema="gelap"] .arti{color:#e8dcc0}
+html[data-tema="gelap"] .bacaan-tools button{background:#262115;color:#f3e9cf}
+html[data-tema="gelap"] .tabel-rakaat{background:rgba(32,28,18,.95)}
+html[data-tema="gelap"] .tabel-rakaat td{border-bottom-color:#3a331f}
+html[data-tema="gelap"] .chip{background:#17301f;color:#4ade80;border-color:#1e7a46}
+html[data-tema="gelap"] footer{color:#e8c96a}
+html.wv *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+</style>
+<script>try{if(localStorage.getItem("religizzTema")==="gelap")document.documentElement.dataset.tema="gelap";}catch(e){}</script>
+<script>try{if(/;\s*wv\)/.test(navigator.userAgent))document.documentElement.classList.add("wv");}catch(e){}</script>
+</head><body>
+<header>
+<div class="logo"><a href="./" aria-label="Beranda Religizz"><img id="logoImg" alt="Logo Religizz" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 80'%3E%3Cpath d='M40 8c4 10 18 14 18 28H22C22 22 36 18 40 8z' fill='%23d4a017'/%3E%3Crect x='18' y='38' width='44' height='30' rx='4' fill='%231e7a46'/%3E%3Crect x='34' y='48' width='12' height='20' rx='6' fill='%23fff7e0'/%3E%3Crect x='12' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Crect x='62' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Ctext x='80' y='52' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%238a6508'%3EReligi%3Ctspan fill='%231e7a46'%3Ezz%3C/tspan%3E%3C/text%3E%3C/svg%3E" style="height:64px;width:auto;max-width:220px;object-fit:contain"></a></div>
+<nav>
+<a href="./#adzan">🕐 Jadwal Adzan</a><a href="./#agendaAdmin">🗓️ Agenda</a><a href="./#artikel">📰 Artikel</a><a href="sholat.html" class="aktif">🕌 Sholat</a><a href="doa.html">🤲 Doa</a>
+<a href="https://farizgenz.github.io/farizgenz/">🏠 farizgenz</a>
+</nav>
+<div class="hdr-aksi">
+<button id="btnTema" type="button" aria-label="Mode gelap / terang" title="Mode gelap / terang">🌙</button>
+</div></header>
+<main>
+<p style="margin:0 0 10px"><a href="./" style="font-weight:800;color:#1e7a46;text-decoration:none">← Kembali ke Beranda Religizz</a></p>
+<h1>🕌 Panduan Sholat Lengkap</h1>
+<p class="note">Niat, tata cara, gerakan, dan bacaan sholat dari takbiratul ihram sampai salam — lengkap dengan sholat Jumat dan sholat-sholat sunnah lainnya. Ketuk judul untuk membuka/menutup. Bacaan mengikuti kebiasaan yang umum dipakai di Indonesia (mazhab Syafi'i); perbedaan kecil antar-mazhab adalah hal yang wajar.</p>
+<div class="clearx-wrap"><input id="cariSholat" placeholder="🔍 Cari sholat… mis. tahajud, jenazah, witir, jumat"></div>
+
+<h2>🧎 Tata Cara, Gerakan &amp; Bacaan Sholat</h2>
+<p class="note">Urutan satu rakaat dan seterusnya. Berdiri tegak menghadap kiblat, niat di dalam hati, lalu mulai:</p>
+<div id="daftarLangkah"></div>
+
+<h2>🕐 Sholat Wajib 5 Waktu</h2>
+<table class="tabel-rakaat"><tr><th>Sholat</th><th>Rakaat</th><th>Waktunya</th></tr>
+<tr><td><b>Subuh</b></td><td>2</td><td>Sejak fajar shadiq sampai terbit matahari</td></tr>
+<tr><td><b>Dzuhur</b></td><td>4</td><td>Sejak matahari tergelincir sampai bayangan sama panjang dengan bendanya</td></tr>
+<tr><td><b>Ashar</b></td><td>4</td><td>Sejak bayangan sama panjang sampai matahari terbenam</td></tr>
+<tr><td><b>Maghrib</b></td><td>3</td><td>Sejak matahari terbenam sampai hilang mega merah</td></tr>
+<tr><td><b>Isya</b></td><td>4</td><td>Sejak hilang mega merah sampai fajar</td></tr></table>
+<p class="note">Rakaat ke-3 dan ke-4: setelah Al-Fatihah tidak membaca surat pendek lagi, langsung rukuk. Pada sholat 3–4 rakaat ada tasyahud awal di rakaat ke-2.</p>
+<div id="daftarWajib"></div>
+
+<h2>🕌 Sholat Jumat</h2>
+<div id="daftarJumat"></div>
+
+<h2>🌙 Sholat Sunnah Lainnya</h2>
+<div id="daftarSunnah"></div>
+<p class="note" id="sholatInfo"></p>
+</main>
+<footer>🕌 Religizz · bagian dari farizgenz</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=x=>String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function bacaan(judul,arab,latin,arti){
+  return '<div class="bacaan" data-judul="'+esc(judul)+'"><div class="arab">'+arab+'</div>'
+    +(latin?'<div class="latin">'+latin+'</div>':'')
+    +(arti?'<div class="arti">'+arti+'</div>':'')
+    +'<div class="bacaan-tools">'
+    +'<button type="button" data-aksi="share">📤<small>Share</small></button>'
+    +'<button type="button" data-aksi="copy">📋<small>Copy</small></button>'
+    +'<button type="button" data-aksi="latin">👁️<small>Latin</small></button>'
+    +'</div></div>';
+}
+</script>
+<script>
+const LANGKAH=[
+{n:"1. Berdiri & Niat",g:"Berdiri tegak menghadap kiblat, kedua kaki sejajar, pandangan ke tempat sujud. Niat di dalam hati sesuai sholat yang dikerjakan (lafaz niat ada di bagian sholat wajib/sunnah di bawah), lalu angkat kedua tangan sejajar telinga/bahu.",b:[]},
+{n:"2. Takbiratul Ihram",g:"Angkat kedua tangan sejajar telinga dengan telapak menghadap kiblat sambil mengucapkan takbir, lalu turunkan dan bersedekap: tangan kanan di atas pergelangan tangan kiri di dada/perut.",b:[["Takbiratul Ihram","اللَّهُ أَكْبَرُ","Allāhu akbar","Allah Mahabesar."]]},
+{n:"3. Doa Iftitah",g:"Tetap bersedekap, baca doa iftitah dengan suara pelan.",b:[["Doa Iftitah","اللَّهُ أَكْبَرُ كَبِيرًا، وَالْحَمْدُ لِلَّهِ كَثِيرًا، وَسُبْحَانَ اللَّهِ بُكْرَةً وَأَصِيلًا. إِنِّي وَجَّهْتُ وَجْهِيَ لِلَّذِي فَطَرَ السَّمَاوَاتِ وَالْأَرْضَ حَنِيفًا مُسْلِمًا وَمَا أَنَا مِنَ الْمُشْرِكِينَ. إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلَّهِ رَبِّ الْعَالَمِينَ، لَا شَرِيكَ لَهُ، وَبِذَلِكَ أُمِرْتُ وَأَنَا مِنَ الْمُسْلِمِينَ","Allāhu akbar kabīrā, wal-ḥamdu lillāhi katsīrā, wa subḥānallāhi bukratan wa ashīlā. Innī wajjahtu wajhiya lilladzī faṭharas-samāwāti wal-ardha ḥanīfan musliman wa mā ana minal-musyrikīn. Inna ṣalātī wa nusukī wa maḥyāya wa mamātī lillāhi rabbil-‘ālamīn, lā syarīka lah, wa bidzālika umirtu wa ana minal-muslimīn","Allah Mahabesar lagi Mahasempurna, segala puji bagi Allah sebanyak-banyaknya, Mahasuci Allah pada pagi dan petang. Sesungguhnya aku menghadapkan wajahku kepada Dzat yang menciptakan langit dan bumi dengan lurus dan berserah diri, dan aku bukan termasuk orang musyrik. Sesungguhnya sholatku, ibadahku, hidupku dan matiku hanya untuk Allah, Tuhan semesta alam, tidak ada sekutu bagi-Nya, dan dengan itulah aku diperintahkan dan aku termasuk orang muslim."]]},
+{n:"4. Ta'awudz & Al-Fatihah",g:"Baca ta'awudz, lalu surat Al-Fatihah. Al-Fatihah wajib dibaca di setiap rakaat.",b:[
+["Ta'awudz","أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ","A‘ūdzu billāhi minasy-syaiṭānir-rajīm","Aku berlindung kepada Allah dari setan yang terkutuk."],
+["Surat Al-Fatihah","بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ۝ آمِين","Bismillāhir-raḥmānir-raḥīm. Al-ḥamdu lillāhi rabbil-‘ālamīn. Ar-raḥmānir-raḥīm. Māliki yaumid-dīn. Iyyāka na‘budu wa iyyāka nasta‘īn. Ihdinaṣ-ṣirāṭal-mustaqīm. Ṣirāṭalladzīna an‘amta ‘alaihim ghairil-maghdhūbi ‘alaihim wa laḍ-ḍāllīn. Āmīn","Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang. Segala puji bagi Allah, Tuhan semesta alam. Yang Maha Pengasih lagi Maha Penyayang. Pemilik hari pembalasan. Hanya kepada Engkau kami menyembah dan hanya kepada Engkau kami memohon pertolongan. Tunjukilah kami jalan yang lurus, yaitu jalan orang-orang yang Engkau beri nikmat, bukan jalan mereka yang dimurkai dan bukan pula jalan mereka yang sesat. Āmīn (kabulkanlah)."]]},
+{n:"5. Surat Pendek",g:"Pada rakaat pertama dan kedua, baca surat pendek atau ayat Al-Quran setelah Al-Fatihah. Contoh surat Al-Ikhlas:",b:[["Surat Al-Ikhlas","قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ","Qul huwallāhu aḥad. Allāhuṣ-ṣamad. Lam yalid wa lam yūlad. Wa lam yakul lahū kufuwan aḥad","Katakanlah: Dialah Allah Yang Maha Esa. Allah tempat meminta segala sesuatu. Dia tidak beranak dan tidak diperanakkan. Dan tidak ada sesuatu pun yang setara dengan-Nya."]]},
+{n:"6. Rukuk",g:"Angkat tangan sambil bertakbir, lalu membungkuk: punggung dan kepala rata, kedua tangan memegang lutut dengan jari direnggangkan. Baca tasbih rukuk 3 kali.",b:[["Bacaan Rukuk","سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ","Subḥāna rabbiyal-‘aẓīmi wa biḥamdih (3×)","Mahasuci Tuhanku Yang Mahaagung dan dengan memuji-Nya."]]},
+{n:"7. I'tidal (Bangun dari Rukuk)",g:"Bangkit berdiri tegak sambil mengangkat tangan dan membaca sami'allāhu liman ḥamidah, lalu turunkan tangan dan baca doa i'tidal.",b:[["Bacaan I'tidal","سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ، رَبَّنَا لَكَ الْحَمْدُ مِلْءَ السَّمَاوَاتِ وَمِلْءَ الْأَرْضِ وَمِلْءَ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ","Sami‘allāhu liman ḥamidah, rabbanā lakal-ḥamdu mil’as-samāwāti wa mil’al-ardhi wa mil’a mā syi’ta min syai’in ba‘d","Allah mendengar orang yang memuji-Nya. Ya Tuhan kami, bagi-Mu segala puji sepenuh langit, sepenuh bumi, dan sepenuh apa pun yang Engkau kehendaki sesudah itu."]]},
+{n:"8. Sujud Pertama",g:"Turun sujud sambil bertakbir: dahi dan hidung menempel di lantai, kedua telapak tangan di samping kepala, siku terangkat, lutut dan ujung jari kaki menempel. Baca tasbih sujud 3 kali.",b:[["Bacaan Sujud","سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهِ","Subḥāna rabbiyal-a‘lā wa biḥamdih (3×)","Mahasuci Tuhanku Yang Mahatinggi dan dengan memuji-Nya."]]},
+{n:"9. Duduk di Antara Dua Sujud",g:"Bangkit duduk iftirasy: duduk di atas kaki kiri yang dibentangkan, kaki kanan ditegakkan. Baca doa duduk antara dua sujud.",b:[["Doa Duduk Antara Dua Sujud","رَبِّ اغْفِرْ لِي وَارْحَمْنِي وَاجْبُرْنِي وَارْفَعْنِي وَارْزُقْنِي وَاهْدِنِي وَعَافِنِي وَاعْفُ عَنِّي","Rabbighfir lī warḥamnī wajburnī warfa‘nī warzuqnī wahdinī wa ‘āfinī wa‘fu ‘annī","Ya Tuhanku, ampunilah aku, sayangilah aku, cukupilah kekuranganku, angkatlah derajatku, berilah aku rezeki, berilah aku petunjuk, sehatkanlah aku, dan maafkanlah aku."]]},
+{n:"10. Sujud Kedua",g:"Sujud lagi sambil bertakbir, sama seperti sujud pertama, baca tasbih sujud 3 kali. Selesai satu rakaat. Jika bukan rakaat terakhir dan bukan rakaat tasyahud, langsung berdiri untuk rakaat berikutnya sambil bertakbir.",b:[["Bacaan Sujud","سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهِ","Subḥāna rabbiyal-a‘lā wa biḥamdih (3×)","Mahasuci Tuhanku Yang Mahatinggi dan dengan memuji-Nya."]]},
+{n:"11. Tasyahud (Tahiyat) Awal",g:"Pada rakaat ke-2 sholat 3–4 rakaat: duduk iftirasy, tangan di atas paha, jari telunjuk kanan diangkat saat membaca syahadat. Setelah tasyahud awal, berdiri untuk rakaat ke-3 sambil bertakbir.",b:[["Tasyahud Awal","التَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلَّهِ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ. اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ","At-taḥiyyātul-mubārakātush-ṣalawātuth-ṭhayyibātu lillāh, as-salāmu ‘alaika ayyuhan-nabiyyu wa raḥmatullāhi wa barakātuh, as-salāmu ‘alainā wa ‘alā ‘ibādillāhiṣ-ṣāliḥīn, asyhadu an lā ilāha illallāh, wa asyhadu anna muḥammadan rasūlullāh. Allāhumma ṣalli ‘alā muḥammadin wa ‘alā āli muḥammad","Segala penghormatan yang diberkahi, sholawat, dan kebaikan hanya untuk Allah. Salam sejahtera untukmu wahai Nabi, juga rahmat dan berkah Allah. Salam sejahtera untuk kami dan hamba-hamba Allah yang saleh. Aku bersaksi tidak ada tuhan selain Allah, dan aku bersaksi Muhammad adalah utusan Allah. Ya Allah, limpahkan sholawat kepada Muhammad dan keluarga Muhammad."]]},
+{n:"12. Tasyahud Akhir",g:"Pada rakaat terakhir: duduk tawarruk (kaki kiri dikeluarkan ke kanan, duduk di lantai), baca tasyahud lengkap sampai sholawat Ibrahimiyah dan doa perlindungan, lalu salam.",b:[["Tasyahud Akhir","التَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلَّهِ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ. اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، وَبَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، فِي الْعَالَمِينَ إِنَّكَ حَمِيدٌ مَجِيدٌ","At-taḥiyyātul-mubārakātush-ṣalawātuth-ṭhayyibātu lillāh, as-salāmu ‘alaika ayyuhan-nabiyyu wa raḥmatullāhi wa barakātuh, as-salāmu ‘alainā wa ‘alā ‘ibādillāhiṣ-ṣāliḥīn, asyhadu an lā ilāha illallāh, wa asyhadu anna muḥammadan rasūlullāh. Allāhumma ṣalli ‘alā muḥammadin wa ‘alā āli muḥammad, kamā ṣallaita ‘alā ibrāhīma wa ‘alā āli ibrāhīm, wa bārik ‘alā muḥammadin wa ‘alā āli muḥammad, kamā bārakta ‘alā ibrāhīma wa ‘alā āli ibrāhīm, fil-‘ālamīna innaka ḥamīdum majīd","Segala penghormatan yang diberkahi, sholawat, dan kebaikan hanya untuk Allah. Salam sejahtera untukmu wahai Nabi, juga rahmat dan berkah Allah. Salam sejahtera untuk kami dan hamba-hamba Allah yang saleh. Aku bersaksi tidak ada tuhan selain Allah, dan aku bersaksi Muhammad adalah utusan Allah. Ya Allah, limpahkan sholawat kepada Muhammad dan keluarga Muhammad sebagaimana Engkau limpahkan kepada Ibrahim dan keluarga Ibrahim, dan berkahilah Muhammad dan keluarga Muhammad sebagaimana Engkau berkahi Ibrahim dan keluarga Ibrahim, di seluruh alam. Sesungguhnya Engkau Maha Terpuji lagi Maha Mulia."],
+["Doa Setelah Tasyahud Akhir","اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ، وَمِنْ عَذَابِ الْقَبْرِ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ","Allāhumma innī a‘ūdzu bika min ‘adzābi jahannam, wa min ‘adzābil-qabr, wa min fitnatil-maḥyā wal-mamāt, wa min syarri fitnatil-masīḥid-dajjāl","Ya Allah, aku berlindung kepada-Mu dari siksa neraka Jahannam, siksa kubur, fitnah kehidupan dan kematian, dan keburukan fitnah Dajjal."]]},
+{n:"13. Salam",g:"Menoleh ke kanan sampai pipi terlihat dari belakang sambil mengucapkan salam, lalu menoleh ke kiri dengan salam yang sama. Sholat selesai.",b:[["Salam","السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ","As-salāmu ‘alaikum wa raḥmatullāh (ke kanan, lalu ke kiri)","Semoga keselamatan dan rahmat Allah tercurah kepada kalian."]]}
+];
+$("daftarLangkah").innerHTML='<details class="sholat-item" open data-cari="tata cara gerakan bacaan takbir iftitah fatihah rukuk sujud tasyahud tahiyat salam"><summary>🧎 Langkah demi Langkah: Takbir sampai Salam<span class="panah">⌄</span></summary><div class="sholat-isi">'
++LANGKAH.map(function(l,i){
+  return '<div class="langkah"><span class="langkah-no">'+(i+1)+'</span><div class="langkah-isi"><h3>'+esc(l.n)+'</h3>'
+    +'<div class="gerakan">🤲 <b>Gerakan:</b> '+esc(l.g)+'</div>'
+    +l.b.map(function(b){return bacaan(b[0],b[1],b[2],b[3]);}).join("")
+    +'</div></div>';
+}).join("")+'</div></details>';
+</script>
+<script>
+function kartu(ikon,judul,chip,isi,cari){
+  return '<details class="sholat-item" data-cari="'+esc((judul+" "+(cari||"")).toLowerCase())+'"><summary>'+ikon+' '+esc(judul)
+    +'<span class="panah">⌄</span></summary><div class="sholat-isi">'
+    +(chip?'<p>'+chip.map(function(c){return '<span class="chip">'+esc(c)+'</span>';}).join("")+'</p>':'')
+    +isi+'</div></details>';
+}
+const WAJIB=[
+["Subuh","2 rakaat","أُصَلِّي فَرْضَ الصُّبْحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلَّهِ تَعَالَى","Ushallī fardhaṣ-ṣubḥi rak‘ataini mustaqbilal-qiblati adā’an lillāhi ta‘ālā","Aku niat sholat fardhu Subuh dua rakaat menghadap kiblat, tunai karena Allah Ta'ala.","Dikerjakan sejak fajar sampai sebelum matahari terbit. Bacaan Al-Fatihah dan surat pada kedua rakaat dibaca keras (jahr). Disunnahkan membaca doa qunut pada rakaat kedua setelah i'tidal (kebiasaan Syafi'i)."],
+["Dzuhur","4 rakaat","أُصَلِّي فَرْضَ الظُّهْرِ أَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلَّهِ تَعَالَى","Ushallī fardhaẓh-ẓhuhri arba‘a raka‘ātin mustaqbilal-qiblati adā’an lillāhi ta‘ālā","Aku niat sholat fardhu Dzuhur empat rakaat menghadap kiblat, tunai karena Allah Ta'ala.","Bacaan dibaca pelan (sirr) di semua rakaat. Ada tasyahud awal di rakaat ke-2."],
+["Ashar","4 rakaat","أُصَلِّي فَرْضَ الْعَصْرِ أَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلَّهِ تَعَالَى","Ushallī fardhal-‘aṣri arba‘a raka‘ātin mustaqbilal-qiblati adā’an lillāhi ta‘ālā","Aku niat sholat fardhu Ashar empat rakaat menghadap kiblat, tunai karena Allah Ta'ala.","Bacaan dibaca pelan (sirr) di semua rakaat. Ada tasyahud awal di rakaat ke-2."],
+["Maghrib","3 rakaat","أُصَلِّي فَرْضَ الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلَّهِ تَعَالَى","Ushallī fardhal-maghribi tsalātsa raka‘ātin mustaqbilal-qiblati adā’an lillāhi ta‘ālā","Aku niat sholat fardhu Maghrib tiga rakaat menghadap kiblat, tunai karena Allah Ta'ala.","Rakaat 1–2 bacaan keras (jahr), rakaat ke-3 pelan dan hanya Al-Fatihah. Tasyahud awal di rakaat ke-2, tasyahud akhir di rakaat ke-3."],
+["Isya","4 rakaat","أُصَلِّي فَرْضَ الْعِشَاءِ أَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً لِلَّهِ تَعَالَى","Ushallī fardhal-‘isyā’i arba‘a raka‘ātin mustaqbilal-qiblati adā’an lillāhi ta‘ālā","Aku niat sholat fardhu Isya empat rakaat menghadap kiblat, tunai karena Allah Ta'ala.","Rakaat 1–2 bacaan keras (jahr), rakaat 3–4 pelan dan hanya Al-Fatihah. Ada tasyahud awal di rakaat ke-2."]
+];
+$("daftarWajib").innerHTML=WAJIB.map(function(w){
+  return kartu("🕐","Niat Sholat "+w[0],[w[1],"Fardhu"],
+    '<p><b>Lafaz niat</b> (niat sesungguhnya di dalam hati; lafaz membantu menghadirkan niat). Untuk makmum tambahkan <i>ma’mūman</i>, untuk imam <i>imāman</i> sebelum <i>lillāhi ta‘ālā</i>.</p>'
+    +bacaan("Niat Sholat "+w[0],w[2],w[3],w[4])
+    +'<p>'+esc(w[5])+'</p><p class="note">Gerakan dan bacaannya sama seperti panduan langkah demi langkah di atas.</p>',
+    "niat wajib fardhu "+w[0]);
+}).join("");
+
+$("daftarJumat").innerHTML=kartu("🕌","Sholat Jumat",["2 rakaat","Wajib bagi laki-laki muslim","Berjamaah"],
+  '<p>Sholat Jumat menggantikan Dzuhur pada hari Jumat, dikerjakan berjamaah di masjid, diawali dua khutbah. Syaratnya antara lain: muslim, laki-laki, baligh, berakal, sehat, dan menetap (bukan musafir).</p>'
+  +'<p><b>Niat sholat Jumat</b> (sebagai makmum):</p>'
+  +bacaan("Niat Sholat Jumat","أُصَلِّي فَرْضَ الْجُمُعَةِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً مَأْمُومًا لِلَّهِ تَعَالَى","Ushallī fardhal-jumu‘ati rak‘ataini mustaqbilal-qiblati adā’an ma’mūman lillāhi ta‘ālā","Aku niat sholat fardhu Jumat dua rakaat menghadap kiblat, tunai sebagai makmum karena Allah Ta'ala.")
+  +'<p><b>Tata cara:</b></p><p>1. Mandi, memakai pakaian terbaik dan wewangian, berangkat lebih awal.<br>2. Sholat tahiyatul masjid 2 rakaat saat masuk masjid.<br>3. Mendengarkan khutbah dengan tenang, tidak berbicara.<br>4. Sholat Jumat 2 rakaat berjamaah mengikuti imam, bacaan dikeraskan (jahr). Disunnahkan imam membaca surat Al-Jumu‘ah dan Al-Munafiqun, atau Al-A‘lā dan Al-Ghasyiyah.<br>5. Setelah salam, dzikir dan doa, lalu boleh sholat sunnah ba‘diyah Jumat 2 atau 4 rakaat.</p>'
+  +'<p><b>Khutbah Jumat</b> terdiri dari dua khutbah yang dipisahkan duduk singkat. Rukun khutbah: memuji Allah (hamdalah), sholawat kepada Nabi ﷺ, wasiat takwa, membaca ayat Al-Quran (pada salah satu khutbah), dan doa untuk kaum muslimin (pada khutbah kedua). Contoh pembuka khutbah:</p>'
+  +bacaan("Pembuka Khutbah Jumat","إِنَّ الْحَمْدَ لِلَّهِ نَحْمَدُهُ وَنَسْتَعِينُهُ وَنَسْتَغْفِرُهُ، وَنَعُوذُ بِاللَّهِ مِنْ شُرُورِ أَنْفُسِنَا وَمِنْ سَيِّئَاتِ أَعْمَالِنَا، مَنْ يَهْدِهِ اللَّهُ فَلَا مُضِلَّ لَهُ، وَمَنْ يُضْلِلْ فَلَا هَادِيَ لَهُ، وَأَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ. يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ حَقَّ تُقَاتِهِ وَلَا تَمُوتُنَّ إِلَّا وَأَنْتُمْ مُسْلِمُونَ","Innal-ḥamda lillāhi naḥmaduhū wa nasta‘īnuhū wa nastaghfiruh, wa na‘ūdzu billāhi min syurūri anfusinā wa min sayyi’āti a‘mālinā, man yahdihillāhu falā mudhilla lah, wa man yudhlil falā hādiya lah, wa asyhadu an lā ilāha illallāhu waḥdahū lā syarīka lah, wa asyhadu anna muḥammadan ‘abduhū wa rasūluh. Yā ayyuhalladzīna āmanuttaqullāha ḥaqqa tuqātihī wa lā tamūtunna illā wa antum muslimūn","Sesungguhnya segala puji bagi Allah, kami memuji-Nya, memohon pertolongan dan ampunan-Nya. Kami berlindung kepada Allah dari keburukan diri kami dan kejelekan amal kami. Siapa yang diberi petunjuk oleh Allah, tidak ada yang dapat menyesatkannya; siapa yang disesatkan-Nya, tidak ada yang dapat memberi petunjuk. Aku bersaksi tidak ada tuhan selain Allah semata, tidak ada sekutu bagi-Nya, dan Muhammad adalah hamba dan utusan-Nya. Wahai orang-orang beriman, bertakwalah kepada Allah dengan sebenar-benar takwa dan janganlah kamu mati kecuali dalam keadaan muslim. (QS. Ali Imran: 102)"),
+  "jumat khutbah");
+</script>
+<script>
+const SUNNAH=[
+["🌅","Sholat Rawatib (Qabliyah & Ba'diyah)",["Sunnah muakkad","Mengiringi sholat wajib"],
+"Sholat sunnah yang mengiringi sholat wajib: <b>qabliyah</b> dikerjakan sebelum sholat wajib, <b>ba‘diyah</b> sesudahnya. Yang muakkad (sangat dianjurkan) total 12 rakaat: 2 sebelum Subuh, 4 sebelum Dzuhur, 2 sesudah Dzuhur, 2 sesudah Maghrib, 2 sesudah Isya. Contoh lafaz niat qabliyah Subuh (ganti nama sholatnya sesuai yang dikerjakan):",
+[["Niat Qabliyah Subuh","أُصَلِّي سُنَّةَ الصُّبْحِ رَكْعَتَيْنِ قَبْلِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ لِلَّهِ تَعَالَى","Ushallī sunnataṣ-ṣubḥi rak‘ataini qabliyyatan mustaqbilal-qiblati lillāhi ta‘ālā","Aku niat sholat sunnah sebelum Subuh dua rakaat menghadap kiblat karena Allah Ta'ala."],
+["Niat Ba'diyah Maghrib","أُصَلِّي سُنَّةَ الْمَغْرِبِ رَكْعَتَيْنِ بَعْدِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ لِلَّهِ تَعَالَى","Ushallī sunnatal-maghribi rak‘ataini ba‘diyyatan mustaqbilal-qiblati lillāhi ta‘ālā","Aku niat sholat sunnah sesudah Maghrib dua rakaat menghadap kiblat karena Allah Ta'ala."]],
+"Tata caranya sama seperti sholat 2 rakaat biasa, bacaan pelan. Qabliyah Subuh sangat dianjurkan, disunnahkan membaca Al-Kafirun dan Al-Ikhlas.","rawatib qabliyah badiyah sebelum sesudah"],
+["☀️","Sholat Dhuha",["2–12 rakaat","Pagi hari"],
+"Dikerjakan setelah matahari terbit setinggi tombak (sekitar 15–20 menit setelah syuruq) sampai sebelum Dzuhur, paling utama saat matahari mulai panas. Minimal 2 rakaat, salam setiap 2 rakaat.",
+[["Niat Sholat Dhuha","أُصَلِّي سُنَّةَ الضُّحَى رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ لِلَّهِ تَعَالَى","Ushallī sunnataḍh-ḍhuḥā rak‘ataini mustaqbilal-qiblati lillāhi ta‘ālā","Aku niat sholat sunnah Dhuha dua rakaat menghadap kiblat karena Allah Ta'ala."],
+["Doa Setelah Dhuha","اللَّهُمَّ إِنَّ الضُّحَاءَ ضُحَاؤُكَ، وَالْبَهَاءَ بَهَاؤُكَ، وَالْجَمَالَ جَمَالُكَ، وَالْقُوَّةَ قُوَّتُكَ، وَالْقُدْرَةَ قُدْرَتُكَ، وَالْعِصْمَةَ عِصْمَتُكَ. اللَّهُمَّ إِنْ كَانَ رِزْقِي فِي السَّمَاءِ فَأَنْزِلْهُ، وَإِنْ كَانَ فِي الْأَرْضِ فَأَخْرِجْهُ، وَإِنْ كَانَ بَعِيدًا فَقَرِّبْهُ، وَإِنْ كَانَ قَرِيبًا فَيَسِّرْهُ، وَإِنْ كَانَ قَلِيلًا فَكَثِّرْهُ، وَإِنْ كَانَ كَثِيرًا فَبَارِكْ لِي فِيهِ","Allāhumma innaḍh-ḍhuḥā’a ḍhuḥā’uk, wal-bahā’a bahā’uk, wal-jamāla jamāluk, wal-quwwata quwwatuk, wal-qudrata qudratuk, wal-‘iṣmata ‘iṣmatuk. Allāhumma in kāna rizqī fis-samā’i fa-anzilh, wa in kāna fil-ardhi fa-akhrijh, wa in kāna ba‘īdan faqarribh, wa in kāna qarīban fayassirh, wa in kāna qalīlan fakats-tsirh, wa in kāna katsīran fabārik lī fīh","Ya Allah, sesungguhnya waktu dhuha adalah dhuha-Mu, keagungan adalah keagungan-Mu, keindahan adalah keindahan-Mu, kekuatan adalah kekuatan-Mu, kekuasaan adalah kekuasaan-Mu, dan penjagaan adalah penjagaan-Mu. Ya Allah, jika rezekiku di langit turunkanlah, jika di bumi keluarkanlah, jika jauh dekatkanlah, jika dekat mudahkanlah, jika sedikit perbanyaklah, dan jika banyak berkahilah aku di dalamnya."]],
+"Disunnahkan membaca surat Asy-Syams dan Adh-Dhuha, atau Al-Kafirun dan Al-Ikhlas.","dhuha pagi rezeki"],
+["🌙","Sholat Tahajud",["2 rakaat salam","Sepertiga malam terakhir"],
+"Sholat malam setelah tidur, paling utama di sepertiga malam terakhir. Dikerjakan 2 rakaat salam, sebanyak yang mampu, ditutup witir bila belum witir.",
+[["Niat Sholat Tahajud","أُصَلِّي سُنَّةَ التَّهَجُّدِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ لِلَّهِ تَعَالَى","Ushallī sunnatat-tahajjudi rak‘ataini mustaqbilal-qiblati lillāhi ta‘ālā","Aku niat sholat sunnah Tahajud dua rakaat menghadap kiblat karena Allah Ta'ala."]],
+"Awali dengan 2 rakaat ringan, bacaan boleh dikeraskan secukupnya. Setelahnya berdoa dengan khusyuk, karena waktu itu Allah mengabulkan doa.","tahajud malam qiyamul lail"],
+["🌙","Sholat Witir",["1–11 rakaat ganjil","Setelah Isya sampai fajar"],
+"Penutup sholat malam, jumlah rakaatnya ganjil: minimal 1, umumnya 3 rakaat (2 rakaat salam lalu 1 rakaat, atau langsung 3). Waktunya setelah Isya sampai sebelum Subuh.",
+[["Niat Sholat Witir","أُصَلِّي سُنَّةَ الْوِتْرِ ثَلَاثَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ لِلَّهِ تَعَالَى","Ushallī sunnatal-witri tsalātsa raka‘ātin mustaqbilal-qiblati lillāhi ta‘ālā","Aku niat sholat sunnah Witir tiga rakaat menghadap kiblat karena Allah Ta'ala."],
+["Doa Qunut Witir","اللَّهُمَّ اهْدِنِي فِيمَنْ هَدَيْتَ، وَعَافِنِي فِيمَنْ عَافَيْتَ، وَتَوَلَّنِي فِيمَنْ تَوَلَّيْتَ، وَبَارِكْ لِي فِيمَا أَعْطَيْتَ، وَقِنِي شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِي وَلَا يُقْضَى عَلَيْكَ، وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ","Allāhummahdinī fīman hadait, wa ‘āfinī fīman ‘āfait, wa tawallanī fīman tawallait, wa bārik lī fīmā a‘ṭhait, wa qinī syarra mā qaḍhait, fa-innaka taqḍhī wa lā yuqḍhā ‘alaik, wa innahū lā yadzillu man wālait, tabārakta rabbanā wa ta‘ālait","Ya Allah, berilah aku petunjuk bersama orang-orang yang Engkau beri petunjuk, sehatkanlah aku bersama orang-orang yang Engkau sehatkan, lindungilah aku bersama orang-orang yang Engkau lindungi, berkahilah apa yang Engkau berikan kepadaku, dan jagalah aku dari keburukan ketetapan-Mu. Sesungguhnya Engkau yang menetapkan dan tidak ditetapkan atas-Mu. Tidak akan hina orang yang Engkau lindungi. Mahaberkah Engkau ya Tuhan kami dan Mahatinggi."]],
+"Disunnahkan membaca Al-A‘lā, Al-Kafirun, dan Al-Ikhlas. Qunut dibaca pada rakaat terakhir setelah i'tidal, terutama di separuh akhir Ramadhan.","witir ganjil qunut"],
+["🌙","Sholat Tarawih",["8 atau 20 rakaat","Malam Ramadhan"],
+"Sholat malam khusus bulan Ramadhan setelah Isya, berjamaah di masjid atau sendiri di rumah. Umumnya 8 rakaat + witir 3, atau 20 rakaat + witir 3, salam setiap 2 rakaat.",
+[["Niat Sholat Tarawih","أُصَلِّي سُنَّةَ التَّرَاوِيحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ لِلَّهِ تَعَالَى","Ushallī sunnatat-tarāwīḥi rak‘ataini mustaqbilal-qiblati lillāhi ta‘ālā","Aku niat sholat sunnah Tarawih dua rakaat menghadap kiblat karena Allah Ta'ala."]],
+"Sebagai makmum tambahkan <i>ma’mūman</i> sebelum <i>lillāhi ta‘ālā</i>. Diselingi istirahat, dzikir, dan sholawat di antara rakaatnya.","tarawih ramadhan"],
+["🎉","Sholat Idul Fitri",["2 rakaat","1 Syawal pagi"],
+"Dikerjakan berjamaah pada pagi 1 Syawal setelah matahari terbit, tanpa adzan dan iqamah. Sunnah makan terlebih dahulu, mandi, memakai pakaian terbaik, dan bertakbir sejak malam Id.",
+[["Niat Sholat Idul Fitri","أُصَلِّي سُنَّةَ عِيدِ الْفِطْرِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً مَأْمُومًا لِلَّهِ تَعَالَى","Ushallī sunnata ‘īdil-fiṭhri rak‘ataini mustaqbilal-qiblati adā’an ma’mūman lillāhi ta‘ālā","Aku niat sholat sunnah Idul Fitri dua rakaat menghadap kiblat, tunai sebagai makmum karena Allah Ta'ala."]],
+"<b>Tata cara:</b> rakaat pertama takbiratul ihram, doa iftitah, lalu takbir tambahan 7 kali (di antara takbir membaca tasbih: <i>subḥānallāhi wal-ḥamdu lillāhi wa lā ilāha illallāhu wallāhu akbar</i>), kemudian Al-Fatihah dan surat (disunnahkan Al-A‘lā). Rakaat kedua takbir tambahan 5 kali sebelum Al-Fatihah dan surat (disunnahkan Al-Ghasyiyah). Setelah sholat, khutbah Id disampaikan; jamaah boleh mendengarkan atau pulang.","idul fitri lebaran syawal takbir"],
+["🐄","Sholat Idul Adha",["2 rakaat","10 Dzulhijjah pagi"],
+"Sama seperti Idul Fitri, dikerjakan berjamaah pagi 10 Dzulhijjah. Sunnah tidak makan sebelum sholat bagi yang berkurban, dan bertakbir sejak Subuh hari Arafah sampai akhir hari tasyrik.",
+[["Niat Sholat Idul Adha","أُصَلِّي سُنَّةَ عِيدِ الْأَضْحَى رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً مَأْمُومًا لِلَّهِ تَعَالَى","Ushallī sunnata ‘īdil-adhḥā rak‘ataini mustaqbilal-qiblati adā’an ma’mūman lillāhi ta‘ālā","Aku niat sholat sunnah Idul Adha dua rakaat menghadap kiblat, tunai sebagai makmum karena Allah Ta'ala."]],
+"<b>Tata cara:</b> sama dengan Idul Fitri — rakaat pertama 7 takbir tambahan, rakaat kedua 5 takbir tambahan, lalu khutbah setelah sholat. Sesudahnya penyembelihan hewan kurban.","idul adha kurban dzulhijjah"],
+["🌑","Sholat Gerhana (Kusuf & Khusuf)",["2 rakaat","Saat gerhana"],
+"Sholat sunnah muakkad saat gerhana matahari (kusuf) atau gerhana bulan (khusuf), dikerjakan berjamaah tanpa adzan/iqamah, bacaan dikeraskan.",
+[["Niat Sholat Gerhana Matahari","أُصَلِّي سُنَّةَ كُسُوفِ الشَّمْسِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً مَأْمُومًا لِلَّهِ تَعَالَى","Ushallī sunnata kusūfisy-syamsi rak‘ataini mustaqbilal-qiblati adā’an ma’mūman lillāhi ta‘ālā","Aku niat sholat sunnah gerhana matahari dua rakaat menghadap kiblat, tunai sebagai makmum karena Allah Ta'ala."]],
+"<b>Tata cara khusus:</b> setiap rakaat ada 2 kali berdiri membaca Al-Fatihah + surat dan 2 kali rukuk. Urutannya: takbir, iftitah, Al-Fatihah + surat panjang, rukuk panjang, i'tidal, Al-Fatihah + surat lagi, rukuk lagi, i'tidal, sujud dua kali — itu satu rakaat. Rakaat kedua sama. Setelahnya khutbah, dzikir, doa, istighfar, dan sedekah. Untuk gerhana bulan ganti niatnya dengan <i>khusūfil-qamar</i>.","gerhana kusuf khusuf matahari bulan"],
+["🌧️","Sholat Istisqa (Minta Hujan)",["2 rakaat","Saat kemarau"],
+"Sholat memohon hujan saat kemarau panjang, dikerjakan berjamaah di lapangan pada pagi hari, tanpa adzan/iqamah.",
+[["Niat Sholat Istisqa","أُصَلِّي سُنَّةَ الِاسْتِسْقَاءِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً مَأْمُومًا لِلَّهِ تَعَالَى","Ushallī sunnatal-istisqā’i rak‘ataini mustaqbilal-qiblati adā’an ma’mūman lillāhi ta‘ālā","Aku niat sholat sunnah Istisqa dua rakaat menghadap kiblat, tunai sebagai makmum karena Allah Ta'ala."]],
+"<b>Tata cara:</b> seperti sholat Id — rakaat pertama 7 takbir tambahan, rakaat kedua 5 takbir tambahan, bacaan dikeraskan. Setelah sholat ada khutbah dengan banyak istighfar dan doa memohon hujan, imam membalik selendangnya sebagai simbol harapan berubahnya keadaan. Sebelumnya dianjurkan taubat, sedekah, dan puasa.","istisqa hujan kemarau"],
+["⚰️","Sholat Jenazah",["4 takbir","Fardhu kifayah"],
+"Sholat untuk jenazah muslim, hukumnya fardhu kifayah, tanpa rukuk dan sujud — hanya berdiri dengan 4 takbir. Imam berdiri sejajar kepala jenazah laki-laki, atau tengah badan jenazah perempuan.",
+[["Niat Sholat Jenazah (Laki-laki)","أُصَلِّي عَلَى هَذَا الْمَيِّتِ أَرْبَعَ تَكْبِيرَاتٍ فَرْضَ كِفَايَةٍ مَأْمُومًا لِلَّهِ تَعَالَى","Ushallī ‘alā hādzal-mayyiti arba‘a takbīrātin fardha kifāyatin ma’mūman lillāhi ta‘ālā","Aku niat sholat atas jenazah ini empat takbir, fardhu kifayah, sebagai makmum karena Allah Ta'ala. (Untuk jenazah perempuan: <i>hādzihil-mayyitati</i>.)"]],
+"<b>Tata cara:</b><br>1. Takbir pertama, lalu membaca Al-Fatihah.<br>2. Takbir kedua, membaca sholawat Nabi (seperti pada tasyahud akhir).<br>3. Takbir ketiga, mendoakan jenazah:<br><i>Allāhummaghfir lahū warḥamhū wa ‘āfihī wa‘fu ‘anhu, wa akrim nuzulahū wa wassi‘ madkhalahū, waghsilhu bil-mā’i wats-tsalji wal-barad, wa naqqihī minal-khaṭhāyā kamā naqqaitats-tsaubal-abyadha minad-danas, wa abdilhu dāran khairan min dārihī wa ahlan khairan min ahlihī wa zaujan khairan min zaujihī, wa adkhilhul-jannata wa a‘idzhu min ‘adzābil-qabri wa ‘adzābin-nār.</i> (Untuk perempuan ganti <i>lahū</i> menjadi <i>lahā</i> dan seterusnya.)<br>4. Takbir keempat, doa singkat: <i>Allāhumma lā taḥrimnā ajrahū wa lā taftinnā ba‘dahū waghfir lanā wa lahū.</i><br>5. Salam ke kanan dan ke kiri.","jenazah mayit meninggal"],
+["🤲","Sholat Istikharah",["2 rakaat","Memohon petunjuk pilihan"],
+"Dikerjakan saat menghadapi pilihan penting, 2 rakaat di luar waktu terlarang, lalu membaca doa istikharah sambil menyebut hajatnya.",
+[["Niat Sholat Istikharah","أُصَلِّي سُنَّةَ الِاسْتِخَارَةِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ لِلَّهِ تَعَالَى","Ushallī sunnatal-istikhārati rak‘ataini mustaqbilal-qiblati lillāhi ta‘ālā","Aku niat sholat sunnah Istikharah dua rakaat menghadap kiblat karena Allah Ta'ala."],
+["Doa Istikharah","اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ. اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي بِهِ","Allāhumma innī astakhīruka bi‘ilmik, wa astaqdiruka biqudratik, wa as’aluka min fadhlikal-‘aẓhīm, fa-innaka taqdiru wa lā aqdir, wa ta‘lamu wa lā a‘lam, wa anta ‘allāmul-ghuyūb. Allāhumma in kunta ta‘lamu anna hādzal-amra khairun lī fī dīnī wa ma‘āsyī wa ‘āqibati amrī faqdurhu lī wa yassirhu lī tsumma bārik lī fīh, wa in kunta ta‘lamu anna hādzal-amra syarrun lī fī dīnī wa ma‘āsyī wa ‘āqibati amrī faṣrifhu ‘annī waṣrifnī ‘anh, waqdur liyal-khaira ḥaitsu kāna tsumma ardhinī bih","Ya Allah, aku memohon pilihan kepada-Mu dengan ilmu-Mu, memohon kekuatan dengan kekuasaan-Mu, dan memohon karunia-Mu yang agung. Sesungguhnya Engkau kuasa dan aku tidak kuasa, Engkau mengetahui dan aku tidak mengetahui, Engkau Maha Mengetahui yang gaib. Ya Allah, jika menurut ilmu-Mu urusan ini (sebutkan hajatnya) baik bagiku dalam agama, kehidupan, dan akhir urusanku, maka takdirkan dan mudahkanlah untukku, lalu berkahilah aku di dalamnya. Jika urusan ini buruk bagiku, maka jauhkanlah ia dariku dan jauhkan aku darinya, takdirkanlah kebaikan untukku di mana pun berada, lalu buatlah aku ridha dengannya."]],
+"Disunnahkan membaca Al-Kafirun pada rakaat pertama dan Al-Ikhlas pada rakaat kedua. Setelah doa, mantapkan hati pada pilihan yang terasa condong dan baik.","istikharah pilihan jodoh"],
+["🤲","Sholat Hajat",["2 rakaat","Memohon kebutuhan"],
+"Dikerjakan saat mempunyai kebutuhan/hajat kepada Allah, 2 rakaat dengan wudhu yang sempurna, lalu memuji Allah, bersholawat, dan menyampaikan hajatnya.",
+[["Niat Sholat Hajat","أُصَلِّي سُنَّةَ الْحَاجَةِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ لِلَّهِ تَعَالَى","Ushallī sunnatal-ḥājati rak‘ataini mustaqbilal-qiblati lillāhi ta‘ālā","Aku niat sholat sunnah Hajat dua rakaat menghadap kiblat karena Allah Ta'ala."],
+["Doa Hajat","لَا إِلَهَ إِلَّا اللَّهُ الْحَلِيمُ الْكَرِيمُ، سُبْحَانَ اللَّهِ رَبِّ الْعَرْشِ الْعَظِيمِ، الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ. أَسْأَلُكَ مُوجِبَاتِ رَحْمَتِكَ، وَعَزَائِمَ مَغْفِرَتِكَ، وَالْغَنِيمَةَ مِنْ كُلِّ بِرٍّ، وَالسَّلَامَةَ مِنْ كُلِّ إِثْمٍ، لَا تَدَعْ لِي ذَنْبًا إِلَّا غَفَرْتَهُ، وَلَا هَمًّا إِلَّا فَرَّجْتَهُ، وَلَا حَاجَةً هِيَ لَكَ رِضًا إِلَّا قَضَيْتَهَا، يَا أَرْحَمَ الرَّاحِمِينَ","Lā ilāha illallāhul-ḥalīmul-karīm, subḥānallāhi rabbil-‘arsyil-‘aẓhīm, al-ḥamdu lillāhi rabbil-‘ālamīn. As’aluka mūjibāti raḥmatik, wa ‘azā’ima maghfiratik, wal-ghanīmata min kulli birr, was-salāmata min kulli itsm, lā tada‘ lī dzanban illā ghafartah, wa lā hamman illā farrajtah, wa lā ḥājatan hiya laka ridhan illā qaḍhaitahā, yā arḥamar-rāḥimīn","Tidak ada tuhan selain Allah Yang Maha Penyantun lagi Maha Mulia. Mahasuci Allah, Tuhan Arsy yang agung. Segala puji bagi Allah, Tuhan semesta alam. Aku memohon kepada-Mu sebab-sebab rahmat-Mu, ketetapan ampunan-Mu, keuntungan dari setiap kebaikan, dan keselamatan dari setiap dosa. Jangan Engkau biarkan dosaku kecuali Engkau ampuni, kesusahanku kecuali Engkau lapangkan, dan kebutuhanku yang Engkau ridhai kecuali Engkau penuhi, wahai Dzat Yang Maha Penyayang."]],
+"Setelah doa itu, sampaikan hajat secara spesifik dengan bahasa sendiri, penuh harap dan yakin dikabulkan.","hajat kebutuhan"],
+["💧","Sholat Taubat",["2 rakaat","Setelah berbuat dosa"],
+"Dikerjakan setelah menyesali dosa, 2 rakaat, lalu istighfar dan berjanji tidak mengulangi. Allah berjanji mengampuni hamba yang sholat lalu memohon ampun.",
+[["Niat Sholat Taubat","أُصَلِّي سُنَّةَ التَّوْبَةِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ لِلَّهِ تَعَالَى","Ushallī sunnatat-taubati rak‘ataini mustaqbilal-qiblati lillāhi ta‘ālā","Aku niat sholat sunnah Taubat dua rakaat menghadap kiblat karena Allah Ta'ala."],
+["Istighfar Taubat","أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ","Astaghfirullāhal-‘aẓhīmal-ladzī lā ilāha illā huwal-ḥayyul-qayyūmu wa atūbu ilaih","Aku memohon ampun kepada Allah Yang Mahaagung, yang tidak ada tuhan selain Dia, Yang Mahahidup lagi Maha Mengurus, dan aku bertaubat kepada-Nya."]],
+"Syarat taubat: menyesal, berhenti dari dosa itu, bertekad tidak mengulangi, dan mengembalikan hak orang lain bila dosanya berkaitan dengan sesama manusia.","taubat dosa istighfar"]
+];
+$("daftarSunnah").innerHTML=SUNNAH.map(function(s){
+  return kartu(s[0],s[1],s[2],
+    '<p>'+s[3]+'</p>'
+    +s[4].map(function(b){return bacaan(b[0],b[1],b[2],b[3]);}).join("")
+    +'<p>'+s[5]+'</p>',s[6]);
+}).join("");
+</script>
+<script>
+// Tombol Share / Copy / Latin per bacaan
+document.addEventListener("click",async function(e){
+  var btn=e.target.closest(".bacaan-tools button");if(!btn)return;
+  var box=btn.closest(".bacaan");
+  var judul=box.dataset.judul||"Bacaan Sholat";
+  var arab=(box.querySelector(".arab")||{}).textContent||"";
+  var latin=(box.querySelector(".latin")||{}).textContent||"";
+  var arti=(box.querySelector(".arti")||{}).textContent||"";
+  var teks=judul+"\n\n"+arab+(latin?"\n\n"+latin:"")+(arti?"\n\nArtinya: "+arti:"")+"\n\n— Religizz";
+  if(btn.dataset.aksi==="latin"){box.classList.toggle("tanpa-latin-arti");return;}
+  if(btn.dataset.aksi==="copy"){
+    try{await navigator.clipboard.writeText(teks);btn.innerHTML="✅<small>Tersalin</small>";}
+    catch(err){btn.innerHTML="⚠️<small>Gagal</small>";}
+    setTimeout(function(){btn.innerHTML="📋<small>Copy</small>";},1600);return;
+  }
+  if(btn.dataset.aksi==="share"){
+    if(navigator.share){try{await navigator.share({title:judul,text:teks});}catch(err){}}
+    else{try{await navigator.clipboard.writeText(teks);btn.innerHTML="✅<small>Tersalin</small>";setTimeout(function(){btn.innerHTML="📤<small>Share</small>";},1600);}catch(err){}}
+  }
+});
+// Pencarian
+$("cariSholat").addEventListener("input",function(){
+  var q=this.value.trim().toLowerCase();var tampil=0;
+  document.querySelectorAll("details.sholat-item").forEach(function(d){
+    var cocok=!q||(d.dataset.cari||"").indexOf(q)>-1||d.textContent.toLowerCase().indexOf(q)>-1;
+    d.style.display=cocok?"":"none";if(cocok)tampil++;
+    if(q&&cocok)d.open=true;
+  });
+  $("sholatInfo").textContent=q?(tampil+" panduan ditemukan untuk \""+this.value.trim()+"\"."):"";
+});
+// ✕ clear untuk input pencarian
+(function(){
+  var inp=$("cariSholat"),wrap=inp.parentElement;
+  var b=document.createElement("button");b.type="button";b.className="clearx-btn";b.textContent="✕";b.style.display="none";b.setAttribute("aria-label","Hapus isi");
+  wrap.appendChild(b);
+  inp.addEventListener("input",function(){b.style.display=inp.value?"flex":"none";});
+  b.onclick=function(){inp.value="";b.style.display="none";inp.dispatchEvent(new Event("input"));inp.focus();};
+})();
+// Hamburger mobile
+(function(){
+  var nav=document.querySelector("header nav");if(!nav)return;
+  var b=document.createElement("button");b.id="btnHamburger";b.textContent="☰";b.setAttribute("aria-label","Menu");
+  nav.parentNode.appendChild(b);
+  b.onclick=function(){nav.classList.toggle("buka");b.textContent=nav.classList.contains("buka")?"✕":"☰";};
+  nav.addEventListener("click",function(e){if(e.target.tagName==="A"){nav.classList.remove("buka");b.textContent="☰";}});
+})();
+// Mode gelap
+(function(){
+  var tema=$("btnTema");
+  function ikon(){tema.textContent=document.documentElement.dataset.tema==="gelap"?"☀️":"🌙";}
+  tema.onclick=function(){
+    var gelap=document.documentElement.dataset.tema!=="gelap";
+    if(gelap)document.documentElement.dataset.tema="gelap";else delete document.documentElement.dataset.tema;
+    try{localStorage.setItem("religizzTema",gelap?"gelap":"terang");}catch(e){}
+    ikon();
+  };
+  ikon();
+})();
+// Logo & favicon dari admin
+fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings/logo.json").then(function(r){return r.json();}).then(function(logo){
+  if(logo){var img=$("logoImg");if(img)img.src=logo;}
+}).catch(function(){});
+fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings/favicon.json").then(function(r){return r.json();}).then(function(f){
+  if(f){var l=$("faviconLink");if(l)l.href=f;}
+}).catch(function(){});
+</script>
+<!-- menuBawahReligizz -->
+<style id="menuBawahCss">
+#menuBawah{display:none}
+@media(max-width:760px){
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .fab-menu,#fabPilihan{display:none!important}
+  #panelFitur{padding-bottom:110px}
+  #toastArtikel{bottom:96px}
+  #menuBawah{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:95;background:rgba(255,253,245,.97);border-top:2px solid #e8c96a;box-shadow:0 -8px 24px rgba(138,101,8,.16);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+  #menuBawah a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0 2px;text-decoration:none;color:#8a6508;font-size:.62rem;font-weight:800;line-height:1.1;border-radius:14px}
+  #menuBawah a .mb-ikon{font-size:1.3rem;line-height:1;padding:3px 12px;border-radius:999px}
+  #menuBawah a.aktif{color:#1e7a46}
+  #menuBawah a.aktif .mb-ikon{background:linear-gradient(135deg,#d4a017,#1e7a46);color:#fff;box-shadow:0 6px 16px rgba(30,122,70,.35)}
+  html[data-tema="gelap"] #menuBawah{background:rgba(24,21,14,.97);border-top-color:#8a6508}
+  html[data-tema="gelap"] #menuBawah a{color:#e8c96a}
+  html[data-tema="gelap"] #menuBawah a.aktif{color:#4ade80}
+}
+</style>
+<nav id="menuBawah" aria-label="Menu bawah Religizz">
+<a href="./" data-bawah="beranda"><span class="mb-ikon">🏠</span>Beranda</a>
+<a href="./?fitur=agenda" data-bawah="agenda"><span class="mb-ikon">✅</span>Agenda</a>
+<a href="./?fitur=quran" data-bawah="quran"><span class="mb-ikon">📖</span>Quran</a>
+<a href="sholat.html" data-bawah="sholat"><span class="mb-ikon">🕌</span>Sholat</a>
+<a href="doa.html" data-bawah="doa"><span class="mb-ikon">🤲</span>Doa</a>
+<a href="./?fitur=kiblat" data-bawah="kiblat"><span class="mb-ikon">🧭</span>Kiblat</a>
+</nav>
+<script id="menuBawahJs">
+(function(){
+  var p=location.pathname;
+  var aktif=p.indexOf("sholat.html")>-1?"sholat":(p.indexOf("doa.html")>-1?"doa":"beranda");
+  window.setAktifBawah=function(k){
+    document.querySelectorAll("#menuBawah a").forEach(function(a){a.classList.toggle("aktif",a.dataset.bawah===k);});
+  };
+  window.setAktifBawah(aktif);
+})();
+</script>
+<!-- /menuBawahReligizz -->
+</body></html>

@@ -109,7 +109,7 @@ html.wv section{content-visibility:visible!important}
 <header>
 <div class="logo"><a href="./" aria-label="Beranda Religizz"><img id="logoImg" alt="Logo Religizz" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 80'%3E%3Cpath d='M40 8c4 10 18 14 18 28H22C22 22 36 18 40 8z' fill='%23d4a017'/%3E%3Crect x='18' y='38' width='44' height='30' rx='4' fill='%231e7a46'/%3E%3Crect x='34' y='48' width='12' height='20' rx='6' fill='%23fff7e0'/%3E%3Crect x='12' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Crect x='62' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Ctext x='80' y='52' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%238a6508'%3EReligi%3Ctspan fill='%231e7a46'%3Ezz%3C/tspan%3E%3C/text%3E%3C/svg%3E" style="display:inline-block;height:64px;width:auto;max-width:250px;object-fit:contain;vertical-align:middle"></a></div>
 <nav>
-<a href="#adzan">🕐 Jadwal Adzan</a><a href="#agendaAdmin">🗓️ Agenda</a><a href="#artikel">📰 Artikel</a><a href="doa.html">🤲 Doa</a>
+<a href="#adzan">🕐 Jadwal Adzan</a><a href="#agendaAdmin">🗓️ Agenda</a><a href="#artikel">📰 Artikel</a><a href="sholat.html">🕌 Sholat</a><a href="doa.html">🤲 Doa</a>
 <a href="https://farizgenz.github.io/farizgenz/">🏠 farizgenz</a>
 </nav>
 <div class="hdr-aksi">
@@ -877,13 +877,15 @@ document.querySelectorAll("input").forEach(inp=>{
 });
 // Tombol melayang seperti farizgenz
 $("fabMenuBtn").onclick=()=>{const f=$("fabPilihan");f.style.display=f.style.display==="flex"?"none":"flex";};
-document.querySelectorAll("[data-fitur]").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("[data-fitur]").forEach(b=>b.onclick=()=>bukaFitur(b.dataset.fitur));
+function tutupPanel(){$("panelFitur").style.display="none";document.body.style.overflow="";if(window.setAktifBawah)setAktifBawah("beranda");}
+function bukaFitur(nama){
   $("fabPilihan").style.display="none";
-  ["agenda","quran","kiblat"].forEach(v=>$("view-"+v).hidden=v!==b.dataset.fitur);
+  ["agenda","quran","kiblat"].forEach(v=>$("view-"+v).hidden=v!==nama);
   $("panelFitur").style.display="block";document.body.style.overflow="hidden";
-  if(b.dataset.fitur==="agenda")paintAgenda();
-});
-function tutupPanel(){$("panelFitur").style.display="none";document.body.style.overflow="";}
+  if(nama==="agenda")paintAgenda();
+  if(window.setAktifBawah)setAktifBawah(nama);
+}
 $("panelTutup").onclick=tutupPanel;
 $("panelFitur").onclick=e=>{if(e.target===$("panelFitur"))tutupPanel();};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")tutupPanel();});
@@ -1036,6 +1038,58 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
       btn.textContent="⬇️ Unduh Aplikasi Terbaru";btn.disabled=false;
     }catch(e){btn.textContent="Gagal, coba lagi";btn.disabled=false;}
   };
+})();
+</script>
+<!-- menuBawahReligizz -->
+<style id="menuBawahCss">
+#menuBawah{display:none}
+@media(max-width:760px){
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .fab-menu,#fabPilihan{display:none!important}
+  #panelFitur{padding-bottom:110px}
+  #toastArtikel{bottom:96px}
+  #menuBawah{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:95;background:rgba(255,253,245,.97);border-top:2px solid #e8c96a;box-shadow:0 -8px 24px rgba(138,101,8,.16);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+  #menuBawah a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 0 2px;text-decoration:none;color:#8a6508;font-size:.62rem;font-weight:800;line-height:1.1;border-radius:14px}
+  #menuBawah a .mb-ikon{font-size:1.3rem;line-height:1;padding:3px 12px;border-radius:999px}
+  #menuBawah a.aktif{color:#1e7a46}
+  #menuBawah a.aktif .mb-ikon{background:linear-gradient(135deg,#d4a017,#1e7a46);color:#fff;box-shadow:0 6px 16px rgba(30,122,70,.35)}
+  html[data-tema="gelap"] #menuBawah{background:rgba(24,21,14,.97);border-top-color:#8a6508}
+  html[data-tema="gelap"] #menuBawah a{color:#e8c96a}
+  html[data-tema="gelap"] #menuBawah a.aktif{color:#4ade80}
+}
+</style>
+<nav id="menuBawah" aria-label="Menu bawah Religizz">
+<a href="./" data-bawah="beranda"><span class="mb-ikon">🏠</span>Beranda</a>
+<a href="./?fitur=agenda" data-bawah="agenda"><span class="mb-ikon">✅</span>Agenda</a>
+<a href="./?fitur=quran" data-bawah="quran"><span class="mb-ikon">📖</span>Quran</a>
+<a href="sholat.html" data-bawah="sholat"><span class="mb-ikon">🕌</span>Sholat</a>
+<a href="doa.html" data-bawah="doa"><span class="mb-ikon">🤲</span>Doa</a>
+<a href="./?fitur=kiblat" data-bawah="kiblat"><span class="mb-ikon">🧭</span>Kiblat</a>
+</nav>
+<script id="menuBawahJs">
+(function(){
+  var p=location.pathname;
+  var aktif=p.indexOf("sholat.html")>-1?"sholat":(p.indexOf("doa.html")>-1?"doa":"beranda");
+  window.setAktifBawah=function(k){
+    document.querySelectorAll("#menuBawah a").forEach(function(a){a.classList.toggle("aktif",a.dataset.bawah===k);});
+  };
+  window.setAktifBawah(aktif);
+})();
+</script>
+<!-- /menuBawahReligizz -->
+<script id="menuBawahIndexJs">
+(function(){
+  document.querySelectorAll("#menuBawah a").forEach(function(a){
+    a.addEventListener("click",function(e){
+      var k=a.dataset.bawah;
+      if(k==="sholat"||k==="doa")return;
+      e.preventDefault();
+      if(k==="beranda"){tutupPanel();window.scrollTo({top:0,behavior:"smooth"});}
+      else bukaFitur(k);
+    });
+  });
+  var fitur=new URLSearchParams(location.search).get("fitur");
+  if(fitur==="agenda"||fitur==="quran"||fitur==="kiblat")bukaFitur(fitur);
 })();
 </script>
 </body></html>

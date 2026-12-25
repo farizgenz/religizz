@@ -112,6 +112,7 @@ html.wv section{content-visibility:visible!important}
  .hdr-aksi{margin-left:auto!important;gap:5px!important;flex:none}
  .hdr-aksi button,#btnKiblatHdr{width:38px!important;height:38px!important;font-size:1.05rem!important;flex:none}
  #btnHamburger{flex:none;padding:4px 2px!important}
+ #btnKiblatHdr{background:transparent!important;border:none!important;box-shadow:none!important}
 }
 </style>
 </head><body>
@@ -936,7 +937,7 @@ document.addEventListener("DOMContentLoaded",function(){
  var nav=document.querySelector("header nav");if(!nav)return;
  var b=document.createElement("button");b.id="btnHamburger";b.textContent="☰";b.setAttribute("aria-label","Menu");
  var kb=document.createElement("button");kb.id="btnKiblatHdr";kb.textContent="🧭";kb.setAttribute("aria-label","Arah Kiblat");kb.title="Arah Kiblat";
- kb.style.cssText="display:none;width:42px;height:42px;border-radius:50%;border:1.5px solid #e8c96a;background:#fff;font-size:1.25rem;padding:0;cursor:pointer;align-items:center;justify-content:center";
+ kb.style.cssText="display:none;width:42px;height:42px;border-radius:50%;border:none;background:transparent;font-size:1.25rem;padding:0;cursor:pointer;align-items:center;justify-content:center";
  if(window.matchMedia("(max-width:760px)").matches)kb.style.display="inline-flex";
  kb.onclick=function(){if(typeof bukaFitur==="function")bukaFitur("kiblat");else location.href="./?fitur=kiblat";};
  nav.parentNode.appendChild(kb);

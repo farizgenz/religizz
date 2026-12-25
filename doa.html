@@ -239,6 +239,11 @@ try{
 document.addEventListener("DOMContentLoaded",function(){
  var nav=document.querySelector("header nav");if(!nav)return;
  var b=document.createElement("button");b.id="btnHamburger";b.textContent="☰";b.setAttribute("aria-label","Menu");
+ var kb=document.createElement("button");kb.id="btnKiblatHdr";kb.textContent="🧭";kb.setAttribute("aria-label","Arah Kiblat");kb.title="Arah Kiblat";
+ kb.style.cssText="display:none;width:42px;height:42px;border-radius:50%;border:1.5px solid #e8c96a;background:#fff;font-size:1.25rem;padding:0;cursor:pointer;align-items:center;justify-content:center";
+ if(window.matchMedia("(max-width:760px)").matches)kb.style.display="inline-flex";
+ kb.onclick=function(){if(typeof bukaFitur==="function")bukaFitur("kiblat");else location.href="./?fitur=kiblat";};
+ nav.parentNode.appendChild(kb);
  nav.parentNode.appendChild(b);
  b.onclick=function(){nav.classList.toggle("buka");b.textContent=nav.classList.contains("buka")?"✕":"☰";};
  nav.addEventListener("click",function(e){if(e.target.tagName==="A"){nav.classList.remove("buka");b.textContent="☰";}});
@@ -282,7 +287,6 @@ document.addEventListener("DOMContentLoaded",function(){
 <a href="sholat.html" data-bawah="sholat"><span class="mb-ikon">🧎</span>Sholat</a>
 <a href="masjid.html" data-bawah="masjid"><span class="mb-ikon">🕌</span>Masjid</a>
 <a href="doa.html" data-bawah="doa"><span class="mb-ikon">🤲</span>Doa</a>
-<a href="./?fitur=kiblat" data-bawah="kiblat"><span class="mb-ikon">🧭</span>Kiblat</a>
 </nav>
 <script id="menuBawahJs">
 (function(){

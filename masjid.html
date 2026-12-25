@@ -179,37 +179,55 @@ function fmtJarak(km){return km<1?Math.round(km*1000)+" m":km.toFixed(1).replace
 
 var POLA_MASJID=/masjid|mosque|mushol|mushal|musalla|langgar|surau|islamic (centre|center|society)|jami|jamia|masjed|mescid|cami|mosqu\u00e9e|moschee|mezquita|\u0645\u0633\u062c\u062f|\u062c\u0627\u0645\u0639|\u0645\u0635\u0644\u0649/i;
 function tunda(ms){return new Promise(function(r){setTimeout(r,ms);});}
-function queryOverpass(lat,lon,radius,percobaan){
-  percobaan=percobaan||0;
+function fetchTimeout(url,opts,ms){
+  opts=opts||{};
+  if(window.AbortController){
+    var c=new AbortController();opts.signal=c.signal;
+    var t=setTimeout(function(){c.abort();},ms);
+    return fetch(url,opts).then(function(r){clearTimeout(t);return r;},function(e){clearTimeout(t);throw e;});
+  }
+  return fetch(url,opts);
+}
+var POLA_NAMA="masjid|mosque|mushol|mushal|musalla|langgar|surau|islamic (centre|center|society)|jami|jamia|masjed|mescid|cami|mosqu\u00e9e|moschee|mezquita";
+function queryOverpassSatu(mirror,lat,lon,radius){
   var q='[out:json][timeout:25];('
     +'nwr["amenity"="place_of_worship"]["religion"="muslim"](around:'+radius+','+lat+','+lon+');'
     +'nwr["building"="mosque"](around:'+radius+','+lat+','+lon+');'
-    +'nwr["amenity"="place_of_worship"]["name"~"masjid|mosque|musholla|musalla|surau|langgar|islamic centre|islamic center",i](around:'+radius+','+lat+','+lon+');'
-    +');out center tags 200;';
-  return fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)})
+    +'nwr["religion"="muslim"](around:'+radius+','+lat+','+lon+');'
+    +'nwr["amenity"="place_of_worship"]["name"~"'+POLA_NAMA+'",i](around:'+radius+','+lat+','+lon+');'
+    +'nwr["amenity"="place_of_worship"]["alt_name"~"'+POLA_NAMA+'",i](around:'+radius+','+lat+','+lon+');'
+    +'nwr["amenity"="place_of_worship"]["name:en"~"'+POLA_NAMA+'",i](around:'+radius+','+lat+','+lon+');'
+    +'nwr["amenity"="place_of_worship"]["denomination"~"sunni|shia|muslim|islam",i](around:'+radius+','+lat+','+lon+');'
+    +'nwr["amenity"="place_of_worship"]["operator"~"'+POLA_NAMA+'",i](around:'+radius+','+lat+','+lon+');'
+    +'nwr["building"]["name"~"'+POLA_NAMA+'",i](around:'+radius+','+lat+','+lon+');'
+    +'nwr["landuse"="religious"]["name"~"'+POLA_NAMA+'",i](around:'+radius+','+lat+','+lon+');'
+    +'nwr["name"~"^(masjid|mushol|mushal|musalla|langgar|surau|mosque) ",i](around:'+radius+','+lat+','+lon+');'
+    +');out center tags 2000;';
+  return fetchTimeout(mirror,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)},30000)
     .then(function(r){if(!r.ok)throw new Error("Peta "+r.status);return r.json();})
-    .catch(function(e){
-      if(percobaan<2)return tunda(1500*(percobaan+1)).then(function(){return queryOverpass(lat,lon,radius,percobaan+1);});
-      throw e;
-    });
+    .then(function(d){return d.elements||[];});
+}
+function queryOverpass(lat,lon,radius){
+  var mirrors=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+  var percobaan=mirrors.map(function(m){return queryOverpassSatu(m,lat,lon,radius);});
+  if(Promise.any)return Promise.any(percobaan);
+  return percobaan[0].catch(function(){return percobaan[1];});
 }
 function queryNominatim(lat,lon,radius){
   var dLat=radius/111320, dLon=radius/(111320*Math.cos(lat*Math.PI/180));
   var vb=(lon-dLon)+","+(lat+dLat)+","+(lon+dLon)+","+(lat-dLat);
-  var istilah=["mosque","masjid","islamic centre","[place_of_worship]"];
-  var terkumpul={},urutan=[];
+  var istilah=["masjid","musholla","mosque","islamic centre","[place_of_worship]"];
+  var urutan=[];
   function satu(i){
-    if(i>=istilah.length)return Promise.resolve({elements:urutan});
+    if(i>=istilah.length)return Promise.resolve(urutan);
     var url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=50&bounded=1&addressdetails=1&viewbox="+vb+"&q="+encodeURIComponent(istilah[i]);
-    return fetch(url).then(function(r){if(!r.ok)throw new Error("Peta "+r.status);return r.json();})
+    return fetchTimeout(url,{},15000).then(function(r){if(!r.ok)throw new Error("Peta "+r.status);return r.json();})
       .then(function(d){
         (d||[]).forEach(function(x){
           if(!POLA_MASJID.test(x.name||""))return;
-          var kunci=x.place_id||(x.lat+","+x.lon);
-          if(terkumpul[kunci])return;terkumpul[kunci]=1;
           var a=x.address||{};
           var alamat=[a.road,a.suburb||a.neighbourhood,a.city||a.town||a.village,a.state,a.country].filter(Boolean).join(", ");
-          urutan.push({lat:parseFloat(x.lat),lon:parseFloat(x.lon),tags:{name:x.name||"Masjid / Musholla","addr:full":alamat}});
+          urutan.push({lat:parseFloat(x.lat),lon:parseFloat(x.lon),tags:{name:x.name||"","addr:full":alamat}});
         });
       })
       .catch(function(){})
@@ -218,8 +236,40 @@ function queryNominatim(lat,lon,radius){
   }
   return satu(0);
 }
-function queryMasjid(lat,lon,radius){
-  return queryOverpass(lat,lon,radius).catch(function(){return queryNominatim(lat,lon,radius);});
+function queryPhoton(lat,lon,radius){
+  var dLat=radius/111320, dLon=radius/(111320*Math.cos(lat*Math.PI/180));
+  var bbox=(lon-dLon)+","+(lat-dLat)+","+(lon+dLon)+","+(lat+dLat);
+  var istilah=["masjid","musholla","mosque","musalla"];
+  return Promise.all(istilah.map(function(kata){
+    var url="https://photon.komoot.io/api/?q="+encodeURIComponent(kata)+"&bbox="+bbox+"&limit=50";
+    function ambil(ulang){
+      return fetchTimeout(url,{},15000).then(function(r){if(!r.ok)throw new Error("Photon "+r.status);return r.json();})
+        .catch(function(e){if(ulang<1)return tunda(800).then(function(){return ambil(ulang+1);});throw e;});
+    }
+    return ambil(0).then(function(d){
+      return (d.features||[]).filter(function(f){
+        var pr=f.properties||{};
+        return POLA_MASJID.test(pr.name||"")||pr.osm_value==="place_of_worship"||pr.osm_value==="mosque";
+      }).map(function(f){
+        var pr=f.properties||{},ko=f.geometry.coordinates;
+        var alamat=[pr.street,pr.district,pr.city,pr.state,pr.country].filter(Boolean).join(", ");
+        return {lat:ko[1],lon:ko[0],tags:{name:pr.name||"","addr:full":alamat}};
+      });
+    }).catch(function(){return [];});
+  })).then(function(semua){return [].concat.apply([],semua);});
+}
+var nomorCari=0;
+function queryMasjidGabung(lat,lon,radius,saatAda,selesai){
+  var gabungan=[],sumberSelesai=0,totalSumber=3;
+  function terima(elemen){
+    gabungan=gabungan.concat(elemen||[]);
+    sumberSelesai++;
+    saatAda(gabungan,sumberSelesai>=totalSumber);
+    if(sumberSelesai>=totalSumber)selesai(gabungan);
+  }
+  queryOverpass(lat,lon,radius).then(terima,function(){terima([]);});
+  queryPhoton(lat,lon,radius).then(terima,function(){terima([]);});
+  queryNominatim(lat,lon,radius).then(terima,function(){terima([]);});
 }
 
 function alamatDari(tags){
@@ -275,12 +325,24 @@ function tampilHasil(elemen,lat,lon,radius,namaLokasi){
     var lo=e.lon!=null?e.lon:(e.center&&e.center.lon);
     if(la==null||lo==null)return;
     var tags=e.tags||{};
-    var nama=tags.name||"Masjid / Musholla";
+    var nama=tags.name||tags["name:id"]||tags["name:en"]||tags.alt_name||"Masjid / Musholla";
     hasil.push({nama:nama,jenis:jenisDari(nama),lat:la,lon:lo,alamat:alamatDari(tags),jarak:jarakKm(lat,lon,la,lo)});
   });
   hasil=hasil.filter(function(m){return m.jarak<=(radius/1000)+0.05;});
-  var terlihat={},unik=[];
-  hasil.forEach(function(m){var k=m.nama.toLowerCase()+"|"+m.lat.toFixed(4)+","+m.lon.toFixed(4);if(!terlihat[k]){terlihat[k]=1;unik.push(m);}});
+  hasil.sort(function(a,b){return (a.nama==="Masjid / Musholla")-(b.nama==="Masjid / Musholla")||a.jarak-b.jarak;});
+  function normNama(n){return n.toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();}
+  var unik=[];
+  hasil.forEach(function(m){
+    var nn=normNama(m.nama),sama=null;
+    for(var i=0;i<unik.length;i++){
+      var u=unik[i];
+      if(jarakKm(m.lat,m.lon,u.lat,u.lon)>0.06)continue;
+      var un=normNama(u.nama);
+      if(nn===un||m.nama==="Masjid / Musholla"||u.nama==="Masjid / Musholla"||nn.indexOf(un)>-1||un.indexOf(nn)>-1){sama=u;break;}
+    }
+    if(sama){if(!sama.alamat&&m.alamat)sama.alamat=m.alamat;}
+    else unik.push(m);
+  });
   hasil=unik;
   hasil.sort(function(a,b){return a.jarak-b.jarak;});
   if(!hasil.length){hasilTerakhir=null;return false;}
@@ -327,19 +389,22 @@ function cariMasjid(lat,lon,namaLokasi){
   daftarEl.innerHTML="";aksiUlang.style.display="none";$("btnPerbesarRadius").style.display="none";hasilTerakhir=null;
   var radius=radiusPilih;
   setStatus('<span class="putar"></span>Mencari masjid & musholla dalam radius '+(radius/1000)+' km dari '+esc(namaLokasi)+'…');
-  queryMasjid(lat,lon,radius).then(function(d){
-    if(tampilHasil(d.elements||[],lat,lon,radius,namaLokasi))return;
+  var cariIni=++nomorCari;
+  queryMasjidGabung(lat,lon,radius,function(gabungan,semuaSelesai){
+    if(cariIni!==nomorCari)return;
+    if(gabungan.length&&tampilHasil(gabungan,lat,lon,radius,namaLokasi)){
+      if(!semuaSelesai)setStatus(statusEl.innerHTML+" <span class=\"putar\"></span>Masih menggabungkan sumber peta lain…");
+      return;
+    }
+    if(!semuaSelesai)return;
     if(radius<25000){
-      setStatus("😔 Belum ditemukan masjid/musholla dalam radius "+(radius/1000)+" km dari "+esc(namaLokasi)+". Data peta di daerah ini mungkin belum lengkap — coba perbesar radiusnya.");
+      setStatus("😔 Belum ditemukan masjid/musholla dalam radius "+(radius/1000)+" km dari "+esc(namaLokasi)+". Masjid yang belum terdaftar di peta terbuka tidak bisa muncul — coba perbesar radiusnya.");
       $("btnPerbesarRadius").style.display="inline-flex";
     }else{
-      setStatus("😔 Belum ditemukan masjid/musholla dalam radius 25 km dari "+esc(namaLokasi)+". Data peta di daerah ini mungkin belum lengkap — coba cari nama kota lain di atas.");
+      setStatus("😔 Belum ditemukan masjid/musholla dalam radius 25 km dari "+esc(namaLokasi)+". Masjid yang belum terdaftar di peta terbuka tidak bisa muncul — coba cari nama kota lain di atas.");
     }
     aksiUlang.style.display="block";
-  }).catch(function(){
-    setStatus("⚠️ Gagal mengambil data masjid (jaringan/server peta sibuk). Periksa koneksi lalu coba lagi.");
-    aksiUlang.style.display="block";
-  });
+  },function(){});
 }
 
 function pakaiLokasiSaya(){
@@ -519,5 +584,5 @@ else pakaiLokasiSaya();
 })();
 </script>
 <!-- /menuBawahReligizz -->
-<!-- headerSeragam --><!-- masjidSedunia --><!-- filterLengkap -->
+<!-- headerSeragam --><!-- masjidSuperLengkap --><!-- masjidSedunia --><!-- filterLengkap -->
 </body></html>

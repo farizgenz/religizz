@@ -6,17 +6,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Religizz">
-<link rel="icon" id="faviconWeb" href="icon.svg">
+<link rel="icon" id="faviconLink" href="icon.svg">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2c2408;background:linear-gradient(160deg,#fffdf5,#fdf6dd 45%,#eef7ee);min-height:100vh}
-header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:8px 18px;background:rgba(255,253,245,.95);border-bottom:2px solid #e8c96a;backdrop-filter:blur(8px)}
-.logo img{height:56px;width:auto;max-width:200px;object-fit:contain;display:block}
+header{position:sticky;top:0;z-index:60;background:rgba(255,253,245,.92);backdrop-filter:blur(12px);border-bottom:2px solid #e8c96a;padding:12px clamp(14px,3vw,40px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-size:2.05rem;white-space:nowrap;font-weight:900;color:#8a6508;letter-spacing:.02em}.logo span{color:#1e7a46}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
-nav a{text-decoration:none;color:#8a6508;font-weight:800;padding:8px 13px;border-radius:999px;border:1.5px solid #ecd28a;background:#fff}
-nav a.aktif{background:linear-gradient(135deg,#d4a017,#1e7a46);color:#fff;border-color:transparent}
-.hdr-aksi{display:flex;gap:8px;align-items:center}
-.hdr-aksi button{width:44px;height:44px;border-radius:50%;border:1.5px solid #ecd28a;background:#fff;font-size:1.15rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+nav a{padding:9px 15px;border-radius:999px;text-decoration:none;font-weight:700;color:#6b5207;border:1.5px solid #e8c96a;background:#fff}
+nav a:hover,nav a.aktif{background:linear-gradient(135deg,#d4a017,#b8860b);color:#fff}
+.hdr-aksi{display:flex;gap:8px;align-items:center;margin-left:6px}
+.hdr-aksi button{width:44px;height:44px;border-radius:50%;border:1.5px solid #e8c96a;background:#fff;font-size:1.25rem;padding:0}
+.hdr-aksi button.aktif{background:linear-gradient(135deg,#d4a017,#b8860b);border-color:#b8860b}
 #btnHamburger{display:none;background:none;border:none;font-size:1.7rem;cursor:pointer;color:#0b6e4f;padding:4px 6px}
 main{max-width:900px;margin:0 auto;padding:22px 16px 40px}
 h1{color:#8a6508;margin:6px 0}
@@ -42,13 +43,13 @@ h1{color:#8a6508;margin:6px 0}
 .putar{display:inline-block;width:18px;height:18px;border:3px solid #ecd28a;border-top-color:#1e7a46;border-radius:50%;animation:putar .8s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes putar{to{transform:rotate(360deg)}}
 footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
-@media(max-width:760px){#logoImg{height:50px!important;max-width:170px!important}
+@media(max-width:760px){.logo{font-size:1.65rem}#logoImg{height:50px!important;max-width:170px!important}.hdr-aksi button{width:42px;height:42px}
 #btnHamburger{display:inline-flex}header nav{display:none;position:absolute;top:100%;left:0;right:0;background:#fffdf5;flex-direction:column;padding:10px 16px;box-shadow:0 12px 24px rgba(0,0,0,.12);border-top:1px solid #e8dcc0}
 header nav.buka{display:flex}header nav a{padding:12px 4px;border-bottom:1px solid #f0e6cf}.hdr-aksi{margin-left:auto}}
 html[data-tema="gelap"] body{color:#f3e9cf;background:linear-gradient(160deg,#171410,#1d1a10 45%,#101a12)}
 html[data-tema="gelap"] header{background:rgba(24,21,14,.94);border-bottom-color:#8a6508}
+html[data-tema="gelap"] .logo{color:#e8c96a}html[data-tema="gelap"] .logo span{color:#4ade80}
 html[data-tema="gelap"] nav a{background:#262115;color:#f3e9cf;border-color:#8a6508}
-html[data-tema="gelap"] nav a.aktif{background:linear-gradient(135deg,#d4a017,#1e7a46);color:#fff}
 html[data-tema="gelap"] .hdr-aksi button{background:#262115;border-color:#8a6508}
 html[data-tema="gelap"] #btnHamburger{color:#4ade80}
 html[data-tema="gelap"] header nav{background:#1d1a10}
@@ -66,12 +67,13 @@ html.wv *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 <script>try{if(/;\s*wv\)/.test(navigator.userAgent))document.documentElement.classList.add("wv");}catch(e){}</script>
 </head><body>
 <header>
-<div class="logo"><a href="./" aria-label="Beranda Religizz"><img id="logoImg" alt="Logo Religizz" src="icon.svg"></a></div>
-<nav id="navAtas">
+<div class="logo"><a href="./" aria-label="Beranda Religizz"><img id="logoImg" alt="Logo Religizz" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 80'%3E%3Cpath d='M40 8c4 10 18 14 18 28H22C22 22 36 18 40 8z' fill='%23d4a017'/%3E%3Crect x='18' y='38' width='44' height='30' rx='4' fill='%231e7a46'/%3E%3Crect x='34' y='48' width='12' height='20' rx='6' fill='%23fff7e0'/%3E%3Crect x='12' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Crect x='62' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Ctext x='80' y='52' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%238a6508'%3EReligi%3Ctspan fill='%231e7a46'%3Ezz%3C/tspan%3E%3C/text%3E%3C/svg%3E" style="display:inline-block;height:64px;width:auto;max-width:250px;object-fit:contain;vertical-align:middle"></a></div>
+<nav>
 <a href="./#adzan">🕐 Jadwal Adzan</a><a href="./#agendaAdmin">🗓️ Agenda</a><a href="./#artikel">📰 Artikel</a><a href="sholat.html">🕌 Sholat</a><a href="masjid.html" class="aktif">🕌 Masjid</a><a href="doa.html">🤲 Doa</a>
 <a href="https://farizgenz.github.io/farizgenz/">🏠 farizgenz</a>
 </nav>
 <div class="hdr-aksi">
+<button id="btnNotifHdr" type="button" aria-label="Notifikasi adzan dan artikel baru" title="Notifikasi adzan &amp; artikel baru">🔔</button>
 <button id="btnTema" type="button" aria-label="Mode gelap / terang" title="Mode gelap / terang">🌙</button>
 </div></header>
 <main>
@@ -230,22 +232,41 @@ $("hapusKota").addEventListener("click",function(){inputKota.value="";bungkus.cl
 // tema + hamburger + logo admin
 $("btnTema").addEventListener("click",function(){
   var gelap=document.documentElement.dataset.tema!=="gelap";
-  document.documentElement.dataset.tema=gelap?"gelap":"terang";
+  if(gelap)document.documentElement.dataset.tema="gelap";else delete document.documentElement.dataset.tema;
   try{localStorage.setItem("religizzTema",gelap?"gelap":"terang");}catch(e){}
   $("btnTema").textContent=gelap?"☀️":"🌙";
 });
 if(document.documentElement.dataset.tema==="gelap")$("btnTema").textContent="☀️";
+var nav=document.querySelector("header nav");
 var b=document.createElement("button");b.id="btnHamburger";b.textContent="☰";b.setAttribute("aria-label","Menu");
-b.addEventListener("click",function(){$("navAtas").classList.toggle("buka");});
-document.querySelector("header").insertBefore(b,document.querySelector(".hdr-aksi"));
+var kb=document.createElement("button");kb.id="btnKiblatHdr";kb.textContent="🧭";kb.setAttribute("aria-label","Arah Kiblat");kb.title="Arah Kiblat";
+kb.style.cssText="display:none;width:42px;height:42px;border-radius:50%;border:1.5px solid #e8c96a;background:#fff;font-size:1.25rem;padding:0;cursor:pointer;align-items:center;justify-content:center";
+if(window.matchMedia("(max-width:760px)").matches)kb.style.display="inline-flex";
+kb.onclick=function(){location.href="./?fitur=kiblat";};
+nav.parentNode.appendChild(kb);
+nav.parentNode.appendChild(b);
+b.onclick=function(){nav.classList.toggle("buka");b.textContent=nav.classList.contains("buka")?"✕":"☰";};
+nav.addEventListener("click",function(e){if(e.target.tagName==="A"){nav.classList.remove("buka");b.textContent="☰";}});
 fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings.json")
   .then(function(r){return r.json();})
-  .then(function(s){if(s&&s.logo)$("logoImg").src=s.logo;if(s&&s.favicon)$("faviconWeb").href=s.favicon;})
+  .then(function(s){if(s&&s.logo)$("logoImg").src=s.logo;if(s&&s.favicon)$("faviconLink").href=s.favicon;})
   .catch(function(){});
 
 // mulai: lokasi tersimpan langsung dipakai, kalau belum ada minta lokasi
 if(lokasiTerakhir)cariMasjid(lokasiTerakhir.lat,lokasiTerakhir.lon,lokasiTerakhir.nama);
 else pakaiLokasiSaya();
+})();
+
+// Tombol notifikasi header (sama seperti beranda)
+(function(){var bell=$("btnNotifHdr");if(!bell)return;
+ function statusBell(){var on=("Notification" in window)&&Notification.permission==="granted";bell.classList.toggle("aktif",on);bell.title=on?"Notifikasi adzan & artikel baru: AKTIF \u2713":"Klik untuk mengaktifkan notifikasi adzan & artikel baru";}
+ bell.onclick=function(){
+   if(!("Notification" in window)){alert("Browser ini tidak mendukung notifikasi. Buka Religizz di Chrome Android atau dari ikon Layar Utama, lalu ketuk \uD83D\uDD14 di beranda.");return;}
+   if(Notification.permission==="granted"){location.href="./?notif=1";return;}
+   if(Notification.permission==="denied"){alert("Izin notifikasi ditolak browser. Aktifkan manual: ketuk ikon gembok/info di address bar \u2192 Izin situs \u2192 Notifikasi \u2192 Izinkan, lalu ketuk \uD83D\uDD14 lagi.");return;}
+   Notification.requestPermission().then(function(p){statusBell();if(p==="granted")location.href="./?notif=1";else alert("Izin notifikasi belum diberikan. Ketuk \uD83D\uDD14 lagi lalu pilih Izinkan.");});
+ };
+ statusBell();
 })();
 </script>
 <!-- menuBawahReligizz -->

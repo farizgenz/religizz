@@ -40,6 +40,12 @@ h1{color:#8a6508;margin:6px 0}
 .alamat{color:#5c4a12;font-size:.92rem;line-height:1.5;margin:0 0 10px}
 .masjid-aksi{display:flex;gap:8px;flex-wrap:wrap}
 .masjid-aksi .btn{padding:9px 16px;font-size:.88rem}
+.radius-baris{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.radius-baris .radius-label{font-weight:800;color:#8a6508}
+.chip-radius{border:1.5px solid #d4a017;background:#fff;color:#8a6508;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;font-size:.9rem}
+.chip-radius.aktif{background:linear-gradient(135deg,#d4a017,#1e7a46);color:#fff;border-color:#1e7a46}
+html[data-tema="gelap"] .chip-radius{background:#262115;color:#e8c96a}
+html[data-tema="gelap"] .chip-radius.aktif{color:#fff}
 .putar{display:inline-block;width:18px;height:18px;border:3px solid #ecd28a;border-top-color:#1e7a46;border-radius:50%;animation:putar .8s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes putar{to{transform:rotate(360deg)}}
 footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
@@ -97,23 +103,30 @@ html.wv *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 <main>
 <p style="margin:0 0 10px"><a href="./" style="font-weight:800;color:#1e7a46;text-decoration:none">← Kembali ke Beranda Religizz</a></p>
 <h1>🕌 Masjid Terdekat</h1>
-<p class="note">Masjid dan musholla terdekat dari lokasimu, urut dari yang paling dekat. Ketuk <b>Rute</b> untuk petunjuk arah di Google Maps.</p>
+<p class="note">Masjid dan musholla di <b>seluruh dunia</b>, urut dari yang paling dekat. Pakai lokasimu atau cari kota/negara mana pun, lalu ketuk <b>Rute</b> untuk petunjuk arah di Google Maps.</p>
 
 <div class="kartu">
 <div class="baris">
 <button id="btnLokasiSaya" type="button" class="btn btn-utama">📍 Pakai Lokasi Saya</button>
 </div>
-<p class="note" style="margin:14px 0 8px">Atau cari di sekitar kota/daerah lain:</p>
+<p class="note" style="margin:14px 0 8px">Atau cari di kota/negara mana pun di dunia:</p>
 <div class="baris">
-<div class="clearx-wrap" id="bungkusKota"><input id="cariKota" placeholder="🔍 Nama kota/daerah… mis. Bandung, Surabaya"><button type="button" class="clearx-btn" id="hapusKota" aria-label="Hapus pencarian">✕</button></div>
+<div class="clearx-wrap" id="bungkusKota"><input id="cariKota" placeholder="🔍 Kota/negara… mis. Makkah, Kuala Lumpur, London, New York"><button type="button" class="clearx-btn" id="hapusKota" aria-label="Hapus pencarian">✕</button></div>
 <button id="btnCariKota" type="button" class="btn btn-garis">Cari</button>
+</div>
+<div class="radius-baris"><span class="radius-label">📏 Radius:</span>
+<button type="button" class="chip-radius" data-radius="3000">3 km</button>
+<button type="button" class="chip-radius" data-radius="5000">5 km</button>
+<button type="button" class="chip-radius" data-radius="10000">10 km</button>
+<button type="button" class="chip-radius" data-radius="25000">25 km</button>
 </div>
 </div>
 
 <p id="statusMasjid" role="status"></p>
 <div id="daftarMasjid"></div>
 <div id="aksiUlang" style="display:none;text-align:center;margin:18px 0">
-<button id="btnCobaLagi" type="button" class="btn btn-utama">🔄 Coba Lagi</button>
+<button id="btnPerbesarRadius" type="button" class="btn btn-utama" style="display:none">📏 Perbesar Radius</button>
+<button id="btnCobaLagi" type="button" class="btn btn-garis">🔄 Coba Lagi</button>
 </div>
 </main>
 <footer>Religizz — Masjid Terdekat</footer>
@@ -130,19 +143,49 @@ function setStatus(html){statusEl.innerHTML=html;}
 function jarakKm(a,b,c,d){var r=6371,p=Math.PI/180;var x=Math.sin((c-a)*p/2),y=Math.sin((d-b)*p/2);var h=x*x+Math.cos(a*p)*Math.cos(c*p)*y*y;return 2*r*Math.asin(Math.sqrt(h));}
 function fmtJarak(km){return km<1?Math.round(km*1000)+" m":km.toFixed(1).replace(".",",")+" km";}
 
-function queryOverpass(lat,lon,radius){
+var POLA_MASJID=/masjid|mosque|mushol|mushal|musalla|langgar|surau|islamic (centre|center|society)|jami|jamia|masjed|mescid|cami|mosqu\u00e9e|moschee|mezquita|\u0645\u0633\u062c\u062f|\u062c\u0627\u0645\u0639|\u0645\u0635\u0644\u0649/i;
+function tunda(ms){return new Promise(function(r){setTimeout(r,ms);});}
+function queryOverpass(lat,lon,radius,percobaan){
+  percobaan=percobaan||0;
+  var q='[out:json][timeout:25];('
+    +'nwr["amenity"="place_of_worship"]["religion"="muslim"](around:'+radius+','+lat+','+lon+');'
+    +'nwr["building"="mosque"](around:'+radius+','+lat+','+lon+');'
+    +'nwr["amenity"="place_of_worship"]["name"~"masjid|mosque|musholla|musalla|surau|langgar|islamic centre|islamic center",i](around:'+radius+','+lat+','+lon+');'
+    +');out center tags 200;';
+  return fetch("https://overpass-api.de/api/interpreter",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)})
+    .then(function(r){if(!r.ok)throw new Error("Peta "+r.status);return r.json();})
+    .catch(function(e){
+      if(percobaan<2)return tunda(1500*(percobaan+1)).then(function(){return queryOverpass(lat,lon,radius,percobaan+1);});
+      throw e;
+    });
+}
+function queryNominatim(lat,lon,radius){
   var dLat=radius/111320, dLon=radius/(111320*Math.cos(lat*Math.PI/180));
   var vb=(lon-dLon)+","+(lat+dLat)+","+(lon+dLon)+","+(lat-dLat);
-  var url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=50&bounded=1&viewbox="+vb+"&q="+encodeURIComponent("[place_of_worship]");
-  return fetch(url).then(function(r){if(!r.ok)throw new Error("Peta "+r.status);return r.json();})
-    .then(function(d){
-      var elemen=(d||[]).filter(function(x){
-        return /masjid|mushol|mushal|langgar|surau/i.test(x.name||x.display_name||"");
-      }).map(function(x){
-        return {lat:parseFloat(x.lat),lon:parseFloat(x.lon),tags:{name:x.name||"Masjid / Musholla","addr:full":(x.display_name||"").split(",").slice(1,4).join(",").trim()}};
-      });
-      return {elements:elemen};
-    });
+  var istilah=["mosque","masjid","islamic centre","[place_of_worship]"];
+  var terkumpul={},urutan=[];
+  function satu(i){
+    if(i>=istilah.length)return Promise.resolve({elements:urutan});
+    var url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=50&bounded=1&addressdetails=1&viewbox="+vb+"&q="+encodeURIComponent(istilah[i]);
+    return fetch(url).then(function(r){if(!r.ok)throw new Error("Peta "+r.status);return r.json();})
+      .then(function(d){
+        (d||[]).forEach(function(x){
+          if(!POLA_MASJID.test(x.name||""))return;
+          var kunci=x.place_id||(x.lat+","+x.lon);
+          if(terkumpul[kunci])return;terkumpul[kunci]=1;
+          var a=x.address||{};
+          var alamat=[a.road,a.suburb||a.neighbourhood,a.city||a.town||a.village,a.state,a.country].filter(Boolean).join(", ");
+          urutan.push({lat:parseFloat(x.lat),lon:parseFloat(x.lon),tags:{name:x.name||"Masjid / Musholla","addr:full":alamat}});
+        });
+      })
+      .catch(function(){})
+      .then(function(){return tunda(1100);})
+      .then(function(){return satu(i+1);});
+  }
+  return satu(0);
+}
+function queryMasjid(lat,lon,radius){
+  return queryOverpass(lat,lon,radius).catch(function(){return queryNominatim(lat,lon,radius);});
 }
 
 function alamatDari(tags){
@@ -150,6 +193,7 @@ function alamatDari(tags){
   if(tags["addr:street"])bagian.push((tags["addr:street"])+(tags["addr:housenumber"]?" No. "+tags["addr:housenumber"]:""));
   if(tags["addr:suburb"])bagian.push(tags["addr:suburb"]);
   if(tags["addr:city"])bagian.push(tags["addr:city"]);
+  if(tags["addr:country"])bagian.push(tags["addr:country"]);
   if(!bagian.length&&tags["addr:full"])bagian.push(tags["addr:full"]);
   return bagian.join(", ");
 }
@@ -163,10 +207,15 @@ function tampilHasil(elemen,lat,lon,radius,namaLokasi){
     var tags=e.tags||{};
     hasil.push({nama:tags.name||"Masjid / Musholla",lat:la,lon:lo,alamat:alamatDari(tags),jarak:jarakKm(lat,lon,la,lo)});
   });
+  hasil=hasil.filter(function(m){return m.jarak<=(radius/1000)+0.05;});
+  var terlihat={},unik=[];
+  hasil.forEach(function(m){var k=m.nama.toLowerCase()+"|"+m.lat.toFixed(4)+","+m.lon.toFixed(4);if(!terlihat[k]){terlihat[k]=1;unik.push(m);}});
+  hasil=unik;
   hasil.sort(function(a,b){return a.jarak-b.jarak;});
-  hasil=hasil.slice(0,30);
   if(!hasil.length)return false;
-  setStatus("✅ Ditemukan "+hasil.length+" masjid/musholla dalam radius "+(radius/1000)+" km dari "+esc(namaLokasi)+".");
+  var total=hasil.length;
+  hasil=hasil.slice(0,50);
+  setStatus("✅ Ditemukan "+(total>=200?"200+":total)+" masjid/musholla dalam radius "+(radius/1000)+" km dari "+esc(namaLokasi)+(total>50?", menampilkan 50 terdekat":"")+".");
   daftarEl.innerHTML=hasil.map(function(m){
     var rute="https://www.google.com/maps/dir/?api=1&origin="+lat+","+lon+"&destination="+m.lat+","+m.lon;
     var peta="https://www.google.com/maps/search/?api=1&query="+m.lat+","+m.lon;
@@ -181,26 +230,30 @@ function tampilHasil(elemen,lat,lon,radius,namaLokasi){
   return true;
 }
 
+var radiusPilih=10000;
+try{var rSimpan=parseInt(localStorage.getItem("religizzMasjidRadius")||"",10);if([3000,5000,10000,25000].indexOf(rSimpan)>-1)radiusPilih=rSimpan;}catch(e){}
+function tandaiRadius(){
+  document.querySelectorAll(".chip-radius").forEach(function(c){c.classList.toggle("aktif",parseInt(c.dataset.radius,10)===radiusPilih);});
+}
 function cariMasjid(lat,lon,namaLokasi){
   lokasiTerakhir={lat:lat,lon:lon,nama:namaLokasi};
   try{localStorage.setItem("religizzMasjidLokasi",JSON.stringify(lokasiTerakhir));}catch(e){}
-  daftarEl.innerHTML="";aksiUlang.style.display="none";
-  var radiusList=[3000,7000,15000],i=0;
-  function coba(){
-    var radius=radiusList[i];
-    setStatus('<span class="putar"></span>Mencari masjid dalam radius '+(radius/1000)+' km dari '+esc(namaLokasi)+'…');
-    queryOverpass(lat,lon,radius).then(function(d){
-      if(tampilHasil(d.elements||[],lat,lon,radius,namaLokasi))return;
-      i++;
-      if(i<radiusList.length){coba();return;}
-      setStatus("😔 Belum ditemukan masjid/musholla dalam radius 15 km dari "+esc(namaLokasi)+". Data peta di daerah ini mungkin belum lengkap — coba cari nama kota lain di atas.");
-      aksiUlang.style.display="block";
-    }).catch(function(){
-      setStatus("⚠️ Gagal mengambil data masjid (jaringan/server peta sibuk). Periksa koneksi lalu coba lagi.");
-      aksiUlang.style.display="block";
-    });
-  }
-  coba();
+  daftarEl.innerHTML="";aksiUlang.style.display="none";$("btnPerbesarRadius").style.display="none";
+  var radius=radiusPilih;
+  setStatus('<span class="putar"></span>Mencari masjid & musholla dalam radius '+(radius/1000)+' km dari '+esc(namaLokasi)+'…');
+  queryMasjid(lat,lon,radius).then(function(d){
+    if(tampilHasil(d.elements||[],lat,lon,radius,namaLokasi))return;
+    if(radius<25000){
+      setStatus("😔 Belum ditemukan masjid/musholla dalam radius "+(radius/1000)+" km dari "+esc(namaLokasi)+". Data peta di daerah ini mungkin belum lengkap — coba perbesar radiusnya.");
+      $("btnPerbesarRadius").style.display="inline-flex";
+    }else{
+      setStatus("😔 Belum ditemukan masjid/musholla dalam radius 25 km dari "+esc(namaLokasi)+". Data peta di daerah ini mungkin belum lengkap — coba cari nama kota lain di atas.");
+    }
+    aksiUlang.style.display="block";
+  }).catch(function(){
+    setStatus("⚠️ Gagal mengambil data masjid (jaringan/server peta sibuk). Periksa koneksi lalu coba lagi.");
+    aksiUlang.style.display="block";
+  });
 }
 
 function pakaiLokasiSaya(){
@@ -225,17 +278,31 @@ function pakaiLokasiSaya(){
 
 function cariKota(){
   var nama=$("cariKota").value.trim();
-  if(!nama){setStatus("✏️ Tulis nama kota/daerah dulu ya.");return;}
+  if(!nama){setStatus("✏️ Tulis nama kota/negara dulu ya, mis. Makkah, London, atau New York.");return;}
   setStatus('<span class="putar"></span>Mencari lokasi "'+esc(nama)+'"…');
-  fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=id&q="+encodeURIComponent(nama))
+  fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&accept-language=id,en&q="+encodeURIComponent(nama))
     .then(function(r){return r.json();})
     .then(function(d){
-      if(!d||!d.length){setStatus('😔 Kota/daerah "'+esc(nama)+'" tidak ditemukan. Coba nama lain.');aksiUlang.style.display="block";return;}
-      cariMasjid(parseFloat(d[0].lat),parseFloat(d[0].lon),nama);
+      if(!d||!d.length){setStatus('😔 Kota/negara "'+esc(nama)+'" tidak ditemukan. Coba ejaan lain, mis. tambah nama negaranya.');aksiUlang.style.display="block";return;}
+      cariMasjid(parseFloat(d[0].lat),parseFloat(d[0].lon),(d[0].display_name||nama).split(",").slice(0,3).join(",").trim());
     })
     .catch(function(){setStatus("⚠️ Gagal mencari kota (jaringan). Coba lagi ya.");aksiUlang.style.display="block";});
 }
 
+document.querySelectorAll(".chip-radius").forEach(function(c){
+  c.addEventListener("click",function(){
+    radiusPilih=parseInt(c.dataset.radius,10);
+    try{localStorage.setItem("religizzMasjidRadius",String(radiusPilih));}catch(e){}
+    tandaiRadius();
+    if(lokasiTerakhir)cariMasjid(lokasiTerakhir.lat,lokasiTerakhir.lon,lokasiTerakhir.nama);
+  });
+});
+tandaiRadius();
+$("btnPerbesarRadius").addEventListener("click",function(){
+  var urut=[3000,5000,10000,25000],i=urut.indexOf(radiusPilih);
+  if(i>-1&&i<urut.length-1){radiusPilih=urut[i+1];try{localStorage.setItem("religizzMasjidRadius",String(radiusPilih));}catch(e){}tandaiRadius();}
+  if(lokasiTerakhir)cariMasjid(lokasiTerakhir.lat,lokasiTerakhir.lon,lokasiTerakhir.nama);
+});
 $("btnLokasiSaya").addEventListener("click",pakaiLokasiSaya);
 $("btnCariKota").addEventListener("click",cariKota);
 $("btnCobaLagi").addEventListener("click",function(){
@@ -327,5 +394,5 @@ else pakaiLokasiSaya();
 })();
 </script>
 <!-- /menuBawahReligizz -->
-<!-- headerSeragam -->
+<!-- headerSeragam --><!-- masjidSedunia -->
 </body></html>

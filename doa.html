@@ -152,20 +152,48 @@ function toolDoa(tool,i,btn){
   else if(tool==="share"){shareDoa(d);}
 }
 
-let ttsBtn=null;
-function bacaArab(teks,btn,toast){
-  if(!("speechSynthesis" in window)){toast("⚠️ Perangkat ini tidak mendukung suara bacaan");return;}
-  if(ttsBtn===btn&&speechSynthesis.speaking){speechSynthesis.cancel();btn.innerHTML="🔊<small>Audio</small>";ttsBtn=null;return;}
-  speechSynthesis.cancel();
+let ttsBtn=null,ttsAudio=null;
+function pilihSuara(voices){
+  return voices.find(v=>/^ar/i.test(v.lang))||voices.find(v=>v.default)||voices[0]||null;
+}
+function berhentiAudio(btn){
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  if(ttsAudio){ttsAudio.pause();ttsAudio=null;}
   document.querySelectorAll("[data-audio-btn]").forEach(b=>b.innerHTML="🔊<small>Audio</small>");
+  ttsBtn=null;
+}
+function bacaArab(teks,btn,toast){
+  if(ttsBtn===btn&&(ttsAudio||("speechSynthesis" in window&&speechSynthesis.speaking))){berhentiAudio(btn);return;}
+  berhentiAudio(btn);
   const bersih=String(teks||"").replace(/[\u0600-\u06FF]*[\(\[][^)\]]*[\)\]]/g,m=>/[\u0600-\u06FF]/.test(m)?m:"").replace(/۝/g," ").trim();
-  const u=new SpeechSynthesisUtterance(bersih);
-  u.lang="ar-SA";u.rate=0.85;
-  const suara=speechSynthesis.getVoices().find(v=>/^ar/i.test(v.lang));
-  if(suara)u.voice=suara;else toast("ℹ️ Suara Arab mungkin tidak ada di perangkat ini, tetap dicoba");
   ttsBtn=btn;btn.innerHTML="⏸<small>Audio</small>";
-  u.onend=u.onerror=()=>{btn.innerHTML="🔊<small>Audio</small>";if(ttsBtn===btn)ttsBtn=null;};
-  speechSynthesis.speak(u);
+  const selesai=()=>{btn.innerHTML="🔊<small>Audio</small>";if(ttsBtn===btn)ttsBtn=null;ttsAudio=null;};
+  if("speechSynthesis" in window){
+    const u=new SpeechSynthesisUtterance(bersih);
+    u.lang="ar-SA";u.rate=0.85;
+    const suara=pilihSuara(speechSynthesis.getVoices());
+    if(suara)u.voice=suara;
+    u.onend=selesai;
+    u.onerror=()=>{if(ttsBtn===btn)bacaOnline(bersih,btn,toast,selesai);};
+    speechSynthesis.speak(u);
+    return;
+  }
+  bacaOnline(bersih,btn,toast,selesai);
+}
+function bacaOnline(bersih,btn,toast,selesai){
+  const potong=[];let sisa=bersih;
+  while(sisa.length>180){let i=sisa.lastIndexOf(" ",180);if(i<40)i=180;potong.push(sisa.slice(0,i));sisa=sisa.slice(i).trim();}
+  if(sisa)potong.push(sisa);
+  let idx=0;
+  const main=()=>{
+    if(ttsBtn!==btn)return;
+    if(idx>=potong.length){selesai();return;}
+    ttsAudio=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q="+encodeURIComponent(potong[idx++]));
+    ttsAudio.onended=main;
+    ttsAudio.onerror=()=>{selesai();toast("⚠️ Perangkat ini tidak mendukung suara bacaan");};
+    ttsAudio.play().catch(()=>{selesai();toast("⚠️ Perangkat ini tidak mendukung suara bacaan");});
+  };
+  main();
 }
 function copyCadangan(teks,selesai){
   const ta=document.createElement("textarea");ta.value=teks;document.body.appendChild(ta);ta.select();

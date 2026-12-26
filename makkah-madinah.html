@@ -68,11 +68,11 @@ html.wv *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 <style id="headerRapihMobile">
 @media(max-width:760px){
  header{flex-wrap:nowrap!important;padding:10px 10px!important;gap:6px!important}
- #logoImg{height:42px!important;max-width:118px!important}
+ #logoImg{height:40px!important;max-width:100px!important}
  .hdr-aksi{margin-left:auto!important;gap:5px!important;flex:none}
- .hdr-aksi button,#btnKiblatHdr{width:38px!important;height:38px!important;font-size:1.05rem!important;flex:none}
+ .hdr-aksi button,#btnKiblatHdr,#btnAgendaHdr{width:36px!important;height:36px!important;font-size:1.05rem!important;flex:none}
  #btnHamburger{flex:none;padding:4px 2px!important}
- #btnKiblatHdr{background:transparent!important;border:1.5px solid #e8c96a!important;border-radius:50%!important;box-shadow:none!important}
+ #btnKiblatHdr,#btnAgendaHdr{background:transparent!important;border:1.5px solid #e8c96a!important;border-radius:50%!important;box-shadow:none!important}
 }
 </style>
 <style id="antiGlitchMobile">
@@ -189,7 +189,6 @@ Religizz — Masjid Terdekat</footer>
 </style>
 <nav id="menuBawah" aria-label="Menu bawah Religizz">
 <a href="./" data-bawah="beranda"><span class="mb-ikon">🏠</span>Beranda</a>
-<a href="./?fitur=agenda" data-bawah="agenda"><span class="mb-ikon">✅</span>Agenda</a>
 <a href="./?fitur=quran" data-bawah="quran"><span class="mb-ikon">📖</span>Quran</a>
 <a href="sholat.html" data-bawah="sholat"><span class="mb-ikon">🧎</span>Sholat</a>
 <a href="masjid.html" data-bawah="masjid"><span class="mb-ikon">🕌</span>Masjid</a>
@@ -224,5 +223,19 @@ document.addEventListener("click",function(e){
  d.style.display="flex";
 },true);
 })();
+</script>
+<script id="headerAgendaKiblat">
+document.addEventListener("DOMContentLoaded",function(){
+ var nav=document.querySelector("header nav");if(!nav)return;
+ function buat(id,ikon,label,href){var x=document.createElement("button");x.id=id;x.textContent=ikon;x.setAttribute("aria-label",label);x.title=label;
+  x.style.cssText="display:none;width:36px;height:36px;border-radius:50%;border:1.5px solid #e8c96a;background:transparent;font-size:1.05rem;padding:0;cursor:pointer;align-items:center;justify-content:center;flex:none";
+  if(window.matchMedia("(max-width:760px)").matches)x.style.display="inline-flex";
+  x.onclick=function(){location.href=href;};return x;}
+ nav.parentNode.appendChild(buat("btnAgendaHdr","✅","Agenda Sholat","./?fitur=agenda"));
+ nav.parentNode.appendChild(buat("btnKiblatHdr","🧭","Arah Kiblat","./?fitur=kiblat"));
+ var b=document.createElement("button");b.id="btnHamburger";b.textContent="☰";b.setAttribute("aria-label","Menu");
+ nav.parentNode.appendChild(b);
+ b.onclick=function(){nav.classList.toggle("buka");b.textContent=nav.classList.contains("buka")?"✕":"☰";};
+});
 </script>
 </body></html>

@@ -126,10 +126,6 @@ html.wv *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 <p class="note">Niat, tata cara, gerakan, dan bacaan sholat dari takbiratul ihram sampai salam — lengkap dengan sholat Jumat dan sholat-sholat sunnah lainnya. Ketuk judul untuk membuka/menutup. Bacaan mengikuti kebiasaan yang umum dipakai di Indonesia (mazhab Syafi'i); perbedaan kecil antar-mazhab adalah hal yang wajar.</p>
 <div class="clearx-wrap"><input id="cariSholat" placeholder="🔍 Cari sholat… mis. tahajud, jenazah, witir, jumat"></div>
 
-<h2>🧎 Tata Cara, Gerakan &amp; Bacaan Sholat</h2>
-<p class="note">Urutan satu rakaat dan seterusnya. Berdiri tegak menghadap kiblat, niat di dalam hati, lalu mulai:</p>
-<div id="daftarLangkah"></div>
-
 <h2>🕐 Sholat Wajib 5 Waktu</h2>
 <table class="tabel-rakaat"><tr><th>Sholat</th><th>Rakaat</th><th>Waktunya</th></tr>
 <tr><td><b>Subuh</b></td><td>2</td><td>Sejak fajar shadiq sampai terbit matahari</td></tr>
@@ -139,6 +135,10 @@ html.wv *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 <tr><td><b>Isya</b></td><td>4</td><td>Sejak hilang mega merah sampai fajar</td></tr></table>
 <p class="note">Rakaat ke-3 dan ke-4: setelah Al-Fatihah tidak membaca surat pendek lagi, langsung rukuk. Pada sholat 3–4 rakaat ada tasyahud awal di rakaat ke-2.</p>
 <div id="daftarWajib"></div>
+
+<h2>🧎 Tata Cara, Gerakan &amp; Bacaan Sholat</h2>
+<p class="note">Urutan satu rakaat dan seterusnya. Berdiri tegak menghadap kiblat, niat di dalam hati, lalu mulai:</p>
+<div id="daftarLangkah"></div>
 
 <h2>🕌 Sholat Jumat</h2>
 <div id="daftarJumat"></div>
@@ -169,7 +169,7 @@ function bacaan(judul,arab,latin,arti){
 </script>
 <script>
 const LANGKAH=[
-{n:"1. Berdiri & Niat",g:"Berdiri tegak menghadap kiblat, kedua kaki sejajar, pandangan ke tempat sujud. Niat di dalam hati sesuai sholat yang dikerjakan (lafaz niat ada di bagian sholat wajib/sunnah di bawah), lalu angkat kedua tangan sejajar telinga/bahu.",b:[]},
+{n:"1. Berdiri & Niat",g:"Berdiri tegak menghadap kiblat, kedua kaki sejajar, pandangan ke tempat sujud. Niat di dalam hati sesuai sholat yang dikerjakan (lafaz niat ada di bagian sholat wajib di atas dan sholat sunnah di bawah), lalu angkat kedua tangan sejajar telinga/bahu.",b:[]},
 {n:"2. Takbiratul Ihram",g:"Angkat kedua tangan sejajar telinga dengan telapak menghadap kiblat sambil mengucapkan takbir, lalu turunkan dan bersedekap: tangan kanan di atas pergelangan tangan kiri di dada/perut.",b:[["Takbiratul Ihram","اللَّهُ أَكْبَرُ","Allāhu akbar","Allah Mahabesar."]]},
 {n:"3. Doa Iftitah",g:"Tetap bersedekap, baca doa iftitah dengan suara pelan.",b:[["Doa Iftitah","اللَّهُ أَكْبَرُ كَبِيرًا، وَالْحَمْدُ لِلَّهِ كَثِيرًا، وَسُبْحَانَ اللَّهِ بُكْرَةً وَأَصِيلًا. إِنِّي وَجَّهْتُ وَجْهِيَ لِلَّذِي فَطَرَ السَّمَاوَاتِ وَالْأَرْضَ حَنِيفًا مُسْلِمًا وَمَا أَنَا مِنَ الْمُشْرِكِينَ. إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلَّهِ رَبِّ الْعَالَمِينَ، لَا شَرِيكَ لَهُ، وَبِذَلِكَ أُمِرْتُ وَأَنَا مِنَ الْمُسْلِمِينَ","Allāhu akbar kabīrā, wal-ḥamdu lillāhi katsīrā, wa subḥānallāhi bukratan wa ashīlā. Innī wajjahtu wajhiya lilladzī faṭharas-samāwāti wal-ardha ḥanīfan musliman wa mā ana minal-musyrikīn. Inna ṣalātī wa nusukī wa maḥyāya wa mamātī lillāhi rabbil-‘ālamīn, lā syarīka lah, wa bidzālika umirtu wa ana minal-muslimīn","Allah Mahabesar lagi Mahasempurna, segala puji bagi Allah sebanyak-banyaknya, Mahasuci Allah pada pagi dan petang. Sesungguhnya aku menghadapkan wajahku kepada Dzat yang menciptakan langit dan bumi dengan lurus dan berserah diri, dan aku bukan termasuk orang musyrik. Sesungguhnya sholatku, ibadahku, hidupku dan matiku hanya untuk Allah, Tuhan semesta alam, tidak ada sekutu bagi-Nya, dan dengan itulah aku diperintahkan dan aku termasuk orang muslim."]]},
 {n:"4. Ta'awudz & Al-Fatihah",g:"Baca ta'awudz, lalu surat Al-Fatihah. Al-Fatihah wajib dibaca di setiap rakaat.",b:[
@@ -214,7 +214,7 @@ $("daftarWajib").innerHTML=WAJIB.map(function(w){
   return kartu("🕐","Niat Sholat "+w[0],[w[1],"Fardhu"],
     '<p><b>Lafaz niat</b> (niat sesungguhnya di dalam hati; lafaz membantu menghadirkan niat). Untuk makmum tambahkan <i>ma’mūman</i>, untuk imam <i>imāman</i> sebelum <i>lillāhi ta‘ālā</i>.</p>'
     +bacaan("Niat Sholat "+w[0],w[2],w[3],w[4])
-    +'<p>'+esc(w[5])+'</p><p class="note">Gerakan dan bacaannya sama seperti panduan langkah demi langkah di atas.</p>',
+    +'<p>'+esc(w[5])+'</p><p class="note">Gerakan dan bacaannya sama seperti panduan langkah demi langkah di bawah.</p>',
     "niat wajib fardhu "+w[0]);
 }).join("");
 

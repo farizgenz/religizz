@@ -168,6 +168,21 @@ function bacaArab(teks,btn,toast){
   const bersih=String(teks||"").replace(/[\u0600-\u06FF]*[\(\[][^)\]]*[\)\]]/g,m=>/[\u0600-\u06FF]/.test(m)?m:"").replace(/۝/g," ").trim();
   ttsBtn=btn;btn.innerHTML="⏸<small>Audio</small>";
   const selesai=()=>{btn.innerHTML="🔊<small>Audio</small>";if(ttsBtn===btn)ttsBtn=null;ttsAudio=null;};
+  // audioQari: file MP3 suara Arab laki-laki fasih, diputar langsung (berfungsi di APK)
+  let h=0x811c9dc5;const bytes=new TextEncoder().encode(bersih);
+  for(let i=0;i<bytes.length;i++){h^=bytes[i];h=Math.imul(h,0x01000193)>>>0;}
+  const namaAudio=("0000000"+h.toString(16)).slice(-8);
+  fetch("audio/"+namaAudio+".txt").then(r=>{if(!r.ok)throw 0;return r.text();}).then(b64=>{
+    if(ttsBtn!==btn)return;
+    const bin=atob(b64.trim());const arr=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+    ttsAudio=new Audio(URL.createObjectURL(new Blob([arr],{type:"audio/mpeg"})));
+    ttsAudio.onended=selesai;
+    ttsAudio.onerror=()=>{if(ttsBtn===btn)bacaCadangan(bersih,btn,toast,selesai);};
+    ttsAudio.play().catch(()=>{if(ttsBtn===btn)bacaCadangan(bersih,btn,toast,selesai);});
+  }).catch(()=>{if(ttsBtn===btn)bacaCadangan(bersih,btn,toast,selesai);});
+}
+function bacaCadangan(bersih,btn,toast,selesai){
   if("speechSynthesis" in window){
     const u=new SpeechSynthesisUtterance(bersih);
     u.lang="ar-SA";u.rate=0.85;

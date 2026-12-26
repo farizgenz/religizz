@@ -238,4 +238,12 @@ document.addEventListener("DOMContentLoaded",function(){
  b.onclick=function(){nav.classList.toggle("buka");b.textContent=nav.classList.contains("buka")?"✕":"☰";};
 });
 </script>
+<script id="temaMakkah">
+(function(){var b=document.getElementById("btnTema");if(!b)return;
+function terapkan(g){document.documentElement.setAttribute("data-tema",g?"gelap":"terang");b.textContent=g?"☀️":"🌙";}
+var simpan=null;try{simpan=localStorage.getItem("temaReligizz");}catch(e){}
+terapkan(simpan==="gelap");
+b.onclick=function(){var g=document.documentElement.getAttribute("data-tema")!=="gelap";terapkan(g);try{localStorage.setItem("temaReligizz",g?"gelap":"terang");}catch(e){}};
+})();
+</script>
 </body></html>

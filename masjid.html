@@ -86,11 +86,11 @@ html.wv *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 <style id="headerRapihMobile">
 @media(max-width:760px){
  header{flex-wrap:nowrap!important;padding:10px 10px!important;gap:6px!important}
- #logoImg{height:42px!important;max-width:118px!important}
+ #logoImg{height:40px!important;max-width:100px!important}
  .hdr-aksi{margin-left:auto!important;gap:5px!important;flex:none}
- .hdr-aksi button,#btnKiblatHdr{width:38px!important;height:38px!important;font-size:1.05rem!important;flex:none}
+ .hdr-aksi button,#btnKiblatHdr,#btnAgendaHdr{width:36px!important;height:36px!important;font-size:1.05rem!important;flex:none}
  #btnHamburger{flex:none;padding:4px 2px!important}
- #btnKiblatHdr{background:transparent!important;border:1.5px solid #e8c96a!important;border-radius:50%!important;box-shadow:none!important}
+ #btnKiblatHdr,#btnAgendaHdr{background:transparent!important;border:1.5px solid #e8c96a!important;border-radius:50%!important;box-shadow:none!important}
 }
 </style>
 <style id="antiGlitchMobile">
@@ -518,6 +518,11 @@ var kb=document.createElement("button");kb.id="btnKiblatHdr";kb.textContent="�
 kb.style.cssText="display:none;width:42px;height:42px;border-radius:50%;border:1.5px solid #e8c96a;background:transparent;font-size:1.25rem;padding:0;cursor:pointer;align-items:center;justify-content:center";
 if(window.matchMedia("(max-width:760px)").matches)kb.style.display="inline-flex";
 kb.onclick=function(){location.href="./?fitur=kiblat";};
+var ag=document.createElement("button");ag.id="btnAgendaHdr";ag.textContent="✅";ag.setAttribute("aria-label","Agenda Sholat");ag.title="Agenda Sholat";
+ag.style.cssText=kb.style.cssText;
+if(window.matchMedia("(max-width:760px)").matches)ag.style.display="inline-flex";
+ag.onclick=function(){location.href="./?fitur=agenda";};
+nav.parentNode.appendChild(ag);
 nav.parentNode.appendChild(kb);
 nav.parentNode.appendChild(b);
 b.onclick=function(){nav.classList.toggle("buka");b.textContent=nav.classList.contains("buka")?"✕":"☰";};
@@ -566,7 +571,6 @@ else pakaiLokasiSaya();
 </style>
 <nav id="menuBawah" aria-label="Menu bawah Religizz">
 <a href="./" data-bawah="beranda"><span class="mb-ikon">🏠</span>Beranda</a>
-<a href="./?fitur=agenda" data-bawah="agenda"><span class="mb-ikon">✅</span>Agenda</a>
 <a href="./?fitur=quran" data-bawah="quran"><span class="mb-ikon">📖</span>Quran</a>
 <a href="sholat.html" data-bawah="sholat"><span class="mb-ikon">🧎</span>Sholat</a>
 <a href="masjid.html" data-bawah="masjid"><span class="mb-ikon">🕌</span>Masjid</a>

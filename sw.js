@@ -8,7 +8,7 @@ try{
     self.registration.showNotification(n.title||d.title||"🕌 Religizz",{
       body:n.body||d.body||"Waktu sholat telah tiba.",
       icon:"icon.svg",badge:"icon.svg",tag:d.tag||"religizz-adzan",renotify:true,
-      requireInteraction:true,vibrate:[800,300,800,300,800,300,1200],
+      requireInteraction:true,silent:/Android/.test(self.navigator.userAgent),vibrate:[800,300,800,300,800,300,1200],
       data:{url:d.url||"./"}});
   });
 }catch(e){}

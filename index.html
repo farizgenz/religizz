@@ -454,21 +454,44 @@ function notifSistem(judul,isi){
   else{try{new Notification("🕌 Religizz",{body:isi||judul});}catch(e){}}
 }
 window.notifSistem=notifSistem;
-let audioAdzan=null;
+let audioAdzan=null,audioAdzanSiap=null,alarmGenerasi=0;
+// File adzan BERSIH yang sama persis dengan APK v2.7. Rekaman asal a9.mp3
+// kanal kiri-kanannya terbalik fase (korelasi -0,93): di speaker HP suara
+// utama saling meniadakan dan tinggal gemanya. Versi ini sudah diperbaiki
+// fasenya + mono, disimpan base64 3 bagian di repo Religizz sendiri.
+function siapkanAudioAdzan(){
+  if(audioAdzanSiap)return audioAdzanSiap;
+  audioAdzanSiap=(async()=>{
+    let b64="";
+    for(let i=0;i<3;i++){
+      const r=await fetch("adzan-bersih-0"+i+".txt?v=2.7",{cache:"force-cache"});
+      if(!r.ok)throw new Error("adzan "+r.status);
+      b64+=(await r.text()).trim();
+    }
+    const bin=atob(b64),arr=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+    audioAdzan=new Audio(URL.createObjectURL(new Blob([arr],{type:"audio/mpeg"})));
+    audioAdzan.loop=true;audioAdzan.preload="auto";
+    return audioAdzan;
+  })().catch(e=>{audioAdzanSiap=null;throw e;});
+  return audioAdzanSiap;
+}
 function mulaiAlarm(judul){
   // Di dalam APK, suara adzan hanya dari AdzanService native; alarm halaman
   // web tidak boleh ikut memutar audio (dobel = bergema).
   if(/ReligizzApp\//.test(navigator.userAgent))return;
+  const gen=++alarmGenerasi;
   $("adzanJudul").textContent=judul;$("overlayAdzan").style.display="flex";
-  try{
-    audioAdzan=audioAdzan||new Audio("https://cdn.aladhan.com/audio/adhans/a9.mp3");
-    audioAdzan.loop=true;audioAdzan.currentTime=0;
-    audioAdzan.play().catch(()=>{bunyiSekali();clearInterval(suaraTimer);suaraTimer=setInterval(bunyiSekali,4000);});
-  }catch(e){bunyiSekali();clearInterval(suaraTimer);suaraTimer=setInterval(bunyiSekali,4000);}
+  siapkanAudioAdzan().then(a=>{
+    if(gen!==alarmGenerasi)return;
+    a.currentTime=0;
+    return a.play();
+  }).catch(()=>{if(gen===alarmGenerasi){bunyiSekali();clearInterval(suaraTimer);suaraTimer=setInterval(bunyiSekali,4000);}});
   if(navigator.vibrate){navigator.vibrate([800,300,800,300,800]);clearInterval(getarTimer);getarTimer=setInterval(()=>navigator.vibrate([800,300,800,300,800]),3200);}
   notifSistem(judul);
 }
 function berhentiAlarm(){
+  alarmGenerasi++;
   $("overlayAdzan").style.display="none";
   clearInterval(suaraTimer);clearInterval(getarTimer);
   if(audioAdzan){audioAdzan.pause();audioAdzan.currentTime=0;}
@@ -1180,13 +1203,13 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 <div style="background:linear-gradient(160deg,#06231a,#0b3d2e);color:#fff;border:1.5px solid #c9a227;border-radius:24px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)">
 <img id="popupApkLogo" alt="Religizz" style="width:220px;height:auto;max-width:80%;object-fit:contain;display:block;margin:0 auto">
 <h3 style="margin:8px 0 6px;color:#f6d365">Aplikasi Religizz</h3>
-<p id="popupApkTeks" style="margin:0 0 18px;opacity:.92;line-height:1.55">Unduh aplikasi Religizz versi terbaru 2.6.</p>
+<p id="popupApkTeks" style="margin:0 0 18px;opacity:.92;line-height:1.55">Unduh aplikasi Religizz versi terbaru 2.7.</p>
 <button id="btnUnduhApk" type="button" style="width:100%;padding:14px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;font-size:1rem;cursor:pointer">⬇️ Unduh Aplikasi Terbaru</button>
 <button id="btnTutupPopupApk" type="button" style="width:100%;margin-top:10px;padding:12px;border:1.5px solid #c9a227;border-radius:999px;background:transparent;color:#fff;font-weight:700;cursor:pointer">Nanti Saja</button>
 </div></div>
 <script>
 (function(){
-  var VERSI_APK="2.6";
+  var VERSI_APK="2.7";
   var dilihat=localStorage.getItem("religizzApkVersiDilihat");
   if(dilihat&&dilihat!==VERSI_APK){
     document.getElementById("popupApkTeks").textContent="Ada update aplikasi Religizz versi terbaru "+VERSI_APK+"! Update sekarang supaya adzan, getar, dan tampilannya makin bagus.";

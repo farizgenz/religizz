@@ -152,6 +152,7 @@ html.wv section{content-visibility:visible!important}
 <div class="hdr-aksi">
 <button id="btnNotifHdr" type="button" aria-label="Notifikasi adzan dan artikel baru" title="Notifikasi adzan &amp; artikel baru">🔔</button>
 <button id="btnTema" type="button" aria-label="Mode gelap / terang" title="Mode gelap / terang">🌙</button>
+<button id="btnPengaturan" type="button" aria-label="Pengaturan adzan" title="Pengaturan adzan">⚙️</button>
 </div></header>
 <div class="hero">
 <h1 style="margin:0"><img id="heroLogo" alt="Logo Religizz" style="height:96px;width:auto;max-width:min(360px,85vw);object-fit:contain"></h1><script>document.getElementById("heroLogo").src=document.getElementById("logoImg").src;</script>
@@ -1210,18 +1211,88 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
  if(f){var l=document.getElementById("faviconLink");if(l)l.href=f;}
 }).catch(function(){});
 </script>
+
+<div id="panelPengaturan" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;display:flex;align-items:center;justify-content:center;padding:18px">
+<style>#panelPengaturan[hidden]{display:none!important}
+#panelPengaturan .pg-baris{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 2px;border-bottom:1px solid rgba(201,162,39,.35);text-align:left}
+#panelPengaturan .pg-baris:last-of-type{border-bottom:0}
+#panelPengaturan .pg-label{font-weight:800;color:#f6d365}
+#panelPengaturan .pg-ket{display:block;font-weight:400;font-size:.82rem;opacity:.85;margin-top:2px;line-height:1.45}
+#panelPengaturan select{flex:none;padding:9px 10px;border-radius:12px;border:1.5px solid #c9a227;background:#06231a;color:#fff;font-weight:700}
+#panelPengaturan input[type=checkbox]{flex:none;width:26px;height:26px;accent-color:#c9a227;cursor:pointer}
+</style>
+<div style="background:linear-gradient(160deg,#06231a,#0b3d2e);color:#fff;border:1.5px solid #c9a227;border-radius:24px;padding:22px;max-width:400px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.5);position:relative;max-height:88vh;overflow:auto">
+<button type="button" id="pgTutup" aria-label="Tutup pengaturan" style="position:absolute;top:12px;right:12px;width:36px;height:36px;border:1.5px solid #c9a227;border-radius:50%;background:transparent;color:#f6d365;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer">✕</button>
+<h3 style="margin:0 44px 4px 0;color:#f6d365">⚙️ Pengaturan Adzan</h3>
+<p id="pgStatus" style="margin:0 0 8px;opacity:.9;font-size:.9rem;line-height:1.5"></p>
+<div class="pg-baris"><span class="pg-label">📳 Getar<span class="pg-ket">Getar terus-menerus saat adzan berbunyi.</span></span><input type="checkbox" id="pgGetar"></div>
+<div class="pg-baris"><span class="pg-label">⏰ Pengingat sebelum adzan<span class="pg-ket">Notifikasi pengingat sebelum waktu sholat.</span></span>
+<select id="pgPengingat"><option value="0">Mati</option><option value="5">5 menit</option><option value="10">10 menit</option><option value="15">15 menit</option><option value="20">20 menit</option><option value="30">30 menit</option></select></div>
+<div class="pg-baris"><span class="pg-label">🔕 Senyap otomatis<span class="pg-ket">HP masuk mode Jangan Ganggu saat adzan, pulih sendiri 20 menit kemudian. Perlu izin akses Jangan Ganggu.</span></span><input type="checkbox" id="pgSenyap"></div>
+<div class="pg-baris"><span class="pg-label">🔊 Suara adzan<span class="pg-ket">Penuh, singkat 45 detik, atau tanpa suara (layar + getar saja).</span></span>
+<select id="pgSuara"><option value="penuh">Adzan penuh</option><option value="singkat">Adzan singkat</option><option value="tanpa">Tanpa suara</option></select></div>
+<button type="button" id="pgIzinSenyap" hidden style="width:100%;margin-top:14px;padding:12px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer">Izinkan Mode Senyap (Jangan Ganggu)</button>
+<p style="margin:16px 0 0;font-size:.85rem;opacity:.88;line-height:1.55">📱 <b>Widget layar utama:</b> tekan lama layar utama HP → Widget → Religizz. Isinya sholat berikutnya, jam, dan hitung mundurnya.</p>
+<p style="margin:8px 0 0;font-size:.85rem;opacity:.88;line-height:1.55">⬆️ Update aplikasi sekarang terunduh otomatis di latar — kamu hanya diminta memasang sekali saat siap, tanpa pop-up tiap masuk.</p>
+</div></div>
+<script>
+(function(){
+  var panel=document.getElementById("panelPengaturan");
+  var diApk=!!(window.ReligizzAndroid&&window.ReligizzAndroid.ambilPengaturan);
+  function baca(){
+    if(!diApk)return null;
+    try{return JSON.parse(window.ReligizzAndroid.ambilPengaturan());}catch(e){return null;}
+  }
+  function tampil(pg){
+    var status=document.getElementById("pgStatus");
+    var kontrol=["pgGetar","pgPengingat","pgSenyap","pgSuara"];
+    if(!pg){
+      status.textContent="Pengaturan ini berlaku di aplikasi Religizz (APK). Buka Religizz dari aplikasinya untuk mengubahnya.";
+      kontrol.forEach(function(id){document.getElementById(id).disabled=true;});
+      return;
+    }
+    status.textContent="Tersimpan di HP ini dan berlaku untuk adzan offline maupun notifikasi server.";
+    kontrol.forEach(function(id){document.getElementById(id).disabled=false;});
+    document.getElementById("pgGetar").checked=!!pg.getar;
+    document.getElementById("pgPengingat").value=String(pg.pengingatMenit||0);
+    document.getElementById("pgSenyap").checked=!!pg.senyapOtomatis;
+    document.getElementById("pgSuara").value=pg.suara||"penuh";
+    document.getElementById("pgIzinSenyap").hidden=!(pg.senyapOtomatis&&!pg.izinSenyap);
+  }
+  function simpan(){
+    if(!diApk)return;
+    try{
+      var hasil=window.ReligizzAndroid.simpanPengaturan(
+        document.getElementById("pgGetar").checked,
+        parseInt(document.getElementById("pgPengingat").value,10)||0,
+        document.getElementById("pgSenyap").checked,
+        document.getElementById("pgSuara").value);
+      tampil(JSON.parse(hasil));
+    }catch(e){}
+  }
+  ["pgGetar","pgPengingat","pgSenyap","pgSuara"].forEach(function(id){
+    document.getElementById(id).addEventListener("change",simpan);
+  });
+  document.getElementById("pgIzinSenyap").onclick=function(){
+    try{window.ReligizzAndroid.mintaIzinSenyap();}catch(e){}
+  };
+  document.getElementById("btnPengaturan").onclick=function(){tampil(baca());panel.hidden=false;};
+  document.getElementById("pgTutup").onclick=function(){panel.hidden=true;};
+  panel.addEventListener("click",function(e){if(e.target===panel)panel.hidden=true;});
+})();
+</script>
 <div id="popupUnduhApk" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:98;display:flex;align-items:center;justify-content:center;padding:18px">
 <style>#popupUnduhApk[hidden]{display:none!important}</style>
 <div style="background:linear-gradient(160deg,#06231a,#0b3d2e);color:#fff;border:1.5px solid #c9a227;border-radius:24px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)">
 <img id="popupApkLogo" alt="Religizz" style="width:220px;height:auto;max-width:80%;object-fit:contain;display:block;margin:0 auto">
 <h3 style="margin:8px 0 6px;color:#f6d365">Aplikasi Religizz</h3>
-<p id="popupApkTeks" style="margin:0 0 18px;opacity:.92;line-height:1.55">Unduh aplikasi Religizz versi terbaru 3.1.</p>
+<p id="popupApkTeks" style="margin:0 0 18px;opacity:.92;line-height:1.55">Unduh aplikasi Religizz versi terbaru 3.2.</p>
 <button id="btnUnduhApk" type="button" style="width:100%;padding:14px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;font-size:1rem;cursor:pointer">⬇️ Unduh Aplikasi Terbaru</button>
 <button id="btnTutupPopupApk" type="button" style="width:100%;margin-top:10px;padding:12px;border:1.5px solid #c9a227;border-radius:999px;background:transparent;color:#fff;font-weight:700;cursor:pointer">Nanti Saja</button>
 </div></div>
 <script>
 (function(){
-  var VERSI_APK="3.1";
+  var VERSI_APK="3.2";
   var dilihat=localStorage.getItem("religizzApkVersiDilihat");
   if(dilihat&&dilihat!==VERSI_APK){
     document.getElementById("popupApkTeks").textContent="Ada update aplikasi Religizz versi terbaru "+VERSI_APK+"! Update sekarang supaya adzan, getar, dan tampilannya makin bagus.";
@@ -1241,7 +1312,13 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
     }
   }
   fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings/logo.json").then(function(r){return r.json();}).then(function(logo){if(logo)document.getElementById("popupApkLogo").src=logo;}).catch(function(){});
-  setTimeout(function(){popup.hidden=false;},600);
+  // Di APK 3.2+ update terunduh diam-diam di latar (native) — tidak ada
+  // pop-up tiap masuk. APK lebih lama tetap melihat pop-up sekali ini
+  // supaya naik ke versi ber-update-otomatis; browser tetap ditawari unduh.
+  var versiApkTerpasang=(navigator.userAgent.match(/religizzapp\/([0-9.]+)/i)||[])[1];
+  function versiMinimal(v,min){var a=v.split("."),b=min.split(".");for(var i=0;i<Math.max(a.length,b.length);i++){var x=parseInt(a[i]||"0",10),y=parseInt(b[i]||"0",10);if(x!==y)return x>y;}return true;}
+  var updateLatarNative=diApkReligizz&&versiApkTerpasang&&versiMinimal(versiApkTerpasang,"3.2");
+  if(!updateLatarNative)setTimeout(function(){popup.hidden=false;},600);
   document.getElementById("btnTutupPopupApk").onclick=function(){popup.hidden=true;};
   popup.addEventListener("click",function(e){if(e.target===popup)popup.hidden=true;});
   document.getElementById("btnUnduhApk").onclick=async function(){

@@ -295,11 +295,13 @@ function paintKiblat(){
   }
   if(detail)detail.textContent=teks.join(" · ");
 }
+function kirimLokasiKeApk(){try{if(window.ReligizzAndroid&&window.ReligizzAndroid.simpanLokasi)window.ReligizzAndroid.simpanLokasi(lat,lon,namaLokasi);}catch(e){}}
 function ambilLokasiPresisi(berhasil,gagal){
   if(!navigator.geolocation){if(gagal)gagal();return;}
   navigator.geolocation.getCurrentPosition(p=>{
     lat=p.coords.latitude;lon=p.coords.longitude;gpsAkurasi=p.coords.accuracy;
     namaLokasi="Lokasi saya ("+lat.toFixed(5)+", "+lon.toFixed(5)+")";
+    kirimLokasiKeApk();
     qiblaDeg=bearing(lat,lon,21.4225,39.8262);paintKiblat();
     if(berhasil)berhasil();
   },()=>{if(gagal)gagal();},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
@@ -377,7 +379,7 @@ $("btnKota").onclick=async()=>{
   const kota=$("kotaInput").value.trim();if(!kota)return;
   try{const r=await fetch("https://api.aladhan.com/v1/timingsByCity?city="+encodeURIComponent(kota)+"&country=Indonesia&method=20");
   const j=await r.json();jadwal=j.data.timings;namaLokasi=kota;
-  if(j.data.meta){lat=j.data.meta.latitude;lon=j.data.meta.longitude;}
+  if(j.data.meta){lat=j.data.meta.latitude;lon=j.data.meta.longitude;kirimLokasiKeApk();}
   if(!$("jadwalBulanan").hidden)muatBulanan();
   $("lokasiInfo").textContent="📍 "+kota;paintJadwal();paintAgenda();}
   catch(e){alert("Kota tidak ditemukan, coba nama kota lain.");}
@@ -1203,13 +1205,13 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 <div style="background:linear-gradient(160deg,#06231a,#0b3d2e);color:#fff;border:1.5px solid #c9a227;border-radius:24px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)">
 <img id="popupApkLogo" alt="Religizz" style="width:220px;height:auto;max-width:80%;object-fit:contain;display:block;margin:0 auto">
 <h3 style="margin:8px 0 6px;color:#f6d365">Aplikasi Religizz</h3>
-<p id="popupApkTeks" style="margin:0 0 18px;opacity:.92;line-height:1.55">Unduh aplikasi Religizz versi terbaru 2.7.</p>
+<p id="popupApkTeks" style="margin:0 0 18px;opacity:.92;line-height:1.55">Unduh aplikasi Religizz versi terbaru 2.8.</p>
 <button id="btnUnduhApk" type="button" style="width:100%;padding:14px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;font-size:1rem;cursor:pointer">⬇️ Unduh Aplikasi Terbaru</button>
 <button id="btnTutupPopupApk" type="button" style="width:100%;margin-top:10px;padding:12px;border:1.5px solid #c9a227;border-radius:999px;background:transparent;color:#fff;font-weight:700;cursor:pointer">Nanti Saja</button>
 </div></div>
 <script>
 (function(){
-  var VERSI_APK="2.7";
+  var VERSI_APK="2.8";
   var dilihat=localStorage.getItem("religizzApkVersiDilihat");
   if(dilihat&&dilihat!==VERSI_APK){
     document.getElementById("popupApkTeks").textContent="Ada update aplikasi Religizz versi terbaru "+VERSI_APK+"! Update sekarang supaya adzan, getar, dan tampilannya makin bagus.";

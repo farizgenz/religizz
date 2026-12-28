@@ -63,6 +63,7 @@ async function bukaSurah(no,keAyat){
        +(window.ReligizzAkun&&ReligizzAkun.data().quran&&ReligizzAkun.data().quran.penanda&&ReligizzAkun.data().quran.penanda[arab.number+"_"+a.numberInSurah]?'<span class="label-penanda">📌 Penanda</span>':"")
        +'<div class="arab">'+warnaTajwid(a.text)+' '+akhirAyat(a.numberInSurah)+'</div>'
        +'<div class="latin">'+esc(latin.ayahs[i].text)+'</div><div class="arti">'+esc(arti.ayahs[i].text)+'</div>'
+       +'<button type="button" class="btn-tools-ayat" data-tools-ayat="'+a.numberInSurah+'" aria-expanded="false" aria-label="Tampilkan tombol ayat '+a.numberInSurah+'"><span aria-hidden="true">⋯</span><small>Menu ayat</small><span class="panah-tools" aria-hidden="true">⌄</span></button>'
        +'<div class="ayat-tools">'
        +'<button type="button" data-tool="audio" data-ayat="'+a.numberInSurah+'" title="Dengarkan ayat ini saja"><span class="audio-ikon">🔊</span><small>Audio</small></button>'
        +'<button type="button" data-tool="mulai" data-ayat="'+a.numberInSurah+'" title="Putar dari ayat ini sampai akhir surat"><span>▶️</span><small>Mulai</small></button>'
@@ -74,6 +75,12 @@ async function bukaSurah(no,keAyat){
        +'<button type="button" data-tool="info" data-ayat="'+a.numberInSurah+'" title="Rincian ayat & surah">ℹ️<small>Rincian</small></button>'
        +'</div></div>';}).join("");
     document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>toolAyat(b.dataset.tool,Number(b.dataset.ayat),b));
+    document.querySelectorAll("[data-tools-ayat]").forEach(b=>b.onclick=()=>{
+      const tools=b.nextElementSibling;const buka=!tools.classList.contains("buka");
+      document.querySelectorAll(".ayat-tools.buka").forEach(x=>x.classList.remove("buka"));
+      document.querySelectorAll("[data-tools-ayat]").forEach(x=>{x.setAttribute("aria-expanded","false");x.querySelector("small").textContent="Menu ayat";});
+      if(buka){tools.classList.add("buka");b.setAttribute("aria-expanded","true");b.querySelector("small").textContent="Tutup menu";}
+    });
     $("btnPutarSurat").onclick=togglePutarSurat;
     $("btnStopSurat").onclick=()=>{hentikanPutarSurat();toastQuran("⏹ Pemutaran surat dihentikan");};
     const hdr=document.querySelector("header");if(hdr)$("pemutarSurat").style.top=(hdr.offsetHeight+8)+"px";

@@ -108,7 +108,7 @@ html.wv *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 <header>
 <div class="logo"><a href="./" aria-label="Beranda Religizz"><img id="logoImg" alt="Logo Religizz" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 80'%3E%3Cpath d='M40 8c4 10 18 14 18 28H22C22 22 36 18 40 8z' fill='%23d4a017'/%3E%3Crect x='18' y='38' width='44' height='30' rx='4' fill='%231e7a46'/%3E%3Crect x='34' y='48' width='12' height='20' rx='6' fill='%23fff7e0'/%3E%3Crect x='12' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Crect x='62' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Ctext x='80' y='52' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%238a6508'%3EReligi%3Ctspan fill='%231e7a46'%3Ezz%3C/tspan%3E%3C/text%3E%3C/svg%3E" style="display:inline-block;height:64px;width:auto;max-width:250px;object-fit:contain;vertical-align:middle"></a></div>
 <nav>
-<a href="./#adzan">🕐 Jadwal Adzan</a><a href="./#agendaAdmin">🗓️ Agenda</a><a href="./#artikel">📰 Artikel</a><a href="quran.html">📖 Quran</a><a href="sholat.html?v=20261226c">🧎 Sholat</a><a href="masjid.html" class="aktif">🕌 Masjid</a><a href="makkah-madinah.html">🕋 Makkah & Madinah</a><a href="doa.html">🤲 Doa</a>
+<a href="./#adzan">🕐 Jadwal Adzan</a><a href="agenda.html">✅ Agenda</a><a href="./#artikel">📰 Artikel</a><a href="quran.html">📖 Quran</a><a href="sholat.html?v=20261226c">🧎 Sholat</a><a href="masjid.html" class="aktif">🕌 Masjid</a><a href="makkah-madinah.html">🕋 Makkah & Madinah</a><a href="doa.html">🤲 Doa</a>
 <a href="https://farizgenz.github.io/farizgenz/">🏠 farizgenz</a>
 </nav>
 <div class="hdr-aksi">
@@ -573,7 +573,7 @@ kb.onclick=function(){location.href="./?fitur=kiblat";};
 var ag=document.createElement("button");ag.id="btnAgendaHdr";ag.textContent="✅";ag.setAttribute("aria-label","Agenda Sholat");ag.title="Agenda Sholat";
 ag.style.cssText=kb.style.cssText;
 if(window.matchMedia("(max-width:760px)").matches)ag.style.display="inline-flex";
-ag.onclick=function(){location.href="./?fitur=agenda";};
+ag.onclick=function(){location.href="agenda.html";};
 nav.parentNode.appendChild(ag);
 nav.parentNode.appendChild(kb);
 nav.parentNode.appendChild(b);
@@ -624,13 +624,13 @@ else pakaiLokasiSaya();
 <nav id="menuBawah" aria-label="Menu bawah Religizz">
 <a href="quran.html" data-bawah="quran"><span class="mb-ikon">📖</span>Quran</a>
 <a href="sholat.html?v=20261226c" data-bawah="sholat"><span class="mb-ikon">🧎</span>Sholat</a>
-<a href="./?fitur=agenda" data-bawah="agenda"><span class="mb-ikon">✅</span>Agenda</a>
+<a href="agenda.html" data-bawah="agenda"><span class="mb-ikon">✅</span>Agenda</a>
 <a href="./?pengaturan=1" data-bawah="pengaturan"><span class="mb-ikon">⚙️</span>Pengaturan</a>
 </nav>
 <script id="menuBawahJs">
 (function(){
   var p=location.pathname;
-  var aktif=p.indexOf("makkah-madinah.html")>-1?"makkah":(p.indexOf("masjid.html")>-1?"masjid":(p.indexOf("sholat.html")>-1?"sholat":(p.indexOf("doa.html")>-1?"doa":((p.indexOf("quran.html")>-1||p.indexOf("surat.html")>-1)?"quran":(new URLSearchParams(location.search).get("fitur")==="agenda"?"agenda":"")))));
+  var aktif=p.indexOf("makkah-madinah.html")>-1?"makkah":(p.indexOf("masjid.html")>-1?"masjid":(p.indexOf("sholat.html")>-1?"sholat":(p.indexOf("doa.html")>-1?"doa":((p.indexOf("quran.html")>-1||p.indexOf("surat.html")>-1)?"quran":(p.indexOf("agenda.html")>-1?"agenda":"")))));
   window.setAktifBawah=function(k){
     document.querySelectorAll("#menuBawah a").forEach(function(a){a.classList.toggle("aktif",a.dataset.bawah===k);});
   };
@@ -642,5 +642,5 @@ else pakaiLokasiSaya();
 <script src="ikon.js?v=20261228b"></script>
 <script src="akun-bersama.js?v=20261228e"></script>
 <script src="font-arab.js?v=20261228b"></script>
-<script src="header-bersama.js?v=20261228k"></script>
+<script src="header-bersama.js?v=20261228l"></script>
 </body></html>

@@ -3,26 +3,27 @@
    harus sama persis, termasuk halaman baru. Halaman baru WAJIB memuat file ini:
    <script src="ikon.js?v=20261228b"></script>,
    <script src="akun-bersama.js?v=20261228e"></script>, lalu
-   <script src="header-bersama.js?v=20261228k" defer></script> sebelum </body>,
+   <script src="header-bersama.js?v=20261228l" defer></script> sebelum </body>,
    dengan struktur <header><div class="logo"><a href="./">…</a></div><nav></nav><div class="hdr-aksi"></div></header>
    Navigasi (kesepakatan Fariz 2026-12-28): logo klik = Beranda; header HP
    🔔 🌙 👤 (tema di antara Notifikasi dan Akun; Kiblat hanya di tombol
    mengambang); desktop nav + 🔔 🌙 👤 ⚙️;
-   menu bawah HP: Quran, Sholat, Agenda, Pengaturan (Pengaturan Adzan
-   sebelah Agenda, bukan di popup Akun; tanpa Beranda; Masjid, Makkah
+   menu bawah HP: Quran, Sholat, Agenda (halaman sendiri agenda.html),
+   Pengaturan (Pengaturan Adzan sebelah Agenda, bukan di popup Akun;
+   tanpa Beranda; Masjid, Makkah
    & Doa hanya di tombol mengambang); di atas menu bawah kanan ada SATU
    tombol mengambang bulat; klik mengembang Kiblat, Masjid, Makkah, Doa,
    klik lagi menutup (Fariz 2026-12-28). File ini juga menyediakan
    window.ReligizzBagikan (menu Share bersama semua halaman). */
 (function(){
 "use strict";
-var NAV=[["./#adzan","🕐 Jadwal Adzan",""],["./#agendaAdmin","🗓️ Agenda",""],["./#artikel","📰 Artikel",""],
+var NAV=[["./#adzan","🕐 Jadwal Adzan",""],["agenda.html","✅ Agenda","agenda.html"],["./#artikel","📰 Artikel",""],
 ["quran.html","📖 Quran","quran.html"],["sholat.html?v=20261226c","🧎 Sholat","sholat.html"],["masjid.html","🕌 Masjid","masjid.html"],
 ["makkah-madinah.html","🕋 Makkah & Madinah","makkah-madinah.html"],["doa.html","🤲 Doa","doa.html"],
 ["https://farizgenz.github.io/farizgenz/","🏠 farizgenz",""]];
 var BAWAH=[["quran.html","quran","📖","Quran"],
 ["sholat.html?v=20261226c","sholat","🧎","Sholat"],
-["./?fitur=agenda","agenda","✅","Agenda"],
+["agenda.html","agenda","✅","Agenda"],
 ["./?pengaturan=1","pengaturan","⚙️","Pengaturan"]];
 var TOMBOL=[["btnNotifHdr","🔔","Notifikasi adzan dan artikel baru","Notifikasi adzan & artikel baru"],
 ["btnTema","🌙","Mode gelap / terang","Mode gelap / terang"],
@@ -127,7 +128,7 @@ siap(function(){
   if(!document.getElementById("panelAkun"))akun.onclick=function(){ke("./?akun=1");};
   if(!document.getElementById("panelPengaturan"))pg.onclick=function(){ke("./?pengaturan=1");};
   var ag=document.getElementById("btnAgendaHdr"),kb=document.getElementById("btnKiblatHdr");
-  ag.onclick=function(){if(typeof window.bukaFitur==="function")window.bukaFitur("agenda");else ke("./?fitur=agenda");};
+  ag.onclick=function(){ke("agenda.html");};
   kb.onclick=function(){if(typeof window.bukaFitur==="function")window.bukaFitur("kiblat");else ke("./?fitur=kiblat");};
   /* Tema: di header semua halaman, di antara Notifikasi dan Akun */
   var tm=document.getElementById("btnTema");
@@ -175,9 +176,9 @@ siap(function(){
     }).join("");
     var aktif=path.indexOf("makkah-madinah.html")>-1?"makkah":path.indexOf("masjid.html")>-1?"masjid":
       path.indexOf("sholat.html")>-1?"sholat":path.indexOf("doa.html")>-1?"doa":
+      path.indexOf("agenda.html")>-1?"agenda":
       (path.indexOf("quran.html")>-1||path.indexOf("surat.html")>-1)?"quran":
-      (new URLSearchParams(location.search).get("pengaturan")==="1"?"pengaturan":
-      new URLSearchParams(location.search).get("fitur")==="agenda"?"agenda":"");
+      (new URLSearchParams(location.search).get("pengaturan")==="1"?"pengaturan":"");
     bawah.querySelectorAll("a").forEach(function(a){a.classList.toggle("aktif",a.dataset.bawah===aktif);});
     var bpBawah=bawah.querySelector('[data-bawah="pengaturan"]');
     if(bpBawah)bpBawah.onclick=function(e){

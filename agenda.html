@@ -106,6 +106,45 @@ select.status-sholat{appearance:auto;-webkit-appearance:auto;text-align:center;m
 #agendaList{max-height:62dvh;overflow-y:auto;padding-right:6px}
 .agenda-judul{color:#1e7a46;margin:6px 0}
 .agenda-judul.sunnah{margin:18px 0 6px}
+.dd-status{position:relative;display:inline-block}
+.dd-status-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 12px 9px 14px;border-radius:999px;font:inherit;font-weight:800;border:1.5px solid #e3c96f;background:linear-gradient(135deg,#fffdf4,#fff3d6);color:#8a6508;cursor:pointer;box-shadow:0 3px 12px rgba(184,134,11,.14);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,background .18s ease}
+.dd-status-btn:hover{transform:translateY(-1px);box-shadow:0 7px 18px rgba(184,134,11,.2)}
+.dd-status-btn:active{transform:translateY(0) scale(.98)}
+.dd-status-btn:focus-visible{outline:2.5px solid #1e7a46;outline-offset:2px}
+.dd-status-btn .dd-ikon{display:inline-flex;width:18px;height:18px;flex:none}
+.dd-status-btn .dd-ikon svg,.dd-opsi .dd-ikon svg{width:100%;height:100%}
+.dd-status-btn .dd-panah{display:inline-flex;width:15px;height:15px;opacity:.75;transition:transform .22s ease}
+.dd-status.terbuka .dd-panah{transform:rotate(180deg)}
+.dd-status-btn.berjamaah{background:linear-gradient(135deg,#f2fbf4,#dff3e4);color:#14663a;border-color:#2e9e5b}
+.dd-status-btn.sendiri{background:linear-gradient(135deg,#fffaf0,#ffeec2);color:#8a6508;border-color:#d4a017}
+.dd-status-btn.tidak{background:linear-gradient(135deg,#fff7f5,#fde3df);color:#b42318;border-color:#e88b7f}
+.dd-status-btn.kosong{background:linear-gradient(135deg,#fbfaf5,#f3efe2);color:#8a7a4a;border-style:dashed}
+.dd-status-btn:disabled{opacity:.55;cursor:wait}
+.dd-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:80;min-width:196px;padding:6px;border-radius:18px;border:1.5px solid #e8c96a;background:linear-gradient(160deg,#fffef9,#fff8e6);box-shadow:0 18px 42px rgba(20,83,45,.24),0 4px 14px rgba(184,134,11,.18);opacity:0;transform:translateY(-6px) scale(.97);transform-origin:top right;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
+.dd-status.terbuka .dd-menu{opacity:1;transform:none;pointer-events:auto}
+.dd-opsi{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:12px;background:transparent;font:inherit;font-weight:800;color:#5c4a12;cursor:pointer;text-align:left;transition:background .15s ease,transform .15s ease}
+.dd-opsi:hover,.dd-opsi:focus-visible{background:#f6ecd0;outline:none}
+.dd-opsi:active{transform:scale(.98)}
+.dd-opsi .dd-ikon{display:inline-flex;width:20px;height:20px;flex:none;padding:4px;border-radius:50%;box-sizing:content-box}
+.dd-opsi[data-nilai="berjamaah"] .dd-ikon{background:#dff3e4;color:#14663a}
+.dd-opsi[data-nilai="sendiri"] .dd-ikon{background:#ffeec2;color:#8a6508}
+.dd-opsi[data-nilai="tidak"] .dd-ikon{background:#fde3df;color:#b42318}
+.dd-opsi[data-nilai=""] .dd-ikon{background:#efead9;color:#8a7a4a}
+.dd-opsi .dd-centang{margin-left:auto;width:16px;height:16px;color:#1e7a46;opacity:0}
+.dd-opsi.terpilih{background:#eaf6ec;color:#14663a}
+.dd-opsi.terpilih .dd-centang{opacity:1}
+html[data-tema="gelap"] .dd-status-btn{background:linear-gradient(135deg,#2b2413,#211b0e);color:#e8c96a;border-color:#8a6508}
+html[data-tema="gelap"] .dd-status-btn.berjamaah{background:linear-gradient(135deg,#17301f,#10261a);color:#4ade80;border-color:#2e9e5b}
+html[data-tema="gelap"] .dd-status-btn.sendiri{color:#e8c96a;border-color:#d4a017}
+html[data-tema="gelap"] .dd-status-btn.tidak{background:linear-gradient(135deg,#3a1712,#2a100c);color:#fda29b;border-color:#b42318}
+html[data-tema="gelap"] .dd-status-btn.kosong{background:#1d1a10;color:#cbbd8f}
+html[data-tema="gelap"] .dd-menu{background:linear-gradient(160deg,#262115,#1b1710);border-color:#8a6508;box-shadow:0 18px 42px rgba(0,0,0,.55)}
+html[data-tema="gelap"] .dd-opsi{color:#f3e9cf}
+html[data-tema="gelap"] .dd-opsi:hover,html[data-tema="gelap"] .dd-opsi:focus-visible{background:#332a16}
+html[data-tema="gelap"] .dd-opsi.terpilih{background:#17301f;color:#4ade80}
+.agenda-item{position:relative}
+.agenda-item:has(.dd-status.terbuka){z-index:60}
+#agendaList:has(.dd-status.terbuka){overflow:visible}
 #agendaToast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);background:#14532d;color:#fff;font-weight:800;padding:11px 18px;border-radius:999px;box-shadow:0 12px 30px rgba(20,83,45,.35);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:120;max-width:92vw;text-align:center}
 #agendaToast.tampil{opacity:1;transform:translateX(-50%)}
 html[data-tema="gelap"] .status-sholat{background:#262115;color:#e8c96a;border-color:#6b5207}
@@ -204,7 +243,14 @@ const $=id=>document.getElementById(id);
 const NAMA={Fajr:"Subuh",Dhuhr:"Dzuhur",Asr:"Ashar",Maghrib:"Maghrib",Isha:"Isya"};
 const WAJIB=["Fajr","Dhuhr","Asr","Maghrib","Isha"];
 const SUNNAH=[["tahajud","Tahajud"],["witir","Witir"],["qabliyahSubuh","Qabliyah Subuh"],["dhuha","Dhuha"],["qabliyahDzuhur","Qabliyah Dzuhur"],["badiyahDzuhur","Ba'diyah Dzuhur"],["qabliyahAshar","Qabliyah Ashar"],["qabliyahMaghrib","Qabliyah Maghrib"],["badiyahMaghrib","Ba'diyah Maghrib"],["qabliyahIsya","Qabliyah Isya"],["badiyahIsya","Ba'diyah Isya"],["tahiyatulMasjid","Tahiyatul Masjid"],["istikharah","Istikharah"],["hajat","Hajat"],["taubat","Taubat"],["tasbih","Tasbih"]];
-const LABEL_STATUS={berjamaah:"👥 Berjamaah",sendiri:"🧍 Sendiri",tidak:"❌ Tidak Sholat"};
+const LABEL_STATUS={berjamaah:"Berjamaah",sendiri:"Sendiri",tidak:"Tidak Sholat"};
+const IKON_STATUS={
+ "":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.6" stroke-dasharray="3.2 3.4"/><path d="M8.5 12h7"/></svg>',
+ berjamaah:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.9-2.9 3-4.4 5.5-4.4s4.6 1.5 5.5 4.4"/><path d="M15.5 5.8a3.2 3.2 0 0 1 0 5.5M17.8 15.4c1.7.6 3 2 3.7 4.1"/></svg>',
+ sendiri:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.6" r="3.4"/><path d="M5.6 20.2c1.1-3.4 3.5-5.1 6.4-5.1s5.3 1.7 6.4 5.1"/></svg>',
+ tidak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.8"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/></svg>'};
+const IKON_PANAH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.5 6 6 6-6"/></svg>';
+const IKON_CENTANG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>';
 function tglISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function tglValid(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||"")&&!isNaN(new Date(s+"T00:00:00"))&&tglISO(new Date(s+"T00:00:00"))===s;}
 let agendaTgl=tglValid(new URLSearchParams(location.search).get("tanggal"))?new URLSearchParams(location.search).get("tanggal"):tglISO(new Date());
@@ -220,19 +266,20 @@ function toastAgenda(pesan){const t=$("agendaToast");t.textContent=pesan;t.class
 function barisAgenda(k,nama,jam,data,bisaKlik){
  const st=data&&data[k]&&data[k].status;
  const nilai=st&&LABEL_STATUS[st]?st:"";
- const kelas="status-sholat "+(nilai||"kosong");
- const opsi=[["","— Belum diisi"],["berjamaah",LABEL_STATUS.berjamaah],["sendiri",LABEL_STATUS.sendiri],["tidak",LABEL_STATUS.tidak]]
-  .map(([v,t])=>'<option value="'+v+'"'+(v===nilai?" selected":"")+'>'+t+'</option>').join("");
+ const kelas=nilai||"kosong";
+ const label=nilai?LABEL_STATUS[nilai]:"Belum diisi";
+ const opsi=[["","Belum diisi"],["berjamaah",LABEL_STATUS.berjamaah],["sendiri",LABEL_STATUS.sendiri],["tidak",LABEL_STATUS.tidak]]
+  .map(([v,t])=>'<button type="button" class="dd-opsi'+(v===nilai?" terpilih":"")+'" data-nilai="'+v+'" role="option" aria-selected="'+(v===nilai)+'"><span class="dd-ikon">'+IKON_STATUS[v]+'</span>'+t+'<span class="dd-centang">'+IKON_CENTANG+'</span></button>').join("");
  const chip=bisaKlik
-  ?'<select class="'+kelas+'" data-kunci="'+k+'" aria-label="Status '+nama+'" title="Pilih status"'+(menyimpan?" disabled":"")+'>'+opsi+'</select>'
-  :'<span class="'+kelas+'">'+(nilai?LABEL_STATUS[nilai]:"— Belum diisi")+'</span>';
+  ?'<span class="dd-status"><button type="button" class="dd-status-btn '+kelas+'" data-kunci="'+k+'" aria-label="Status '+nama+': '+label+'" aria-haspopup="listbox" aria-expanded="false" title="Pilih status"'+(menyimpan?" disabled":"")+'><span class="dd-ikon">'+IKON_STATUS[nilai]+'</span>'+label+'<span class="dd-panah">'+IKON_PANAH+'</span></button><span class="dd-menu" role="listbox" aria-label="Pilih status '+nama+'">'+opsi+'</span></span>'
+  :'<span class="status-sholat '+kelas+'">'+label+'</span>';
  return '<div class="agenda-item"><span class="nama">'+nama+(jam?' <span class="note">'+jam+'</span>':"")+'</span>'+chip+'</div>';
 }
 function ringkasSholat(keys,data){
  const c={berjamaah:0,sendiri:0,tidak:0};
  keys.forEach(k=>{const st=data&&data[k]&&data[k].status;if(c[st]!=null)c[st]++;});
  const terisi=c.berjamaah+c.sendiri+c.tidak;
- return terisi+" dari "+keys.length+" terisi (👥 "+c.berjamaah+" · 🧍 "+c.sendiri+" · ❌ "+c.tidak+")";
+ return terisi+" dari "+keys.length+" terisi (Berjamaah "+c.berjamaah+" · Sendiri "+c.sendiri+" · Tidak "+c.tidak+")";
 }
 function daftarHtml(data,bisaKlik){
  return '<h3 class="agenda-judul">Sholat Wajib</h3>'
@@ -303,22 +350,38 @@ $("agendaTanggalX").onclick=()=>gantiTanggal(tglISO(new Date()));
 $("agendaPrev").onclick=()=>geserAgenda(-1);
 $("agendaNext").onclick=()=>geserAgenda(1);
 $("agendaHariIni").onclick=()=>gantiTanggal(tglISO(new Date()));
-$("agendaList").addEventListener("pointerdown",e=>{
- const el=e.target.closest("select[data-kunci]");if(!el)return;
- if(!window.__uid){e.preventDefault();el.blur();if(window.ReligizzAkun)ReligizzAkun.wajibLogin("Agenda sholat pribadi");}
-});
-$("agendaList").addEventListener("change",async e=>{
- const el=e.target.closest("select[data-kunci]");if(!el||menyimpan)return;
- if(!window.__uid){el.value="";if(window.ReligizzAkun)ReligizzAkun.wajibLogin("Agenda sholat pribadi");return;}
- if(!db){toastAgenda("Koneksi belum siap, coba lagi sebentar.");paintAgenda();return;}
- const k=el.dataset.kunci,berikut=el.value||null;
- menyimpan=true;paintAgenda();
- try{
-  const ref=db.ref("users/"+window.__uid+"/sholat/"+agendaTgl+"/"+k);
-  if(berikut)await ref.set({status:berikut,updatedAt:Date.now()});else await ref.remove();
-  toastAgenda("✅ Agenda tersimpan");
- }catch(err){toastAgenda("Gagal menyimpan, cek koneksi lalu coba lagi.");}
- menyimpan=false;paintAgenda();
+function tutupSemuaDd(kecuali){
+ document.querySelectorAll(".dd-status.terbuka").forEach(dd=>{
+  if(dd!==kecuali){dd.classList.remove("terbuka");
+   const b=dd.querySelector(".dd-status-btn");if(b)b.setAttribute("aria-expanded","false");}
+ });
+}
+document.addEventListener("click",e=>{if(!e.target.closest(".dd-status"))tutupSemuaDd(null);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")tutupSemuaDd(null);});
+$("agendaList").addEventListener("click",async e=>{
+ const opsi=e.target.closest(".dd-opsi");
+ if(opsi){
+  const dd=opsi.closest(".dd-status"),btn=dd.querySelector(".dd-status-btn");
+  const k=btn.dataset.kunci,berikut=opsi.dataset.nilai||null;
+  tutupSemuaDd(null);
+  if(menyimpan)return;
+  if(!window.__uid){if(window.ReligizzAkun)ReligizzAkun.wajibLogin("Agenda sholat pribadi");return;}
+  if(!db){toastAgenda("Koneksi belum siap, coba lagi sebentar.");paintAgenda();return;}
+  menyimpan=true;paintAgenda();
+  try{
+   const ref=db.ref("users/"+window.__uid+"/sholat/"+agendaTgl+"/"+k);
+   if(berikut)await ref.set({status:berikut,updatedAt:Date.now()});else await ref.remove();
+   toastAgenda("Agenda tersimpan");
+  }catch(err){toastAgenda("Gagal menyimpan, cek koneksi lalu coba lagi.");}
+  menyimpan=false;paintAgenda();
+  return;
+ }
+ const btn=e.target.closest(".dd-status-btn");if(!btn)return;
+ if(!window.__uid){if(window.ReligizzAkun)ReligizzAkun.wajibLogin("Agenda sholat pribadi");return;}
+ const dd=btn.closest(".dd-status"),buka=!dd.classList.contains("terbuka");
+ tutupSemuaDd(dd);
+ dd.classList.toggle("terbuka",buka);
+ btn.setAttribute("aria-expanded",String(buka));
 });
 paintAgenda();muatJam();
 /* Firebase diinisialisasi akun-bersama.js; tunggu sampai siap. */

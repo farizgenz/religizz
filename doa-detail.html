@@ -94,6 +94,20 @@ html[data-tema="gelap"] .nav-doa a{background:#262115;color:#e8c96a}
 <style id="tanpaHamburgerMobile">
 @media(max-width:760px){#btnHamburger{display:none!important}}
 </style>
+<style id="doaToolsMobile">
+/* HP: tombol doa jadi 1 tombol Menu doa (Fariz 2026-12-28).
+   Desktop tidak berubah. */
+.btn-tools-doa{display:none}
+@media(max-width:760px){
+ .btn-tools-doa{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin-top:16px;padding:9px 16px;border:1.5px solid #1e7a46;border-radius:999px;background:#e7f6ec;color:#14532d;font-weight:800}
+ .btn-tools-doa small{font-size:.82rem;font-weight:800}
+ .btn-tools-doa .panah-tools{transition:transform .2s ease;line-height:1}
+ .btn-tools-doa[aria-expanded="true"] .panah-tools{transform:rotate(180deg)}
+ html[data-tema="gelap"] .btn-tools-doa{background:#14301f;color:#9fe8bb}
+ .doa-detail .doa-tools{display:none}
+ .doa-detail .doa-tools.buka{display:flex}
+}
+</style>
 </head><body>
 <header>
 <div class="logo"><a href="./" aria-label="Beranda Religizz"><img id="logoImg" alt="Logo Religizz" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 80'%3E%3Cpath d='M40 8c4 10 18 14 18 28H22C22 22 36 18 40 8z' fill='%23d4a017'/%3E%3Crect x='18' y='38' width='44' height='30' rx='4' fill='%231e7a46'/%3E%3Crect x='34' y='48' width='12' height='20' rx='6' fill='%23fff7e0'/%3E%3Crect x='12' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Crect x='62' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Ctext x='80' y='52' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%238a6508'%3EReligi%3Ctspan fill='%231e7a46'%3Ezz%3C/tspan%3E%3C/text%3E%3C/svg%3E" style="display:inline-block;height:64px;width:auto;max-width:250px;object-fit:contain;vertical-align:middle"></a></div>
@@ -127,6 +141,7 @@ const esc=x=>String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
 /* DOA & ikonDoa dari doa-bersama.js */
 const no=parseInt(new URLSearchParams(location.search).get("no"),10);
 const i=(no>=1&&no<=DOA.length)?no-1:-1;
+let toolsDoaBuka=false;
 function favDoa(){return (window.ReligizzAkun&&ReligizzAkun.data().doaFavorit)||{};}
 function paintDetail(){
   if(i<0){
@@ -140,7 +155,8 @@ function paintDetail(){
   const fav=window.ReligizzAkun&&favDoa()[ReligizzAkun.slug(d[0])];
   $("doaDetail").innerHTML='<p class="note" style="margin:0">Doa ke-'+(i+1)+' dari '+DOA.length+'</p>'
     +'<div class="arab">'+esc(d[1])+'</div><div class="latin">'+esc(d[2])+'</div><div class="arti">'+esc(d[3])+'</div>'
-    +'<div class="doa-tools">'
+    +'<button type="button" class="btn-tools-doa" id="doaToolsToggle" aria-expanded="'+toolsDoaBuka+'" aria-label="Tampilkan tombol doa"><span aria-hidden="true">⋯</span><small>'+(toolsDoaBuka?"Tutup menu":"Menu doa")+'</small><span class="panah-tools" aria-hidden="true">⌄</span></button>'
+    +'<div class="doa-tools'+(toolsDoaBuka?" buka":"")+'">'
     +'<button type="button" id="doaAudio" data-audio-btn="1">🔊<small>Audio</small></button>'
     +'<button type="button" id="doaShare">📤<small>Share</small></button>'
     +'<button type="button" id="doaCopy">📋<small>Copy</small></button>'
@@ -148,6 +164,12 @@ function paintDetail(){
     +'<button type="button" id="doaFavorit" title="Doa favorit (akun)">'+(fav?"⭐":"☆")+'<small>Favorit</small></button>'
     +'</div>';
   if(window.ReligizzLatin)ReligizzLatin.terapkanSemua();
+  $("doaToolsToggle").onclick=e=>{
+    toolsDoaBuka=!toolsDoaBuka;
+    e.currentTarget.nextElementSibling.classList.toggle("buka",toolsDoaBuka);
+    e.currentTarget.setAttribute("aria-expanded",String(toolsDoaBuka));
+    e.currentTarget.querySelector("small").textContent=toolsDoaBuka?"Tutup menu":"Menu doa";
+  };
   $("doaAudio").onclick=e=>DoaBersama.bacaArab(d[1],e.currentTarget,DoaBersama.toastDoa);
   $("doaShare").onclick=()=>DoaBersama.shareDoa(d);
   $("doaCopy").onclick=()=>{

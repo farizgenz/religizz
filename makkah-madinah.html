@@ -193,17 +193,17 @@ Religizz — Masjid Terdekat</footer>
 }
 </style>
 <nav id="menuBawah" aria-label="Menu bawah Religizz">
-<a href="./" data-bawah="beranda"><span class="mb-ikon">🏠</span>Beranda</a>
 <a href="quran.html" data-bawah="quran"><span class="mb-ikon">📖</span>Quran</a>
 <a href="sholat.html?v=20261226c" data-bawah="sholat"><span class="mb-ikon">🧎</span>Sholat</a>
 <a href="masjid.html" data-bawah="masjid"><span class="mb-ikon">🕌</span>Masjid</a>
 <a href="makkah-madinah.html" data-bawah="makkah"><span class="mb-ikon">🕋</span>Makkah</a>
 <a href="doa.html" data-bawah="doa"><span class="mb-ikon">🤲</span>Doa</a>
+<a href="./?fitur=agenda" data-bawah="agenda"><span class="mb-ikon">✅</span>Agenda</a>
 </nav>
 <script id="menuBawahJs">
 (function(){
   var p=location.pathname;
-  var aktif=p.indexOf("makkah-madinah.html")>-1?"makkah":(p.indexOf("masjid.html")>-1?"masjid":(p.indexOf("sholat.html")>-1?"sholat":(p.indexOf("doa.html")>-1?"doa":((p.indexOf("quran.html")>-1||p.indexOf("surat.html")>-1)?"quran":"beranda"))));
+  var aktif=p.indexOf("makkah-madinah.html")>-1?"makkah":(p.indexOf("masjid.html")>-1?"masjid":(p.indexOf("sholat.html")>-1?"sholat":(p.indexOf("doa.html")>-1?"doa":((p.indexOf("quran.html")>-1||p.indexOf("surat.html")>-1)?"quran":(new URLSearchParams(location.search).get("fitur")==="agenda"?"agenda":"")))));
   window.setAktifBawah=function(k){
     document.querySelectorAll("#menuBawah a").forEach(function(a){a.classList.toggle("aktif",a.dataset.bawah===k);});
   };
@@ -252,6 +252,6 @@ b.onclick=function(){var g=document.documentElement.getAttribute("data-tema")!==
 })();
 </script>
 <script src="ikon.js?v=20261228b"></script>
-<script src="akun-bersama.js?v=20261228b"></script>
-<script src="header-bersama.js?v=20261228d"></script>
+<script src="akun-bersama.js?v=20261228c"></script>
+<script src="header-bersama.js?v=20261228e"></script>
 </body></html>

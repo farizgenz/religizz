@@ -267,26 +267,15 @@ function menuCopy(a,btn){
 }
 function tutupMenuCopy(){const m=$("menuCopy");if(m)m.remove();document.removeEventListener("click",tutupMenuCopyLuar);}
 function tutupMenuCopyLuar(e){const m=$("menuCopy");if(m&&!m.contains(e.target))tutupMenuCopy();}
-async function shareAyat(a){
-  toastQuran("⏳ Membuat gambar ayat…");
-  try{
-    const blob=await gambarAyat(a);
-    const file=new File([blob],"religizz-"+surahAktif.nama.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-ayat-"+a.no+".png",{type:"image/png"});
-    // otomatis terunduh juga, supaya bisa dibagikan manual ke semua sosmed termasuk WA
-    const urlUnduh=URL.createObjectURL(blob);const linkUnduh=document.createElement("a");
-    linkUnduh.href=urlUnduh;linkUnduh.download=file.name;document.body.appendChild(linkUnduh);linkUnduh.click();linkUnduh.remove();
-    setTimeout(()=>URL.revokeObjectURL(urlUnduh),4000);
-    const teks=a.arab+"\n\n"+a.arti+"\n\n(QS. "+surahAktif.nama+" : "+a.no+") — Religizz";
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:"QS. "+surahAktif.nama+" : "+a.no,text:teks});
-    }else if(navigator.share){
-      await navigator.share({title:"QS. "+surahAktif.nama+" : "+a.no,text:teks,url:"https://farizgenz.github.io/religizz/surat.html?no="+surahAktif.no+"&ayat="+a.no});
-    }else{
-      const url=URL.createObjectURL(blob);const link=document.createElement("a");
-      link.href=url;link.download=file.name;document.body.appendChild(link);link.click();link.remove();
-      toastQuran("📤 Gambar ayat terunduh, siap dibagikan");
-    }
-  }catch(e){if(e&&e.name!=="AbortError")toastQuran("Gagal membagikan, coba lagi");}
+function shareAyat(a){
+  const teks=a.arab+"\n\n"+a.arti+"\n\n(QS. "+surahAktif.nama+" : "+a.no+") — Religizz";
+  if(window.ReligizzBagikan){
+    ReligizzBagikan({judul:"QS. "+surahAktif.nama+" : "+a.no,teks:teks,
+      url:"https://farizgenz.github.io/religizz/surat.html?no="+surahAktif.no+"&ayat="+a.no,
+      toast:toastQuran,
+      buatGambar:async()=>({blob:await gambarAyat(a),
+        nama:"religizz-"+surahAktif.nama.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-ayat-"+a.no+".png"})});
+  }else if(navigator.share){navigator.share({title:"QS. "+surahAktif.nama+" : "+a.no,text:teks}).catch(()=>{});}
 }
 function bungkusTeks(ctx,teks,x,y,maxLebar,tinggiBaris){
   const kata=String(teks).split(/\s+/);let baris="";
@@ -308,7 +297,7 @@ async function gambarAyat(a){
   ctx.font="800 44px Georgia,serif";
   ctx.fillText("QS. "+surahAktif.nama+" : "+a.no,540,130);
   ctx.fillStyle="#14532d";ctx.direction="rtl";
-  ctx.font="64px 'Traditional Arabic','Amiri',serif";
+  ctx.font="64px "+({kemenag:"'ReligizzKemenag'",utsmani:"'ReligizzUtsmani'",indopak:"'ReligizzIndoPak'"}[document.documentElement.dataset.fontArab]||"'ReligizzKemenag'")+",'Traditional Arabic',serif";
   let y=bungkusTeks(ctx,a.arab,540,270,880,104);
   ctx.direction="ltr";ctx.fillStyle="#3f3413";
   ctx.font="italic 36px Georgia,serif";

@@ -283,9 +283,8 @@ function bungkusTeksDoa(ctx,teks,x,y,maxLebar,tinggiBaris){
   if(baris){ctx.fillText(baris,x,y);y+=tinggiBaris;}
   return y;
 }
-async function shareDoa(d){
-  toastDoa("⏳ Membuat gambar doa…");
-  try{
+async function gambarDoa(d){
+  {
     const c=document.createElement("canvas");c.width=1080;c.height=1080;
     const ctx=c.getContext("2d");
     const grad=ctx.createLinearGradient(0,0,0,1080);grad.addColorStop(0,"#fffaf0");grad.addColorStop(1,"#f3e3ae");
@@ -293,7 +292,7 @@ async function shareDoa(d){
     ctx.strokeStyle="#d4af37";ctx.lineWidth=10;ctx.strokeRect(36,36,1008,1008);
     ctx.textAlign="center";ctx.fillStyle="#8a6508";ctx.font="800 46px Georgia,serif";
     let y=bungkusTeksDoa(ctx,"Doa "+d[0],540,130,880,58);
-    ctx.fillStyle="#14532d";ctx.direction="rtl";ctx.font="60px 'Traditional Arabic','Amiri',serif";
+    ctx.fillStyle="#14532d";ctx.direction="rtl";ctx.font="60px "+({kemenag:"'ReligizzKemenag'",utsmani:"'ReligizzUtsmani'",indopak:"'ReligizzIndoPak'"}[document.documentElement.dataset.fontArab]||"'ReligizzKemenag'")+",'Traditional Arabic',serif";
     y=bungkusTeksDoa(ctx,d[1],540,y+70,880,100);
     ctx.direction="ltr";ctx.fillStyle="#3f3413";ctx.font="italic 35px Georgia,serif";
     y=bungkusTeksDoa(ctx,d[2],540,y+34,860,50);
@@ -308,18 +307,17 @@ async function shareDoa(d){
         const ukuran=230;ctx.drawImage(img,540-ukuran/2,1080-ukuran-56,ukuran,ukuran);
       }
     }catch(e){}
-    const blob=await new Promise(res=>c.toBlob(res,"image/png"));
-    const file=new File([blob],"religizz-doa-"+d[0].toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png",{type:"image/png"});
-    const urlUnduh=URL.createObjectURL(blob);const link=document.createElement("a");
-    link.href=urlUnduh;link.download=file.name;document.body.appendChild(link);link.click();link.remove();
-    setTimeout(()=>URL.revokeObjectURL(urlUnduh),4000);
-    const teks=d[1]+"\n\n"+d[3]+"\n\n— Doa "+d[0]+" · Religizz";
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:"Doa "+d[0],text:teks});
-    }else if(navigator.share){
-      await navigator.share({title:"Doa "+d[0],text:teks,url:"https://farizgenz.github.io/religizz/doa.html"});
-    }else toastDoa("📤 Gambar doa terunduh, siap dibagikan");
-  }catch(e){if(e&&e.name!=="AbortError")toastDoa("Gagal membagikan, coba lagi");}
+    return await new Promise(res=>c.toBlob(res,"image/png"));
+  }
+}
+function shareDoa(d){
+  const teks=d[1]+"\n\n"+d[3]+"\n\n— Doa "+d[0]+" · Religizz";
+  if(window.ReligizzBagikan){
+    ReligizzBagikan({judul:"Doa "+d[0],teks:teks,
+      url:"https://farizgenz.github.io/religizz/doa.html",toast:toastDoa,
+      buatGambar:async()=>({blob:await gambarDoa(d),
+        nama:"religizz-doa-"+d[0].toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png"})});
+  }else if(navigator.share){navigator.share({title:"Doa "+d[0],text:teks}).catch(()=>{});}
 }
 $("cariDoa").oninput=e=>paintDoa(e.target.value);
 paintDoa("");
@@ -431,5 +429,6 @@ document.addEventListener("DOMContentLoaded",function(){
 <!-- headerSeragam -->
 <script src="ikon.js?v=20261228b"></script>
 <script src="akun-bersama.js?v=20261228c"></script>
-<script src="header-bersama.js?v=20261228e"></script>
+<script src="font-arab.js?v=20261228a"></script>
+<script src="header-bersama.js?v=20261228f"></script>
 </body></html>

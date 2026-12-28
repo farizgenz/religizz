@@ -6,9 +6,11 @@
    <script src="header-bersama.js?v=20261228e" defer></script> sebelum </body>,
    dengan struktur <header><div class="logo"><a href="./">…</a></div><nav></nav><div class="hdr-aksi"></div></header>
    Navigasi (kesepakatan Fariz 2026-12-28): logo klik = Beranda; header HP
-   hanya 🔔 👤 🧭 (Pengaturan + tema ada di panel Akun); desktop nav +
-   🔔 🌙 👤 ⚙️; menu bawah HP: Quran, Sholat, Masjid, Makkah, Doa, Agenda
-   (tanpa Beranda, karena logo sudah Beranda). */
+   🔔 🌙 👤 🧭 (tema di antara Notifikasi dan Akun, Pengaturan di panel
+   Akun); desktop nav + 🔔 🌙 👤 ⚙️; menu bawah HP: Quran, Sholat, Masjid,
+   Makkah, Doa, Agenda (tanpa Beranda); di atas menu bawah ada menu
+   mengambang bulat: Kiblat, Masjid, Makkah, Doa. File ini juga menyediakan
+   window.ReligizzBagikan (menu Share bersama semua halaman). */
 (function(){
 "use strict";
 var NAV=[["./#adzan","🕐 Jadwal Adzan",""],["./#agendaAdmin","🗓️ Agenda",""],["./#artikel","📰 Artikel",""],
@@ -42,8 +44,16 @@ siap(function(){
     "header nav{display:none!important}header .logo{flex:none}header #logoImg{height:44px!important;max-width:104px!important}"+
     "header .hdr-aksi{margin-left:auto!important;gap:6px!important}"+
     "header .hdr-aksi button{width:38px!important;height:38px!important;font-size:1rem!important}"+
-    "#btnTema,#btnPengaturan,#btnAgendaHdr{display:none!important}"+
-    "#btnKiblatHdr{display:inline-flex!important}}";
+    "#btnPengaturan,#btnAgendaHdr{display:none!important}"+
+    "#btnKiblatHdr{display:inline-flex!important}"+
+    "body{padding-bottom:calc(196px + env(safe-area-inset-bottom))!important}}"+
+    "#menuApung{display:none}"+
+    "@media(max-width:760px){#menuApung{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:98;gap:14px;-webkit-tap-highlight-color:transparent}"+
+    "#menuApung a,#menuApung button{width:56px;height:56px;border-radius:50%;border:1.5px solid #e8c96a;background:rgba(255,253,245,.97);box-shadow:0 10px 24px rgba(138,101,8,.30);color:#8a6508;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:.52rem;font-weight:800;line-height:1;cursor:pointer;padding:0;font-family:inherit}"+
+    "#menuApung .ma-ikon{font-size:1.15rem;line-height:1;display:inline-flex}"+
+    "#menuApung a.aktif,#menuApung button.aktif{background:#1e7a46;border-color:#1e7a46;color:#fff}"+
+    "html[data-tema=\"gelap\"] #menuApung a,html[data-tema=\"gelap\"] #menuApung button{background:rgba(24,21,14,.97);border-color:#8a6508;color:#e8c96a}"+
+    "html[data-tema=\"gelap\"] #menuApung a.aktif{background:#1e7a46;color:#fff}}";
     document.head.appendChild(st);
   }
   /* Nav desktop identik */
@@ -76,6 +86,31 @@ siap(function(){
   var ag=document.getElementById("btnAgendaHdr"),kb=document.getElementById("btnKiblatHdr");
   ag.onclick=function(){if(typeof window.bukaFitur==="function")window.bukaFitur("agenda");else ke("./?fitur=agenda");};
   kb.onclick=function(){if(typeof window.bukaFitur==="function")window.bukaFitur("kiblat");else ke("./?fitur=kiblat");};
+  /* Tema: di header semua halaman, di antara Notifikasi dan Akun */
+  var tm=document.getElementById("btnTema");
+  function ikonTema(){tm.textContent=document.documentElement.dataset.tema==="gelap"?"☀️":"🌙";}
+  tm.onclick=function(){
+    var gelap=document.documentElement.dataset.tema!=="gelap";
+    if(gelap)document.documentElement.dataset.tema="gelap";else delete document.documentElement.dataset.tema;
+    try{localStorage.setItem("religizzTema",gelap?"gelap":"terang");}catch(e){}
+    ikonTema();
+  };
+  ikonTema();
+  /* Menu mengambang bulat di atas menu bawah (HP): Kiblat, Masjid, Makkah, Doa */
+  if(!document.getElementById("menuApung")){
+    var apung=document.createElement("nav");apung.id="menuApung";apung.setAttribute("aria-label","Menu mengambang Religizz");
+    var APUNG=[["kiblat","🧭","Kiblat",null],["masjid","🕌","Masjid","masjid.html"],
+      ["makkah","🕋","Makkah","makkah-madinah.html"],["doa","🤲","Doa","doa.html"]];
+    apung.innerHTML=APUNG.map(function(n){
+      var aktif=(n[0]==="masjid"&&path.indexOf("masjid.html")>-1)||(n[0]==="makkah"&&path.indexOf("makkah-madinah.html")>-1)||(n[0]==="doa"&&path.indexOf("doa.html")>-1);
+      var isi='<span class="ma-ikon">'+n[1]+"</span>"+n[2];
+      return n[3]?'<a href="'+n[3]+'" data-apung="'+n[0]+'"'+(aktif?' class="aktif"':"")+" aria-label=\""+n[2]+"\">"+isi+"</a>"
+        :'<button type="button" data-apung="kiblat" aria-label="Arah Kiblat">'+isi+"</button>";
+    }).join("");
+    document.body.appendChild(apung);
+    apung.querySelector('[data-apung="kiblat"]').onclick=function(){
+      if(typeof window.bukaFitur==="function")window.bukaFitur("kiblat");else ke("./?fitur=kiblat");};
+  }
   /* Menu bawah identik */
   var bawah=document.getElementById("menuBawah");
   if(bawah){
@@ -95,4 +130,97 @@ siap(function(){
   if(q.get("akun")==="1"&&document.getElementById("panelAkun"))setTimeout(function(){akun.click();},400);
   if(q.get("pengaturan")==="1"&&document.getElementById("panelPengaturan"))setTimeout(function(){pg.click();},400);
 });
+
+/* ---------- Share bersama (Quran/Doa/Sholat/Artikel) ----------
+   Perbaikan 2026-12-28: dulu gambar dibuat dulu (fetch logo + canvas)
+   baru navigator.share dipanggil, sehingga izin klik (user activation)
+   hilang dan share gagal diam-diam, apalagi di APK WebView yang tidak
+   punya navigator.share. Sekarang tombol Share membuka menu pilihan;
+   tiap pilihan diklik langsung (izin klik segar): teks, WhatsApp,
+   salin, dan gambar (dibuat dulu, lalu tombol kirimnya diklik). */
+window.ReligizzBagikan=function(opsi){
+  opsi=opsi||{};
+  var judul=opsi.judul||"Religizz",teks=opsi.teks||"",url=opsi.url||location.href;
+  var toast=typeof opsi.toast==="function"?opsi.toast:function(){};
+  var lama=document.getElementById("menuBagikan");if(lama)lama.remove();
+  var ov=document.createElement("div");ov.id="menuBagikan";
+  ov.style.cssText="position:fixed;inset:0;background:rgba(20,16,4,.62);z-index:10001;display:flex;align-items:flex-end;justify-content:center;padding:14px";
+  var btn="width:100%;padding:14px;border:1.5px solid #e8c96a;border-radius:14px;background:#fff8e1;color:#3f3413;font-weight:800;font-size:1rem;cursor:pointer;text-align:left;margin-top:10px;font-family:inherit";
+  ov.innerHTML='<div style="background:#fffaf0;color:#3f3413;border-radius:22px;max-width:440px;width:100%;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.4)">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 style="margin:0;color:#8a6508">📤 Bagikan</h3>'
+    +'<button type="button" id="mbX" aria-label="Tutup" style="width:36px;height:36px;flex:none;border:0;border-radius:50%;background:#dc2626;color:#fff;font-weight:800;cursor:pointer">✕</button></div>'
+    +'<p style="margin:8px 0 2px;font-weight:700">'+judul.replace(/</g,"&lt;")+'</p>'
+    +'<div id="mbIsi">'
+    +'<button type="button" id="mbTeks" style="'+btn+'">📤 Bagikan teks</button>'
+    +'<button type="button" id="mbWa" style="'+btn+'">💬 WhatsApp</button>'
+    +(opsi.buatGambar?'<button type="button" id="mbGambar" style="'+btn+'">🖼️ Bagikan gambar</button>':"")
+    +'<button type="button" id="mbSalin" style="'+btn+'">📋 Salin teks</button>'
+    +'</div></div>';
+  document.body.appendChild(ov);
+  function tutup(){ov.remove();}
+  ov.onclick=function(e){if(e.target===ov)tutup();};
+  ov.querySelector("#mbX").onclick=tutup;
+  function salin(selesai){
+    function cadangan(){
+      var ta=document.createElement("textarea");ta.value=teks+"\n"+url;document.body.appendChild(ta);ta.select();
+      try{document.execCommand("copy");selesai();}catch(e){toast("Gagal menyalin, coba lagi");}
+      ta.remove();
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText)
+      navigator.clipboard.writeText(teks+"\n"+url).then(selesai).catch(cadangan);
+    else cadangan();
+  }
+  ov.querySelector("#mbTeks").onclick=function(){
+    if(navigator.share){
+      navigator.share({title:judul,text:teks,url:url}).then(tutup).catch(function(e){
+        if(e&&e.name==="AbortError")return;
+        salin(function(){tutup();toast("📋 Teks tersalin, siap ditempel untuk dibagikan");});
+      });
+    }else{
+      salin(function(){tutup();toast("📋 Teks tersalin, siap ditempel untuk dibagikan");});
+    }
+  };
+  ov.querySelector("#mbWa").onclick=function(){
+    window.open("https://wa.me/?text="+encodeURIComponent(teks+"\n"+url),"_blank");
+    tutup();
+  };
+  ov.querySelector("#mbSalin").onclick=function(){
+    salin(function(){tutup();toast("📋 Teks tersalin ✓");});
+  };
+  var btnGambar=ov.querySelector("#mbGambar");
+  if(btnGambar)btnGambar.onclick=function(){
+    btnGambar.disabled=true;btnGambar.textContent="⏳ Membuat gambar…";
+    Promise.resolve().then(opsi.buatGambar).then(function(hasil){
+      var blob=hasil&&hasil.blob?hasil.blob:hasil;
+      var nama=(hasil&&hasil.nama)||"religizz.png";
+      if(!blob)throw new Error("gambar kosong");
+      var file=null;
+      try{file=new File([blob],nama,{type:"image/png"});}catch(e){}
+      var urlGambar="";try{urlGambar=URL.createObjectURL(blob);}catch(e){}
+      var isi=ov.querySelector("#mbIsi");
+      isi.innerHTML=(urlGambar?'<img src="'+urlGambar+'" alt="Gambar untuk dibagikan" style="width:100%;border-radius:14px;margin-top:12px">':"")
+        +'<button type="button" id="mbKirimGambar" style="'+btn+'">📤 Kirim gambar ini</button>'
+        +'<button type="button" id="mbUnduhGambar" style="'+btn+'">⬇️ Unduh gambar</button>';
+      isi.querySelector("#mbKirimGambar").onclick=function(){
+        if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+          navigator.share({files:[file],title:judul,text:teks}).then(tutup).catch(function(e){
+            if(e&&e.name!=="AbortError")toast("Gagal membagikan gambar, pakai tombol Unduh gambar");
+          });
+        }else if(navigator.share){
+          navigator.share({title:judul,text:teks,url:url}).then(tutup).catch(function(e){
+            if(e&&e.name!=="AbortError")toast("Gagal membagikan, pakai tombol Unduh gambar");
+          });
+        }else toast("Ketuk Unduh gambar, lalu bagikan dari galeri/file");
+      };
+      isi.querySelector("#mbUnduhGambar").onclick=function(){
+        var a=document.createElement("a");a.href=urlGambar;a.download=nama;
+        document.body.appendChild(a);a.click();a.remove();
+        toast("📤 Gambar terunduh, siap dibagikan");
+      };
+    }).catch(function(){
+      btnGambar.disabled=false;btnGambar.textContent="🖼️ Bagikan gambar";
+      toast("Gagal membuat gambar, coba Bagikan teks");
+    });
+  };
+};
 })();

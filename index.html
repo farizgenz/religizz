@@ -167,29 +167,84 @@ html.wv section{content-visibility:visible!important}
 
 <section id="hasilAgendaSholat"><h2>✅ Hasil Agenda Sholat</h2>
 <style>
-#hasilAgendaSholat .hasil-agenda-kartu{display:block;text-decoration:none;color:inherit}
-#hasilAgendaSholat .hasil-agenda-tgl{font-weight:900;color:#8a6508;margin:0 0 4px}
-#hasilAgendaSholat .hasil-agenda-ringkas{margin:0 0 12px}
-#hasilAgendaSholat .hasil-agenda-judul{margin:12px 0 8px;font-size:.95rem;color:#8a6508}
-#hasilAgendaSholat .hasil-agenda-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-#hasilAgendaSholat .hasil-agenda-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1.5px solid #ecd28a;border-radius:12px;background:#fffdf4;font-size:.88rem}
-#hasilAgendaSholat .hasil-agenda-item b{font-weight:800}
-#hasilAgendaSholat .hasil-status{flex:none;font-size:.72rem;font-weight:900;padding:3px 8px;border-radius:999px;border:1.5px solid #d8c98a;color:#8a7a4a;background:#f3f0e6}
+#hasilAgendaSholat .hasil-agenda-kartu{padding:18px}
+#hasilAgendaSholat .hasil-kontrol{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+#hasilAgendaSholat .hasil-nav{flex:none;width:42px;height:42px;padding:0;display:grid;place-items:center;border:1.5px solid #e8c96a;border-radius:50%;background:#fff;color:#8a6508;font-size:1.35rem;font-weight:900;line-height:1;cursor:pointer}
+#hasilAgendaSholat .hasil-nav.hasil-x{font-size:.95rem}
+#hasilAgendaSholat .hasil-nav[hidden]{display:none!important}
+#hasilAgendaSholat #hasilTanggalPilih{flex:1;min-width:0;width:auto;padding:10px 12px;border-radius:999px;text-align:center;font-weight:800;color:#8a6508}
+#hasilAgendaSholat .hasil-hari-ini{flex:none;padding:11px 16px}
+#hasilAgendaSholat .hasil-hari-ini:disabled{opacity:.45;cursor:default}
+#hasilAgendaSholat .hasil-agenda-tgl{font-weight:900;color:#8a6508;margin:0 0 10px;text-align:center;font-size:1.02rem}
+#hasilAgendaSholat .hasil-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 4px}
+#hasilAgendaSholat .hasil-stat{padding:12px 14px;border:1.5px solid #ecd28a;border-radius:16px;background:linear-gradient(135deg,#fffdf4,#fdf3d7)}
+#hasilAgendaSholat .hasil-stat-label{margin:0;font-size:.72rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#8a6508}
+#hasilAgendaSholat .hasil-stat-angka{margin:2px 0 6px;font-size:1.45rem;font-weight:900;color:#14663a;line-height:1.1}
+#hasilAgendaSholat .hasil-stat-angka small{font-size:.85rem;font-weight:800;color:#8a7a4a}
+#hasilAgendaSholat .hasil-bar{height:7px;border-radius:999px;background:#f0e2b6;overflow:hidden}
+#hasilAgendaSholat .hasil-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#1e7a46,#d4a017)}
+#hasilAgendaSholat .hasil-stat-detail{margin:7px 0 0;font-size:.76rem;font-weight:700;color:#8a7a4a;line-height:1.45}
+#hasilAgendaSholat .hasil-agenda-judul{display:flex;align-items:center;gap:10px;margin:16px 0 9px;font-size:.95rem;color:#8a6508}
+#hasilAgendaSholat .hasil-agenda-judul::after{content:"";flex:1;height:1.5px;border-radius:999px;background:linear-gradient(90deg,#e8c96a,transparent)}
+#hasilAgendaSholat .hasil-agenda-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:8px}
+#hasilAgendaSholat .hasil-agenda-item{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px 12px;border:1.5px solid #ecd28a;border-radius:14px;background:#fffdf4;font-size:.9rem}
+#hasilAgendaSholat .hasil-agenda-item b{font-weight:800;display:flex;align-items:center;gap:7px;line-height:1.25}
+#hasilAgendaSholat .hasil-agenda-item b::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#d8c98a}
+#hasilAgendaSholat .hasil-agenda-item.berjamaah{background:#eef7f0;border-color:#a9d8b8}
+#hasilAgendaSholat .hasil-agenda-item.berjamaah b::before{background:#2e9e5b}
+#hasilAgendaSholat .hasil-agenda-item.sendiri{background:#fff8e6;border-color:#ecd28a}
+#hasilAgendaSholat .hasil-agenda-item.sendiri b::before{background:#d4a017}
+#hasilAgendaSholat .hasil-agenda-item.tidak{background:#fdf0ef;border-color:#f0b8b1}
+#hasilAgendaSholat .hasil-agenda-item.tidak b::before{background:#d64541}
+#hasilAgendaSholat .hasil-status{flex:none;font-size:.72rem;font-weight:900;padding:3px 9px;border-radius:999px;border:1.5px solid #d8c98a;color:#8a7a4a;background:#f3f0e6}
 #hasilAgendaSholat .hasil-status.berjamaah{color:#14663a;border-color:#2e9e5b;background:#eaf6ec}
 #hasilAgendaSholat .hasil-status.sendiri{color:#8a6508;border-color:#d4a017;background:#fff3d6}
 #hasilAgendaSholat .hasil-status.tidak{color:#b42318;border-color:#f0a8a0;background:#fdecec}
-#hasilAgendaSholat .hasil-agenda-buka{display:inline-block;margin-top:14px;font-weight:900;color:#1e7a46}
+#hasilAgendaSholat .hasil-agenda-buka{display:block;margin-top:16px;padding:12px;text-align:center;text-decoration:none;font-weight:900;color:#1e7a46;border:1.5px solid #a9d8b8;border-radius:999px;background:#eef7f0}
+html[data-tema="gelap"] #hasilAgendaSholat .hasil-nav{background:#211b0e;border-color:#6b5207;color:#e8c96a}
+html[data-tema="gelap"] #hasilAgendaSholat #hasilTanggalPilih{background:#211b0e;border-color:#6b5207;color:#e8c96a;color-scheme:dark}
+html[data-tema="gelap"] #hasilAgendaSholat .hasil-stat{background:linear-gradient(135deg,#211b0e,#2a2110);border-color:#6b5207}
+html[data-tema="gelap"] #hasilAgendaSholat .hasil-stat-angka{color:#4ade80}
+html[data-tema="gelap"] #hasilAgendaSholat .hasil-bar{background:#3a2f14}
 html[data-tema="gelap"] #hasilAgendaSholat .hasil-agenda-item{background:#211b0e;border-color:#6b5207}
+html[data-tema="gelap"] #hasilAgendaSholat .hasil-agenda-item.berjamaah{background:#17301f;border-color:#1e7a46}
+html[data-tema="gelap"] #hasilAgendaSholat .hasil-agenda-item.sendiri{background:#2a2110;border-color:#8a6508}
+html[data-tema="gelap"] #hasilAgendaSholat .hasil-agenda-item.tidak{background:#3a1712;border-color:#8a2b21}
 html[data-tema="gelap"] #hasilAgendaSholat .hasil-status{background:#262115;color:#cbbd8f;border-color:#6b5207}
 html[data-tema="gelap"] #hasilAgendaSholat .hasil-status.berjamaah{background:#17301f;color:#4ade80;border-color:#1e7a46}
 html[data-tema="gelap"] #hasilAgendaSholat .hasil-status.sendiri{background:#2a2110;color:#e8c96a;border-color:#d4a017}
 html[data-tema="gelap"] #hasilAgendaSholat .hasil-status.tidak{background:#3a1712;color:#fda29b;border-color:#b42318}
-@media(max-width:760px){#hasilAgendaSholat .hasil-agenda-grid{grid-template-columns:1fr 1fr}}
+html[data-tema="gelap"] #hasilAgendaSholat .hasil-agenda-buka{background:#17301f;border-color:#1e7a46;color:#4ade80}
+@media(max-width:760px){
+#hasilAgendaSholat .hasil-agenda-kartu{padding:14px}
+#hasilAgendaSholat .hasil-kontrol{display:grid;grid-template-columns:40px 1fr 40px 40px;gap:7px}
+#hasilAgendaSholat .hasil-kontrol.tanpa-x{grid-template-columns:40px 1fr 40px}
+#hasilAgendaSholat .hasil-nav{width:40px;height:40px}
+#hasilAgendaSholat #hasilTanggalPilih{padding:9px 4px;font-size:.92rem}
+#hasilAgendaSholat .hasil-hari-ini{grid-column:1/-1;padding:9px}
+#hasilAgendaSholat .hasil-agenda-tgl{font-size:.98rem}
+#hasilAgendaSholat .hasil-stat-grid{gap:8px}
+#hasilAgendaSholat .hasil-stat{padding:10px 12px;border-radius:14px}
+#hasilAgendaSholat .hasil-stat-angka{font-size:1.3rem}
+#hasilAgendaSholat .hasil-stat-detail{font-size:.72rem}
+#hasilAgendaSholat .hasil-agenda-judul{margin:14px 0 8px;font-size:.92rem}
+#hasilAgendaSholat .hasil-agenda-grid{grid-template-columns:1fr 1fr;gap:7px}
+#hasilAgendaSholat .hasil-agenda-item{padding:9px 10px;border-radius:12px;font-size:.86rem}
+#hasilAgendaSholat .hasil-status{font-size:.68rem;padding:2px 7px}
+#hasilAgendaSholat .hasil-agenda-buka{padding:11px}
+}
 </style>
-<a class="card hasil-agenda-kartu" href="agenda.html" aria-label="Buka Agenda Sholat">
+<div class="card hasil-agenda-kartu">
+<div class="hasil-kontrol" id="hasilKontrol" role="group" aria-label="Pilih tanggal hasil agenda sholat">
+<button class="hasil-nav" id="hasilPrev" type="button" aria-label="Tanggal sebelumnya">‹</button>
+<input type="date" id="hasilTanggalPilih" aria-label="Pilih tanggal hasil agenda sholat">
+<button class="hasil-nav hasil-x" id="hasilTanggalX" type="button" aria-label="Bersihkan tanggal, kembali ke hari ini" title="Kembali ke hari ini" hidden>✕</button>
+<button class="hasil-nav" id="hasilNext" type="button" aria-label="Tanggal berikutnya">›</button>
+<button class="btn hasil-hari-ini" id="hasilHariIni" type="button">Hari Ini</button>
+</div>
 <div id="hasilAgendaIsi"><p class="note">⏳ Memuat hasil agenda sholat…</p></div>
-<span class="hasil-agenda-buka">Buka Agenda Sholat ›</span>
-</a></section>
+<a class="hasil-agenda-buka" id="hasilAgendaBuka" href="agenda.html">Buka Agenda Sholat ›</a>
+</div></section>
 
 <section id="quran"><h2>📖 Quran Digital</h2>
 <div class="card" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
@@ -1126,35 +1181,61 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 </script>
 <script>
 /* Hasil Agenda Sholat di Beranda (Fariz 2026-12-28): di atas Quran Digital,
-   per akun yang login, hari ini, wajib + sunnah. Klik -> agenda.html. */
+   per akun yang login, bisa pilih tanggal (‹ ›, date picker, ✕, Hari Ini),
+   wajib + sunnah. Buka Agenda Sholat -> agenda.html?tanggal terpilih. */
 (function(){
 var WAJIB_H=[["Fajr","Subuh"],["Dhuhr","Dzuhur"],["Asr","Ashar"],["Maghrib","Maghrib"],["Isha","Isya"]];
 var SUNNAH_H=[["tahajud","Tahajud"],["witir","Witir"],["qabliyahSubuh","Qabliyah Subuh"],["dhuha","Dhuha"],["qabliyahDzuhur","Qabliyah Dzuhur"],["badiyahDzuhur","Ba'diyah Dzuhur"],["qabliyahAshar","Qabliyah Ashar"],["qabliyahMaghrib","Qabliyah Maghrib"],["badiyahMaghrib","Ba'diyah Maghrib"],["qabliyahIsya","Qabliyah Isya"],["badiyahIsya","Ba'diyah Isya"],["tahiyatulMasjid","Tahiyatul Masjid"],["istikharah","Istikharah"],["hajat","Hajat"],["taubat","Taubat"],["tasbih","Tasbih"]];
 var LABEL_H={berjamaah:"Berjamaah",sendiri:"Sendiri",tidak:"Tidak Sholat"};
-var authDiketahui=false,memuat=false,dataH=null,refH=null,dbH=null;
+var authDiketahui=false,memuat=false,dataH=null,refH=null,dbH=null,tglH=null;
 function el(){return document.getElementById("hasilAgendaIsi");}
-function tglHariIni(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function tglISO_H(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function tglHariIni(){return tglISO_H(new Date());}
+function tglValidH(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||"")&&!isNaN(new Date(s+"T00:00:00"))&&tglISO_H(new Date(s+"T00:00:00"))===s;}
+tglH=tglHariIni();
+function labelTglH(){
+ var tgl=new Date(tglH+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ return '<p class="hasil-agenda-tgl">'+tgl+(tglH===tglHariIni()?" (hari ini)":"")+'</p>';
+}
+function sinkronKontrolH(){
+ var inp=document.getElementById("hasilTanggalPilih");
+ if(inp&&inp.value!==tglH)inp.value=tglH;
+ var hariIni=tglH===tglHariIni();
+ var x=document.getElementById("hasilTanggalX");
+ if(x)x.hidden=hariIni;
+ var kontrol=document.getElementById("hasilKontrol");
+ if(kontrol)kontrol.classList.toggle("tanpa-x",hariIni);
+ var btn=document.getElementById("hasilHariIni");
+ if(btn)btn.disabled=hariIni;
+ var buka=document.getElementById("hasilAgendaBuka");
+ if(buka)buka.href="agenda.html?tanggal="+tglH;
+}
 function itemHtml(k,nama){
  var st=dataH&&dataH[k]&&dataH[k].status;
  var nilai=st&&LABEL_H[st]?st:"";
- return '<div class="hasil-agenda-item"><b>'+nama+'</b><span class="hasil-status'+(nilai?" "+nilai:"")+'">'+(nilai?LABEL_H[nilai]:"Belum diisi")+'</span></div>';
+ return '<div class="hasil-agenda-item'+(nilai?" "+nilai:"")+'"><b>'+nama+'</b><span class="hasil-status'+(nilai?" "+nilai:"")+'">'+(nilai?LABEL_H[nilai]:"Belum diisi")+'</span></div>';
 }
-function ringkasH(daftar){
+function statH(judul,daftar){
  var c={berjamaah:0,sendiri:0,tidak:0};
  daftar.forEach(function(x){var st=dataH&&dataH[x[0]]&&dataH[x[0]].status;if(c[st]!=null)c[st]++;});
- return (c.berjamaah+c.sendiri+c.tidak)+" dari "+daftar.length+" terisi (Berjamaah "+c.berjamaah+" \u00b7 Sendiri "+c.sendiri+" \u00b7 Tidak "+c.tidak+")";
+ var terisi=c.berjamaah+c.sendiri+c.tidak;
+ var persen=daftar.length?Math.round(terisi/daftar.length*100):0;
+ return '<div class="hasil-stat"><p class="hasil-stat-label">'+judul+'</p>'
+  +'<p class="hasil-stat-angka">'+terisi+' <small>dari '+daftar.length+' terisi</small></p>'
+  +'<div class="hasil-bar"><i style="width:'+persen+'%"></i></div>'
+  +'<p class="hasil-stat-detail">Berjamaah '+c.berjamaah+' \u00b7 Sendiri '+c.sendiri+' \u00b7 Tidak '+c.tidak+'</p></div>';
 }
 function paintH(){
+ sinkronKontrolH();
  var e=el();if(!e)return;
- if(!authDiketahui){e.innerHTML='<p class="note">\u23f3 Memuat hasil agenda sholat\u2026</p>';return;}
+ if(!authDiketahui){e.innerHTML=labelTglH()+'<p class="note">\u23f3 Memuat hasil agenda sholat\u2026</p>';return;}
  if(!window.__uid){
-  e.innerHTML='<p class="note" style="margin:0">\ud83d\udd10 Masuk akun untuk melihat hasil agenda sholatmu hari ini.</p>';
+  e.innerHTML=labelTglH()+'<p class="note" style="margin:0;text-align:center">\ud83d\udd10 Masuk akun untuk melihat hasil agenda sholatmu.</p>';
   return;
  }
- if(memuat&&dataH===null){e.innerHTML='<p class="note">\u23f3 Memuat hasil agenda sholatmu\u2026</p>';return;}
- var tgl=new Date().toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
- e.innerHTML='<p class="hasil-agenda-tgl">'+tgl+' (hari ini)</p>'
-  +'<p class="note hasil-agenda-ringkas">Wajib '+ringkasH(WAJIB_H)+' \u00b7 Sunnah '+ringkasH(SUNNAH_H)+'</p>'
+ if(memuat&&dataH===null){e.innerHTML=labelTglH()+'<p class="note">\u23f3 Memuat hasil agenda sholatmu\u2026</p>';return;}
+ e.innerHTML=labelTglH()
+  +'<div class="hasil-stat-grid">'+statH("Sholat Wajib",WAJIB_H)+statH("Sholat Sunnah",SUNNAH_H)+'</div>'
   +'<h3 class="hasil-agenda-judul">Sholat Wajib</h3><div class="hasil-agenda-grid">'
   +WAJIB_H.map(function(x){return itemHtml(x[0],x[1]);}).join("")+'</div>'
   +'<h3 class="hasil-agenda-judul">Sholat Sunnah</h3><div class="hasil-agenda-grid">'
@@ -1165,19 +1246,36 @@ function dengarH(){
  dataH=null;
  if(window.__uid&&dbH){
   memuat=true;
-  var uidSaya=window.__uid;
-  refH=dbH.ref("users/"+uidSaya+"/sholat/"+tglHariIni());
+  var uidSaya=window.__uid,tglSaya=tglH;
+  refH=dbH.ref("users/"+uidSaya+"/sholat/"+tglSaya);
   refH.on("value",function(snap){
-   if(window.__uid!==uidSaya)return;
+   if(window.__uid!==uidSaya||tglH!==tglSaya)return;
    dataH=snap.val();memuat=false;paintH();
   },function(){
-   if(window.__uid!==uidSaya)return;
+   if(window.__uid!==uidSaya||tglH!==tglSaya)return;
    memuat=false;var e=el();
-   if(e)e.innerHTML='<p class="note">Hasil agenda sholatmu belum bisa dimuat.</p>';
+   if(e)e.innerHTML=labelTglH()+'<p class="note">Hasil agenda sholatmu belum bisa dimuat.</p>';
   });
  }else memuat=false;
  paintH();
 }
+function gantiTglH(tgl){
+ if(!tglValidH(tgl)||tgl===tglH){paintH();return;}
+ tglH=tgl;dengarH();
+}
+function geserH(hari){
+ var d=new Date(tglH+"T00:00:00");d.setDate(d.getDate()+hari);gantiTglH(tglISO_H(d));
+}
+(function ikatKontrolH(){
+ var prev=document.getElementById("hasilPrev"),next=document.getElementById("hasilNext"),
+  inp=document.getElementById("hasilTanggalPilih"),x=document.getElementById("hasilTanggalX"),
+  hariIni=document.getElementById("hasilHariIni");
+ if(prev)prev.onclick=function(){geserH(-1);};
+ if(next)next.onclick=function(){geserH(1);};
+ if(inp)inp.onchange=function(){gantiTglH(inp.value||tglHariIni());};
+ if(x)x.onclick=function(){gantiTglH(tglHariIni());};
+ if(hariIni)hariIni.onclick=function(){gantiTglH(tglHariIni());};
+})();
 window.dengarSholat=function(){authDiketahui=true;dengarH();};
 document.addEventListener("religizz-akun",function(){authDiketahui=true;dengarH();});
 paintH();

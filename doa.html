@@ -28,14 +28,16 @@ h1{color:#8a6508;margin:0 0 6px}h2{color:#8a6508}
 .note{color:#7a6414;font-size:.92rem}
 input{width:100%;padding:12px 15px;border:1.5px solid #ecd28a;border-radius:14px;font:inherit;background:#fff;color:#3f3413}
 .clearx-wrap{position:relative;flex:1}.clearx-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;border-radius:50%;background:#d4a017;color:#fff;font-weight:800}
-.doa-list{max-height:calc(100dvh - 300px);min-height:320px;overflow-y:auto;padding-right:6px;margin-top:16px}
-.doa-card{background:linear-gradient(160deg,#fffdf5,#fff3d6);border:1.5px solid #e8c96a;border-radius:20px;padding:20px 14px;text-align:center;cursor:pointer;box-shadow:0 10px 26px rgba(138,101,8,.10);transition:transform .15s ease,box-shadow .15s ease;color:#3f3413;font:inherit}
+.doa-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:16px}
+@media(max-width:760px){.doa-list{grid-template-columns:repeat(2,1fr);gap:10px}}
+.doa-card{position:relative;display:block;text-decoration:none;background:linear-gradient(160deg,#fffdf5,#fff3d6);border:1.5px solid #e8c96a;border-radius:20px;padding:20px 14px;text-align:center;cursor:pointer;box-shadow:0 10px 26px rgba(138,101,8,.10);transition:transform .15s ease,box-shadow .15s ease;color:#3f3413;font:inherit}
 .doa-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(138,101,8,.18)}
 .doa-ikon{display:inline-flex;width:62px;height:62px;border-radius:50%;align-items:center;justify-content:center;font-size:1.9rem;background:radial-gradient(circle at 35% 30%,#fff8e1,#f3d98b);border:1.5px solid #d4af37;margin-bottom:10px}
 .doa-card b{display:block;color:#8a6508;line-height:1.3}
 .doa-card small{opacity:.65;font-weight:700}
 html[data-tema="gelap"] .doa-card{background:linear-gradient(160deg,#262115,#1d1a10);border-color:#6b5207;color:#f3e9cf}
 html[data-tema="gelap"] .doa-card b{color:#e8c96a}
+.doa-fav{position:absolute;top:10px;right:12px;font-size:1.05rem}
 .doa-tools{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .doa-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:64px;height:54px;padding:4px 10px;border:1px solid #d4af37;border-radius:14px;background:#fff8e1;font-size:1.1rem;cursor:pointer;color:#3f3413}
 .doa-tools button small{font-size:.68rem;font-weight:800}
@@ -92,7 +94,7 @@ html[data-tema="gelap"] footer{color:#e8c96a}
 <header>
 <div class="logo"><a href="./" aria-label="Beranda Religizz"><img id="logoImg" alt="Logo Religizz" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 80'%3E%3Cpath d='M40 8c4 10 18 14 18 28H22C22 22 36 18 40 8z' fill='%23d4a017'/%3E%3Crect x='18' y='38' width='44' height='30' rx='4' fill='%231e7a46'/%3E%3Crect x='34' y='48' width='12' height='20' rx='6' fill='%23fff7e0'/%3E%3Crect x='12' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Crect x='62' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Ctext x='80' y='52' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%238a6508'%3EReligi%3Ctspan fill='%231e7a46'%3Ezz%3C/tspan%3E%3C/text%3E%3C/svg%3E" style="display:inline-block;height:64px;width:auto;max-width:250px;object-fit:contain;vertical-align:middle"></a></div>
 <nav>
-<a href="./#adzan">🕐 Jadwal Adzan</a><a href="agenda.html">✅ Agenda</a><a href="./#artikel">📰 Artikel</a><a href="quran.html">📖 Quran</a><a href="sholat.html?v=20261226c">🧎 Sholat</a><a href="masjid.html">🕌 Masjid</a><a href="makkah-madinah.html">🕋 Makkah & Madinah</a><a href="doa.html" class="aktif">🤲 Doa</a>
+<a href="./#adzan">🕐 Jadwal Adzan</a><a href="agenda.html">✅ Agenda</a><a href="./#artikel">📰 Artikel</a><a href="quran.html">📖 Quran</a><a href="sholat.html?v=20261226c">🧎 Sholat</a><a href="kiblat.html">🧭 Kiblat</a><a href="masjid.html">🕌 Masjid</a><a href="makkah-madinah.html">🕋 Makkah & Madinah</a><a href="doa.html" class="aktif">🤲 Doa</a>
 <a href="https://farizgenz.github.io/farizgenz/">🏠 farizgenz</a>
 </nav>
 <div class="hdr-aksi">
@@ -104,7 +106,7 @@ html[data-tema="gelap"] footer{color:#e8c96a}
 <main>
 <p style="margin:0 0 10px"><a href="./" style="font-weight:800;color:#1e7a46;text-decoration:none">← Kembali ke Beranda Religizz</a></p>
 <h1>🤲 Doa Sehari-hari</h1>
-<p class="note">Kumpulan doa harian lengkap dengan teks Arab, latin, dan artinya. Geser daftarnya untuk melihat doa lainnya.</p>
+<p class="note">Kumpulan doa harian lengkap dengan teks Arab, latin, dan artinya. Ketuk kartu doa untuk membuka halaman doanya.</p>
 <div class="clearx-wrap"><input id="cariDoa" placeholder="🔍 Cari doa… mis. makan, tidur, kendaraan"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" id="btnDoaFavorit" aria-pressed="false" style="padding:10px 18px;border-radius:999px;border:1.5px solid #c9a227;background:transparent;color:#8a6508;font-weight:800;cursor:pointer">⭐ Favorit Saya</button><span class="note" id="doaFavInfo"></span></div>
 <div class="doa-list" id="doaList"></div>
@@ -113,16 +115,11 @@ html[data-tema="gelap"] footer{color:#e8c96a}
 <footer class="footer-religizz"></footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="doa-bersama.js?v=20261228doa1"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=x=>String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
-const DOA=[["Bangun Tidur", "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ", "Alhamdulillāhilladzī ahyānā ba‘da mā amātanā wa ilaihin-nusyūr.", "Segala puji bagi Allah yang menghidupkan kami setelah mematikan kami, dan kepada-Nya kami dibangkitkan."], ["Masuk Kamar Mandi", "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ", "Allāhumma innī a‘ūdzu bika minal-khubutsi wal-khabā’its.", "Ya Allah, aku berlindung kepada-Mu dari setan laki-laki dan setan perempuan."], ["Keluar Kamar Mandi", "غُفْرَانَكَ، الْحَمْدُ لِلَّهِ الَّذِي أَذْهَبَ عَنِّي الْأَذَى وَعَافَانِي", "Ghufrānaka, alhamdulillāhilladzī adzhaba ‘annil-adzā wa ‘āfānī.", "Aku memohon ampunan-Mu (ya Allah). Segala puji bagi Allah yang telah menghilangkan kotoran dariku dan menyehatkanku."], ["Sebelum Makan", "بِسْمِ اللَّهِ وَعَلَى بَرَكَةِ اللَّهِ، اللَّهُمَّ بَارِكْ لَنَا فِيمَا رَزَقْتَنَا وَقِنَا عَذَابَ النَّارِ", "Bismillāhi wa ‘alā barakatillāh, Allāhumma bārik lanā fīmā razaqtanā wa qinā ‘adzāban-nār.", "Dengan nama Allah dan atas berkah Allah. Ya Allah, berkahilah kami dalam rezeki yang Engkau berikan kepada kami dan jagalah kami dari siksa neraka. (Jika lupa membaca di awal: Bismillāhi fī awwalihi wa ākhirihi — dengan nama Allah pada awal dan akhirnya.)"], ["Sesudah Makan", "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ", "Alhamdulillāhilladzī ath‘amanī hādzā wa razaqanīhi min ghairi haulin minnī wa lā quwwah.", "Segala puji bagi Allah yang memberi makan ini kepadaku dan merezekikannya kepadaku tanpa daya dan kekuatan dariku."], ["Berpakaian", "الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ", "Alhamdulillāhilladzī kasānī hādzā wa razaqanīhi min ghairi haulin minnī wa lā quwwah.", "Segala puji bagi Allah yang memakaikan pakaian ini kepadaku dan merezekikannya kepadaku tanpa daya dan kekuatan dariku."], ["Bercermin", "اللَّهُمَّ أَنْتَ حَسَّنْتَ خَلْقِي فَحَسِّنْ خُلُقِي", "Allāhumma anta hassanta khalqī fa hassin khuluqī.", "Ya Allah, Engkau telah membaguskan penciptaanku, maka baguskanlah akhlakku."], ["Keluar Rumah", "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", "Bismillāhi tawakkaltu ‘alallāh, lā haula wa lā quwwata illā billāh.", "Dengan nama Allah, aku bertawakal kepada Allah. Tiada daya dan kekuatan kecuali dengan pertolongan Allah."], ["Masuk Rumah", "بِسْمِ اللَّهِ وَلَجْنَا وَبِسْمِ اللَّهِ خَرَجْنَا وَعَلَى رَبِّنَا تَوَكَّلْنَا", "Bismillāhi walajnā wa bismillāhi kharajnā wa ‘alā rabbinā tawakkalnā.", "Dengan nama Allah kami masuk, dengan nama Allah kami keluar, dan kepada Tuhan kami, kami bertawakal."], ["Naik Kendaraan", "سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ", "Subhānalladzī sakhkhara lanā hādzā wa mā kunnā lahū muqrinīn, wa innā ilā rabbinā lamunqalibūn.", "Mahasuci Allah yang menundukkan kendaraan ini untuk kami, padahal kami tidak mampu menguasainya, dan sesungguhnya kami akan kembali kepada Tuhan kami."], ["Masuk Masjid", "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ", "Allāhummaftah lī abwāba rahmatik.", "Ya Allah, bukakanlah untukku pintu-pintu rahmat-Mu."], ["Keluar Masjid", "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ", "Allāhumma innī as’aluka min fadlik.", "Ya Allah, sesungguhnya aku memohon karunia-Mu."], ["Sebelum Wudhu", "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ، نَوَيْتُ الْوُضُوءَ لِرَفْعِ الْحَدَثِ الْأَصْغَرِ فَرْضًا لِلَّهِ تَعَالَى", "Bismillāhir-rahmānir-rahīm. Nawaitul-wudhū’a liraf‘il-hadatsil-ashghari fardhan lillāhi ta‘ālā.", "Dengan nama Allah Yang Maha Pengasih lagi Maha Penyayang. Aku berniat berwudhu untuk menghilangkan hadas kecil, fardu karena Allah Ta‘ala."], ["Sesudah Wudhu", "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ، اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ", "Asyhadu an lā ilāha illallāhu wahdahū lā syarīka lah, wa asyhadu anna Muhammadan ‘abduhū wa rasūluh. Allāhummaj‘alnī minat-tawwābīna waj‘alnī minal-mutathahhirīn.", "Aku bersaksi tiada tuhan selain Allah Yang Maha Esa, tiada sekutu bagi-Nya, dan aku bersaksi Muhammad adalah hamba dan utusan-Nya. Ya Allah, jadikanlah aku termasuk orang-orang yang bertobat dan orang-orang yang menyucikan diri."], ["Sesudah Adzan", "اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ", "Allāhumma rabba hādzihid-da‘watit-tāmmah wash-shalātil-qā’imah, āti Muhammadanil-wasīlata wal-fadhīlah, wab‘atshu maqāman mahmūdanilladzī wa‘adtah.", "Ya Allah, Tuhan pemilik panggilan yang sempurna dan sholat yang didirikan ini, berikanlah kepada Muhammad wasilah dan keutamaan, dan bangkitkanlah ia pada kedudukan terpuji yang telah Engkau janjikan."], ["Ketika Iqamah", "أَقَامَهَا اللَّهُ وَأَدَامَهَا وَجَعَلَنِي مِنْ صَالِحِي أَهْلِهَا", "Aqāmahallāhu wa adāmahā wa ja‘alanī min shālihī ahlihā.", "Semoga Allah menegakkan dan mengekalkan sholat ini, dan menjadikanku termasuk orang-orang saleh yang mengerjakannya. (Dibaca ketika muazin mengucapkan: qad qāmatish-shalāh.)"], ["Sesudah Sholat (Istighfar)", "أَسْتَغْفِرُ اللَّهَ (ثَلَاثًا) اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ", "Astaghfirullāh (3 kali). Allāhumma antas-salām wa minkas-salām, tabārakta yā dzal-jalāli wal-ikrām.", "Aku memohon ampun kepada Allah (3 kali). Ya Allah, Engkau Mahasejahtera dan dari-Mu kesejahteraan, Mahaberkah Engkau wahai Pemilik keagungan dan kemuliaan."], ["Masuk Pasar", "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ يُحْيِي وَيُمِيتُ وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", "Lā ilāha illallāhu wahdahū lā syarīka lah, lahul-mulku wa lahul-hamdu yuhyī wa yumītu wa huwa hayyun lā yamūt, biyadihil-khairu wa huwa ‘alā kulli syai’in qadīr.", "Tiada tuhan selain Allah Yang Maha Esa, tiada sekutu bagi-Nya. Milik-Nya kerajaan dan pujian. Dia menghidupkan dan mematikan, Dia Mahahidup tidak mati. Di tangan-Nya segala kebaikan dan Dia Mahakuasa atas segala sesuatu."], ["Ketika Hujan", "اللَّهُمَّ صَيِّبًا نَافِعًا", "Allāhumma shayyiban nāfi‘an.", "Ya Allah, jadikanlah hujan ini hujan yang bermanfaat."], ["Sesudah Hujan", "مُطِرْنَا بِفَضْلِ اللَّهِ وَرَحْمَتِهِ", "Muthirnā bifadhlillāhi wa rahmatih.", "Kami diberi hujan karena karunia dan rahmat Allah."], ["Ketika Ada Petir", "سُبْحَانَ الَّذِي يُسَبِّحُ الرَّعْدُ بِحَمْدِهِ وَالْمَلَائِكَةُ مِنْ خِيفَتِهِ", "Subhānalladzī yusabbihur-ra‘du bihamdihī wal-malā’ikatu min khīfatih.", "Mahasuci Allah yang petir bertasbih dengan memuji-Nya, begitu pula para malaikat karena takut kepada-Nya."], ["Menjenguk Orang Sakit", "لَا بَأْسَ طَهُورٌ إِنْ شَاءَ اللَّهُ", "Lā ba’sa, thahūrun insyā Allāh.", "Tidak apa-apa, semoga sakit ini menjadi penyuci dosa, insya Allah."], ["Kesembuhan", "اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَاسَ اشْفِ أَنْتَ الشَّافِي لَا شِفَاءَ إِلَّا شِفَاؤُكَ شِفَاءً لَا يُغَادِرُ سَقَمًا", "Allāhumma rabban-nāsi adzhibil-ba’sa, isyfi antasy-syāfī, lā syifā’a illā syifā’uka, syifā’an lā yughādiru saqamā.", "Ya Allah, Tuhan manusia, hilangkanlah penyakit ini. Sembuhkanlah, Engkau Maha Penyembuh, tiada kesembuhan kecuali kesembuhan dari-Mu, kesembuhan yang tidak meninggalkan penyakit."], ["Bepergian (Safar)", "اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ", "Allāhumma innā nas’aluka fī safarinā hādzal-birra wat-taqwā wa minal-‘amali mā tardhā. Allāhumma hawwin ‘alainā safaranā hādzā wathwi ‘annā bu‘dah.", "Ya Allah, kami memohon kepada-Mu dalam perjalanan ini kebaikan dan ketakwaan, serta amal yang Engkau ridai. Ya Allah, mudahkanlah perjalanan kami ini dan dekatkanlah jaraknya bagi kami."], ["Sebelum Tidur", "بِاسْمِكَ اللَّهُمَّ أَحْيَا وَبِاسْمِكَ أَمُوتُ، اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ", "Bismika Allāhumma ahyā wa bismika amūt. Allāhumma qinī ‘adzābaka yauma tab‘atsu ‘ibādak.", "Dengan nama-Mu ya Allah aku hidup dan dengan nama-Mu aku mati. Ya Allah, jagalah aku dari siksa-Mu pada hari Engkau membangkitkan hamba-hamba-Mu."], ["Mimpi Buruk", "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ", "A‘ūdzu billāhi minasy-syaithānir-rajīm.", "Aku berlindung kepada Allah dari setan yang terkutuk. (Lalu meludah ringan ke kiri tiga kali dan berbalik posisi tidur.)"], ["Istighfar (Sayyidul Istighfar)", "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ خَلَقْتَنِي وَأَنَا عَبْدُكَ وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ", "Allāhumma anta rabbī lā ilāha illā anta, khalaqtanī wa ana ‘abduka wa ana ‘alā ‘ahdika wa wa‘dika mastatha‘tu. A‘ūdzu bika min syarri mā shana‘tu, abū’u laka bini‘matika ‘alayya wa abū’u laka bidzanbī faghfir lī, fa innahū lā yaghfirudz-dzunūba illā anta.", "Ya Allah, Engkau Tuhanku, tiada tuhan selain Engkau. Engkau menciptakanku dan aku hamba-Mu. Aku berada di atas perjanjian dan janji-Mu semampuku. Aku berlindung kepada-Mu dari keburukan perbuatanku. Aku mengakui nikmat-Mu kepadaku dan mengakui dosaku, maka ampunilah aku, sesungguhnya tiada yang mengampuni dosa kecuali Engkau."], ["Untuk Kedua Orang Tua", "رَّبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا", "Rabbighfir lī wa liwālidayya warhamhumā kamā rabbayānī shaghīrā.", "Ya Tuhanku, ampunilah aku dan kedua orang tuaku, dan sayangilah mereka sebagaimana mereka menyayangiku di waktu kecil."], ["Kebaikan Dunia dan Akhirat", "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ", "Rabbanā ātinā fid-dunyā hasanah wa fil-ākhirati hasanah wa qinā ‘adzāban-nār.", "Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari azab neraka."], ["Menuju Bulan Ramadhan", "اللَّهُمَّ بَارِكْ لَنَا فِي رَجَبَ وَشَعْبَانَ وَبَلِّغْنَا رَمَضَانَ", "Allāhumma bārik lanā fī Rajaba wa Sya‘bāna wa ballighnā Ramadhān.", "Ya Allah, berkahilah kami pada bulan Rajab dan Sya’ban, dan pertemukanlah kami dengan bulan Ramadhan."], ["Berbuka Puasa", "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ", "Dzahabazh-zhama’u wabtallatil-‘urūqu wa tsabatal-ajru insyā Allāh.", "Telah hilang rasa haus, urat-urat telah basah, dan pahala telah tetap, insya Allah."], ["Malam Lailatul Qadar", "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي", "Allāhumma innaka ‘afuwwun tuhibbul-‘afwa fa‘fu ‘annī.", "Ya Allah, sesungguhnya Engkau Maha Pemaaf dan menyukai kemaafan, maka maafkanlah aku."], ["Ilmu yang Bermanfaat", "اللَّهُمَّ انْفَعْنِي بِمَا عَلَّمْتَنِي وَعَلِّمْنِي مَا يَنْفَعُنِي وَزِدْنِي عِلْمًا", "Allāhummanfa‘nī bimā ‘allamtanī wa ‘allimnī mā yanfa‘unī wa zidnī ‘ilmā.", "Ya Allah, manfaatkanlah aku dengan ilmu yang Engkau ajarkan kepadaku, ajarkanlah aku ilmu yang bermanfaat bagiku, dan tambahkanlah ilmu kepadaku."], ["Ketika Bersin", "الْحَمْدُ لِلَّهِ", "Alhamdulillāh.", "Segala puji bagi Allah. (Yang mendengar menjawab: Yarhamukallāh — semoga Allah merahmatimu; lalu dijawab: Yahdīkumullāhu wa yushlihu bālakum.)"], ["Ketika Marah", "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ", "A‘ūdzu billāhi minasy-syaithānir-rajīm.", "Aku berlindung kepada Allah dari setan yang terkutuk."], ["Mendengar Kabar Duka", "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ، اللَّهُمَّ أْجُرْنِي فِي مُصِيبَتِي وَأَخْلِفْ لِي خَيْرًا مِنْهَا", "Innā lillāhi wa innā ilaihi rāji‘ūn. Allāhumma’jurnī fī mushībatī wa akhlif lī khairan minhā.", "Sesungguhnya kami milik Allah dan kepada-Nya kami kembali. Ya Allah, berilah aku pahala dalam musibahku dan gantilah dengan yang lebih baik darinya."], ["Masuk Pagi Hari", "اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ", "Allāhumma bika ashbahnā wa bika amsainā wa bika nahyā wa bika namūtu wa ilaikan-nusyūr.", "Ya Allah, dengan-Mu kami memasuki pagi, dengan-Mu kami memasuki sore, dengan-Mu kami hidup, dengan-Mu kami mati, dan kepada-Mu kami dibangkitkan."], ["Masuk Sore Hari", "اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ", "Allāhumma bika amsainā wa bika ashbahnā wa bika nahyā wa bika namūtu wa ilaikal-mashīr.", "Ya Allah, dengan-Mu kami memasuki sore, dengan-Mu kami memasuki pagi, dengan-Mu kami hidup, dengan-Mu kami mati, dan kepada-Mu tempat kembali."], ["Perlindungan dari Kesedihan dan Utang", "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ", "Allāhumma innī a‘ūdzu bika minal-hammi wal-hazan, wal-‘ajzi wal-kasal, wal-bukhli wal-jubn, wa dhala‘id-daini wa ghalabatir-rijāl.", "Ya Allah, aku berlindung kepada-Mu dari kegelisahan dan kesedihan, kelemahan dan kemalasan, kekikiran dan kepengecutan, lilitan utang dan penindasan orang."], ["Akhir Tahun Hijriah", "اللَّهُمَّ مَا عَمِلْتُ فِي هَذِهِ السَّنَةِ مِمَّا نَهَيْتَنِي عَنْهُ فَلَمْ أَتُبْ مِنْهُ وَلَمْ تَرْضَهُ وَلَمْ تَنْسَهُ وَحَلُمْتَ عَلَيَّ بَعْدَ قُدْرَتِكَ عَلَى عُقُوبَتِي وَدَعَوْتَنِي إِلَى التَّوْبَةِ بَعْدَ جُرْأَتِي عَلَى مَعْصِيَتِكَ، اللَّهُمَّ إِنِّي أَسْتَغْفِرُكَ فَاغْفِرْ لِي، وَمَا عَمِلْتُ فِيهَا مِمَّا تَرْضَاهُ وَوَعَدْتَنِي عَلَيْهِ الثَّوَابَ فَأَسْأَلُكَ اللَّهُمَّ يَا كَرِيمُ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ أَنْ تَتَقَبَّلَهُ مِنِّي وَلَا تَقْطَعْ رَجَائِي مِنْكَ يَا كَرِيمُ", "Allāhumma mā ‘amiltu fī hādzihis-sanati mimmā nahaitanī ‘anhu falam atub minhu wa lam tardhahu wa lam tansahu wa halumta ‘alayya ba‘da qudratika ‘alā ‘uqūbatī wa da‘autanī ilat-taubati ba‘da jur’atī ‘alā ma‘shiyatik. Allāhumma innī astaghfiruka faghfir lī. Wa mā ‘amiltu fīhā mimmā tardhāhu wa wa‘adtanī ‘alaihit-tsawāba fa as’alukallāhumma yā Karīm yā Dzal-Jalāli wal-Ikrām an tataqabbalahu minnī wa lā taqtha‘ rajā’ī minka yā Karīm.", "Ya Allah, apa yang telah aku kerjakan pada tahun ini dari hal yang Engkau larang, lalu aku belum bertobat darinya, Engkau tidak meridhainya dan tidak melupakannya, namun Engkau tetap menyantuniku padahal Engkau mampu menghukumku, dan Engkau mengajakku bertobat setelah keberanianku bermaksiat kepada-Mu — ya Allah, aku memohon ampun kepada-Mu, maka ampunilah aku. Dan apa yang telah aku kerjakan pada tahun ini dari hal yang Engkau ridhai dan Engkau janjikan pahala atasnya, maka aku memohon kepada-Mu, ya Allah Yang Maha Pemurah, Pemilik Keagungan dan Kemuliaan, terimalah amal itu dariku dan jangan putuskan harapanku kepada-Mu, wahai Yang Maha Pemurah."], ["Awal Tahun Hijriah", "اللَّهُمَّ أَنْتَ الْأَبَدِيُّ الْقَدِيمُ الْأَوَّلُ، وَعَلَى فَضْلِكَ الْعَظِيمِ وَجُودِكَ الْمُعَوَّلِ، وَهَذَا عَامٌ جَدِيدٌ قَدْ أَقْبَلَ، أَسْأَلُكَ الْعِصْمَةَ فِيهِ مِنَ الشَّيْطَانِ وَأَوْلِيَائِهِ، وَالْعَوْنَ عَلَى هَذِهِ النَّفْسِ الْأَمَّارَةِ بِالسُّوءِ، وَالِاشْتِغَالَ بِمَا يُقَرِّبُنِي إِلَيْكَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ", "Allāhumma antal-Abadiyyul-Qadīmul-Awwal, wa ‘alā fadhlika al-‘azhīmi wa jūdika al-mu‘awwal. Wa hādzā ‘āmun jadīdun qad aqbal. As’alukal-‘ishmata fīhi minasy-syaithāni wa auliyā’ih, wal-‘auna ‘alā hādzihin-nafsil-ammārati bis-sū’, wal-isytighāla bimā yuqarribunī ilaika yā Dzal-Jalāli wal-Ikrām.", "Ya Allah, Engkau Yang Kekal, Yang Terdahulu, Yang Awal. Hanya kepada karunia-Mu yang agung dan kedermawanan-Mu aku bersandar. Ini adalah tahun baru yang telah datang. Aku memohon kepada-Mu penjagaan di dalamnya dari setan dan para pengikutnya, pertolongan melawan hawa nafsu yang selalu menyuruh kepada keburukan, dan kesibukan dengan hal-hal yang mendekatkanku kepada-Mu, wahai Pemilik Keagungan dan Kemuliaan."], ["Pergantian Tahun Baru", "اللَّهُمَّ اجْعَلْ هَذَا الْعَامَ عَامَ خَيْرٍ وَبَرَكَةٍ وَعَافِيَةٍ، وَاغْفِرْ لَنَا مَا مَضَى، وَبَارِكْ لَنَا فِيمَا بَقِيَ، وَاجْعَلْنَا فِيهِ مِنَ الشَّاكِرِينَ الطَّائِعِينَ يَا أَرْحَمَ الرَّاحِمِينَ", "Allāhummaj‘al hādzal-‘āma ‘āma khairin wa barakatin wa ‘āfiyah, waghfir lanā mā madhā, wa bārik lanā fīmā baqiya, waj‘alnā fīhi minasy-syākirīnat-thā’i‘īna yā Arhamar-Rāhimīn.", "Ya Allah, jadikanlah tahun ini tahun kebaikan, keberkahan, dan kesehatan. Ampunilah kami atas masa yang telah berlalu, berkahilah kami pada masa yang tersisa, dan jadikanlah kami di dalamnya termasuk orang-orang yang bersyukur dan taat, wahai Yang Maha Penyayang di antara para penyayang."], ["Melihat Hilal Awal Bulan", "اللَّهُمَّ أَهِلَّهُ عَلَيْنَا بِالْأَمْنِ وَالْإِيمَانِ، وَالسَّلَامَةِ وَالْإِسْلَامِ، رَبِّي وَرَبُّكَ اللَّهُ", "Allāhumma ahillahu ‘alainā bil-amni wal-īmān, was-salāmati wal-islām. Rabbī wa rabbukallāh.", "Ya Allah, tampakkanlah hilal itu kepada kami dengan membawa keamanan dan keimanan, keselamatan dan keislaman. Tuhanku dan Tuhanmu adalah Allah."], ["Sebelum Belajar", "رَبِّ اشْرَحْ لِي صَدْرِي، وَيَسِّرْ لِي أَمْرِي، وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي، يَفْقَهُوا قَوْلِي، رَبِّ زِدْنِي عِلْمًا", "Rabbisy-rah lī shadrī, wa yassir lī amrī, wahlul ‘uqdatam mil-lisānī, yafqahū qaulī. Rabbi zidnī ‘ilmā.", "Ya Tuhanku, lapangkanlah dadaku, mudahkanlah urusanku, dan lepaskanlah kekakuan dari lidahku agar mereka memahami perkataanku. Ya Tuhanku, tambahkanlah ilmu kepadaku."], ["Sesudah Belajar", "اللَّهُمَّ أَرِنَا الْحَقَّ حَقًّا وَارْزُقْنَا اتِّبَاعَهُ، وَأَرِنَا الْبَاطِلَ بَاطِلًا وَارْزُقْنَا اجْتِنَابَهُ", "Allāhumma arinal-haqqa haqqan warzuqnat-tibā‘ah, wa arinal-bāthila bāthilan warzuqnaj-tinābah.", "Ya Allah, tunjukkanlah kepada kami kebenaran sebagai kebenaran dan karuniakanlah kami kemampuan mengikutinya, dan tunjukkanlah kepada kami kebatilan sebagai kebatilan dan karuniakanlah kami kemampuan menjauhinya."], ["Memohon Rezeki Halal", "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ", "Allāhummak-finī bihalālika ‘an harāmik, wa aghninī bifadhlika ‘amman siwāk.", "Ya Allah, cukupkanlah aku dengan yang halal dari-Mu sehingga aku tidak memerlukan yang haram, dan kayakanlah aku dengan karunia-Mu sehingga aku tidak bergantung kepada selain-Mu."], ["Keteguhan Hati", "يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ", "Yā Muqallibal-qulūb, tsabbit qalbī ‘alā dīnik.", "Wahai Dzat Yang Membolak-balikkan hati, teguhkanlah hatiku di atas agama-Mu."], ["Memohon Ampunan", "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ", "Astaghfirullāhal-‘azhīm, alladzī lā ilāha illā huwal-Hayyul-Qayyūm, wa atūbu ilaih.", "Aku memohon ampun kepada Allah Yang Maha Agung, yang tiada tuhan selain Dia, Yang Maha Hidup lagi Maha Mengurus makhluk-Nya, dan aku bertobat kepada-Nya."], ["Perlindungan di Akhir Sholat", "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ، وَمِنْ عَذَابِ الْقَبْرِ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ", "Allāhumma innī a‘ūdzu bika min ‘adzābi jahannam, wa min ‘adzābil-qabr, wa min fitnatil-mahyā wal-mamāt, wa min syarri fitnatil-Masīhid-Dajjāl.", "Ya Allah, aku berlindung kepada-Mu dari azab neraka Jahanam, dari azab kubur, dari fitnah kehidupan dan kematian, dan dari keburukan fitnah Al-Masih Ad-Dajjal."], ["Melihat Orang Tertimpa Musibah", "الْحَمْدُ لِلَّهِ الَّذِي عَافَانِي مِمَّا ابْتَلَاكَ بِهِ، وَفَضَّلَنِي عَلَى كَثِيرٍ مِمَّنْ خَلَقَ تَفْضِيلًا", "Alhamdulillāhilladzī ‘āfānī mimmab-talāka bih, wa faddhalanī ‘alā katsīrim mimman khalaqa tafdhīlā.", "Segala puji bagi Allah yang telah menyelamatkanku dari cobaan yang menimpamu, dan melebihkanku atas banyak makhluk yang Dia ciptakan dengan kelebihan yang nyata."], ["Ketika Mendapat Nikmat", "الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ", "Alhamdulillāhilladzī bini‘matihī tatimmush-shālihāt.", "Segala puji bagi Allah, yang dengan nikmat-Nya segala kebaikan menjadi sempurna."], ["Untuk Keturunan Saleh", "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا", "Rabbanā hab lanā min azwājinā wa dzurriyyātinā qurrata a‘yunin waj‘alnā lil-muttaqīna imāmā.", "Ya Tuhan kami, anugerahkanlah kepada kami pasangan dan keturunan yang menyejukkan pandangan mata, dan jadikanlah kami pemimpin bagi orang-orang yang bertakwa."], ["Doa untuk Pengantin", "بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ", "Bārakallāhu laka wa bāraka ‘alaika wa jama‘a bainakumā fī khair.", "Semoga Allah memberkahimu, memberkahi atasmu, dan mengumpulkan kalian berdua dalam kebaikan."], ["Ziarah Kubur", "السَّلَامُ عَلَيْكُمْ أَهْلَ الدِّيَارِ مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ، وَإِنَّا إِنْ شَاءَ اللَّهُ بِكُمْ لَلَاحِقُونَ، أَسْأَلُ اللَّهَ لَنَا وَلَكُمُ الْعَافِيَةَ", "Assalāmu ‘alaikum ahlad-diyāri minal-mu’minīna wal-muslimīn, wa innā insyā’allāhu bikum lalāhiqūn. As’alullāha lanā wa lakumul-‘āfiyah.", "Salam sejahtera atas kalian, wahai penghuni kubur dari kalangan mukminin dan muslimin. Sesungguhnya kami, insya Allah, akan menyusul kalian. Aku memohon kepada Allah keselamatan untuk kami dan untuk kalian."], ["Doa untuk Jenazah", "اللَّهُمَّ اغْفِرْ لَهُ وَارْحَمْهُ وَعَافِهِ وَاعْفُ عَنْهُ، وَأَكْرِمْ نُزُلَهُ وَوَسِّعْ مُدْخَلَهُ، وَاغْسِلْهُ بِالْمَاءِ وَالثَّلْجِ وَالْبَرَدِ", "Allāhummaghfir lahū warhamhu wa ‘āfihī wa‘fu ‘anhu, wa akrim nuzulahū wa wassi‘ mudkhalahū, waghsilhu bil-mā’i wats-tsalji wal-barad.", "Ya Allah, ampunilah dia, rahmatilah dia, selamatkanlah dia, dan maafkanlah dia. Muliakanlah tempat singgahnya dan lapangkanlah tempat masuknya. Bersihkanlah dia dengan air, salju, dan embun yang dingin."], ["Ketika Angin Kencang", "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَخَيْرَ مَا فِيهَا، وَخَيْرَ مَا أُرْسِلَتْ بِهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ مَا فِيهَا، وَشَرِّ مَا أُرْسِلَتْ بِهِ", "Allāhumma innī as’aluka khairahā, wa khaira mā fīhā, wa khaira mā ursilat bih, wa a‘ūdzu bika min syarrihā, wa syarri mā fīhā, wa syarri mā ursilat bih.", "Ya Allah, aku memohon kepada-Mu kebaikan angin ini, kebaikan apa yang ada di dalamnya, dan kebaikan apa yang ia diutus dengannya. Dan aku berlindung kepada-Mu dari keburukan angin ini, keburukan apa yang ada di dalamnya, dan keburukan apa yang ia diutus dengannya."], ["Menjawab Bersin", "يَرْحَمُكَ اللَّهُ", "Yarhamukallāh.", "Semoga Allah merahmatimu. (Dibaca untuk orang yang bersin lalu mengucapkan alhamdulillah)"]];
-const IKON_DOA=[["tahun","🎆"],["hilal","🌙"],["belajar","📖"],["rezeki","💰"],["keteguhan","💚"],["ampunan","🕊️"],["perlindungan","🛡️"],["musibah","🤲"],["nikmat","🙏"],["keturunan","👶"],["pengantin","💍"],["ziarah","🪦"],["jenazah","🕊️"],["angin","💨"],["bersin","🤧"],["tidur","🌙"],["bangun","☀️"],["makan","🍽️"],["minum","🥛"],["wc","🚪"],["kamar mandi","🚿"],["masuk rumah","🏠"],["keluar rumah","🚶"],["kendaraan","🚗"],["bepergian","🧳"],["masjid","🕌"],["azan","📣"],["wudu","💧"],["bercermin","🪞"],["berpakaian","👕"],["hujan","🌧️"],["petir","⚡"],["sakit","🤒"],["menjenguk","💐"],["orang tua","👨‍👩‍👧"],["ilmu","📚"],["rezeki","💰"],["utang","🧾"],["sedih","💛"],["pagi","🌅"],["sore","🌇"],["musibah","🤲"],["kebaikan","✨"],["dunia","🌍"],["akhirat","🌙"],["surga","🌿"],["neraka","🔥"],["ampun","🕊️"],["syukur","🙏"],["perjalanan","🛣️"],["pasar","🛍️"],["marah","🕊️"],["bersin","🤧"],["menguap","🥱"],["mimpi","💭"],["istri","💍"],["anak","👶"],["keluarga","🏡"],["makanan","🍽️"],["berbuka","🌙"],["puasa","🌙"],["tidur","🌙"]];
-function ikonDoa(judul){
-  const j=judul.toLowerCase();
-  for(const [k,v] of IKON_DOA)if(j.includes(k))return v;
-  return "🤲";
-}
+/* DOA & ikonDoa dari doa-bersama.js */
 let hanyaFavoritDoa=false;
 function favDoa(){return (window.ReligizzAkun&&ReligizzAkun.data().doaFavorit)||{};}
 function paintDoa(q){
@@ -132,195 +129,14 @@ function paintDoa(q){
     &&(!nq||d[0].toLowerCase().includes(nq)||d[2].toLowerCase().includes(nq)||d[3].toLowerCase().includes(nq)));
   $("doaList").innerHTML=list.map(d=>{
     const i=DOA.indexOf(d);
-    return '<article class="doa-item" id="doa-'+i+'"><h3>'+(i+1)+'. Doa '+esc(d[0])+'</h3>'
-      +'<div class="arab">'+esc(d[1])+'</div><div class="latin">'+esc(d[2])+'</div><div class="arti">'+esc(d[3])+'</div>'
-      +'<div class="doa-tools">'
-      +'<button type="button" data-doa-tool="audio" data-audio-btn="1" data-doa-i="'+i+'">🔊<small>Audio</small></button>'
-      +'<button type="button" data-doa-tool="share" data-doa-i="'+i+'">📤<small>Share</small></button>'
-      +'<button type="button" data-doa-tool="copy" data-doa-i="'+i+'">📋<small>Copy</small></button>'
-      +'<button type="button" data-doa-tool="latin" data-doa-i="'+i+'"><span class="mata-ikon">👁️</span><small>Latin</small></button>'
-      +'<button type="button" data-doa-tool="favorit" data-doa-i="'+i+'" title="Doa favorit (akun)">'+((window.ReligizzAkun&&favDoa()[ReligizzAkun.slug(d[0])])?"⭐":"☆")+'<small>Favorit</small></button>'
-      +'</div></article>';
+    const bintang=(window.ReligizzAkun&&fav[ReligizzAkun.slug(d[0])])?'<span class="doa-fav" title="Doa favorit">⭐</span>':"";
+    return '<a class="doa-card" href="doa-detail.html?no='+(i+1)+'">'+bintang
+      +'<span class="doa-ikon">'+ikonDoa(d[0])+'</span><b>Doa '+esc(d[0])+'</b>'
+      +'<small>Doa ke-'+(i+1)+' · Buka ›</small></a>';
   }).join("")||'<p class="note">Doa tidak ditemukan, coba kata lain.</p>';
-  document.querySelectorAll("[data-doa-tool]").forEach(b=>b.onclick=()=>toolDoa(b.dataset.doaTool,Number(b.dataset.doaI),b));
   $("doaInfo").textContent=hanyaFavoritDoa
     ?(window.__uid?("Menampilkan "+list.length+" doa favoritmu — tersinkron antar HP."):"🔐 Masuk akun untuk melihat doa favoritmu.")
     :("Menampilkan "+list.length+" dari "+DOA.length+" doa.");
-}
-function toolDoa(tool,i,btn){
-  const d=DOA[i];if(!d)return;
-  if(tool==="latin"){
-    const el=$("doa-"+i);
-    const sembunyi=el.classList.toggle("tanpa-latin-arti");
-    btn.querySelector(".mata-ikon").textContent=sembunyi?"🙈":"👁️";
-  }else if(tool==="copy"){
-    const teks=d[1]+"\n\n"+d[2]+"\n\n"+d[3]+"\n\n— Doa "+d[0]+" · Religizz";
-    const selesai=()=>toastDoa("📋 Doa tersalin ✓");
-    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(teks).then(selesai).catch(()=>copyCadangan(teks,selesai));
-    else copyCadangan(teks,selesai);
-  }else if(tool==="favorit"){
-    if(!window.ReligizzAkun)return;
-    if(!ReligizzAkun.wajibLogin("Doa favorit"))return;
-    const hasil=ReligizzAkun.toggleDoaFavorit(d[0]);
-    if(hasil===null)return;
-    toastDoa(hasil?"⭐ Doa favorit disimpan ke akunmu":"☆ Doa favorit dihapus");
-    paintDoa($("cariDoa").value);
-  }else if(tool==="audio"){bacaArab(d[1],btn,toastDoa);}
-  else if(tool==="share"){shareDoa(d);}
-}
-
-let ttsBtn=null,ttsAudio=null;
-function pilihSuara(voices){
-  return voices.find(v=>/^ar/i.test(v.lang))||voices.find(v=>v.default)||voices[0]||null;
-}
-function berhentiAudio(btn){
-  if("speechSynthesis" in window)speechSynthesis.cancel();
-  if(ttsAudio){ttsAudio.pause();ttsAudio=null;}
-  document.querySelectorAll("[data-audio-btn]").forEach(b=>b.innerHTML="🔊<small>Audio</small>");
-  ttsBtn=null;
-}
-function bacaArab(teks,btn,toast){
-  if(ttsBtn===btn&&(ttsAudio||("speechSynthesis" in window&&speechSynthesis.speaking))){berhentiAudio(btn);return;}
-  berhentiAudio(btn);
-  const bersih=String(teks||"").replace(/[\u0600-\u06FF]*[\(\[][^)\]]*[\)\]]/g,m=>/[\u0600-\u06FF]/.test(m)?m:"").replace(/۝/g," ").trim();
-  ttsBtn=btn;btn.innerHTML="⏸<small>Audio</small>";
-  const selesai=()=>{btn.innerHTML="🔊<small>Audio</small>";if(ttsBtn===btn)ttsBtn=null;ttsAudio=null;};
-  // audioQari: file MP3 suara Arab laki-laki fasih, diputar langsung (berfungsi di APK)
-  let h=0x811c9dc5;const bytes=new TextEncoder().encode(bersih);
-  for(let i=0;i<bytes.length;i++){h^=bytes[i];h=Math.imul(h,0x01000193)>>>0;}
-  const namaAudio=("0000000"+h.toString(16)).slice(-8);
-  fetch("audio/"+namaAudio+".txt").then(r=>{if(!r.ok)throw 0;return r.text();}).then(b64=>{
-    if(ttsBtn!==btn)return;
-    const bin=atob(b64.trim());const arr=new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
-    ttsAudio=new Audio(URL.createObjectURL(new Blob([arr],{type:"audio/mpeg"})));
-    ttsAudio.onended=selesai;
-    ttsAudio.onerror=()=>{if(ttsBtn===btn)bacaCadangan(bersih,btn,toast,selesai);};
-    ttsAudio.play().catch(()=>{if(ttsBtn===btn)bacaCadangan(bersih,btn,toast,selesai);});
-  }).catch(()=>{if(ttsBtn===btn)bacaCadangan(bersih,btn,toast,selesai);});
-}
-function bacaCadangan(bersih,btn,toast,selesai){
-  if("speechSynthesis" in window){
-    const u=new SpeechSynthesisUtterance(bersih);
-    u.lang="ar-SA";u.rate=0.85;
-    const suara=pilihSuara(speechSynthesis.getVoices());
-    if(suara)u.voice=suara;
-    u.onend=selesai;
-    u.onerror=()=>{if(ttsBtn===btn)bacaOnline(bersih,btn,toast,selesai);};
-    speechSynthesis.speak(u);
-    return;
-  }
-  bacaOnline(bersih,btn,toast,selesai);
-}
-function bacaOnline(bersih,btn,toast,selesai){
-  const potong=[];let sisa=bersih;
-  while(sisa.length>180){let i=sisa.lastIndexOf(" ",180);if(i<40)i=180;potong.push(sisa.slice(0,i));sisa=sisa.slice(i).trim();}
-  if(sisa)potong.push(sisa);
-  let idx=0;
-  const main=()=>{
-    if(ttsBtn!==btn)return;
-    if(idx>=potong.length){selesai();return;}
-    ttsAudio=new Audio("https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ar&q="+encodeURIComponent(potong[idx++]));
-    ttsAudio.onended=main;
-    ttsAudio.onerror=()=>{selesai();toast("⚠️ Perangkat ini tidak mendukung suara bacaan");};
-    ttsAudio.play().catch(()=>{selesai();toast("⚠️ Perangkat ini tidak mendukung suara bacaan");});
-  };
-  main();
-}
-function copyCadangan(teks,selesai){
-  const ta=document.createElement("textarea");ta.value=teks;document.body.appendChild(ta);ta.select();
-  let ok=false;try{ok=document.execCommand("copy");}catch(e){}
-  if(ok)selesai();else toastDoa("Gagal menyalin, coba lagi");
-  ta.remove();
-}
-function toastDoa(pesan){
-  let t=$("toastDoa");
-  if(!t){t=document.createElement("div");t.id="toastDoa";t.style.cssText="position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#14532d;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:10000;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw;text-align:center";document.body.appendChild(t);}
-  t.textContent=pesan;t.style.display="block";clearTimeout(t._timer);t._timer=setTimeout(()=>t.style.display="none",2600);
-}
-function bukaDoa(i){
-  const d=DOA[i];if(!d)return;
-  tutupDoa();
-  const ov=document.createElement("div");ov.id="doaOv";
-  ov.style.cssText="position:fixed;inset:0;background:rgba(20,16,4,.62);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px";
-  ov.innerHTML='<div id="doaDetail" style="background:#fffaf0;color:#3f3413;border-radius:22px;max-width:560px;width:100%;max-height:88dvh;overflow-y:auto;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.4)">'
-    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 style="margin:0;color:#8a6508">'+ikonDoa(d[0])+' Doa '+esc(d[0])+'</h3>'
-    +'<button type="button" id="doaX" style="width:36px;height:36px;flex:none;border:0;border-radius:50%;background:#dc2626;color:#fff;font-weight:800;cursor:pointer">✕</button></div>'
-    +'<div class="arab">'+esc(d[1])+'</div>'
-    +'<div class="latin">'+esc(d[2])+'</div>'
-    +'<div class="arti">'+esc(d[3])+'</div>'
-    +'<div class="doa-tools">'
-    +'<button type="button" id="doaAudio" data-audio-btn="1">🔊<small>Audio</small></button>'
-    +'<button type="button" id="doaShare">📤<small>Share</small></button>'
-    +'<button type="button" id="doaCopy">📋<small>Copy</small></button>'
-    +'<button type="button" id="doaLatin"><span id="doaMata">👁️</span><small>Latin</small></button>'
-    +'</div></div>';
-  document.body.appendChild(ov);
-  ov.onclick=e=>{if(e.target===ov)tutupDoa();};
-  $("doaX").onclick=tutupDoa;
-  $("doaLatin").onclick=()=>{
-    const sembunyi=$("doaDetail").classList.toggle("tanpa-latin-arti");
-    $("doaMata").textContent=sembunyi?"🙈":"👁️";
-  };
-  $("doaCopy").onclick=async()=>{
-    const teks=d[1]+"\n\n"+d[2]+"\n\n"+d[3]+"\n\n— Doa "+d[0]+" · Religizz";
-    try{await navigator.clipboard.writeText(teks);toastDoa("📋 Doa tersalin ✓");}
-    catch(e){
-      const ta=document.createElement("textarea");ta.value=teks;document.body.appendChild(ta);ta.select();
-      let ok=false;try{ok=document.execCommand("copy");}catch(e2){}
-      if(ok)toastDoa("📋 Doa tersalin ✓");else toastDoa("Gagal menyalin, coba lagi");
-      ta.remove();
-    }
-  };
-  $("doaShare").onclick=()=>shareDoa(d);
-  $("doaAudio").onclick=e=>bacaArab(d[1],e.currentTarget,toastDoa);
-}
-function tutupDoa(){const ov=$("doaOv");if(ov)ov.remove();}
-function bungkusTeksDoa(ctx,teks,x,y,maxLebar,tinggiBaris){
-  const kata=String(teks).split(/\s+/);let baris="";
-  for(const k of kata){
-    const coba=baris?baris+" "+k:k;
-    if(ctx.measureText(coba).width>maxLebar&&baris){ctx.fillText(baris,x,y);y+=tinggiBaris;baris=k;}
-    else baris=coba;
-  }
-  if(baris){ctx.fillText(baris,x,y);y+=tinggiBaris;}
-  return y;
-}
-async function gambarDoa(d){
-  {
-    const c=document.createElement("canvas");c.width=1080;c.height=1080;
-    const ctx=c.getContext("2d");
-    const grad=ctx.createLinearGradient(0,0,0,1080);grad.addColorStop(0,"#fffaf0");grad.addColorStop(1,"#f3e3ae");
-    ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1080);
-    ctx.strokeStyle="#d4af37";ctx.lineWidth=10;ctx.strokeRect(36,36,1008,1008);
-    ctx.textAlign="center";ctx.fillStyle="#8a6508";ctx.font="800 46px Georgia,serif";
-    let y=bungkusTeksDoa(ctx,"Doa "+d[0],540,130,880,58);
-    ctx.fillStyle="#14532d";ctx.direction="rtl";ctx.font="60px "+({kemenag:"'ReligizzKemenag'",utsmani:"'ReligizzUtsmani'",indopak:"'ReligizzIndoPak'"}[document.documentElement.dataset.fontArab]||"'ReligizzKemenag'")+",'Traditional Arabic',serif";
-    y=bungkusTeksDoa(ctx,d[1],540,y+70,880,100);
-    ctx.direction="ltr";ctx.fillStyle="#3f3413";ctx.font="italic 35px Georgia,serif";
-    y=bungkusTeksDoa(ctx,d[2],540,y+34,860,50);
-    ctx.font="37px Georgia,serif";ctx.fillStyle="#5c4a12";
-    bungkusTeksDoa(ctx,"“"+d[3]+"”",540,y+28,860,54);
-    try{
-      const r=await fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings.json");
-      const s=await r.json();const src=s&&(s.logo||s.favicon);
-      if(src){
-        const img=new Image();
-        await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=src;});
-        const ukuran=230;ctx.drawImage(img,540-ukuran/2,1080-ukuran-56,ukuran,ukuran);
-      }
-    }catch(e){}
-    return await new Promise(res=>c.toBlob(res,"image/png"));
-  }
-}
-function shareDoa(d){
-  const teks=d[1]+"\n\n"+d[3]+"\n\n— Doa "+d[0]+" · Religizz";
-  if(window.ReligizzBagikan){
-    ReligizzBagikan({judul:"Doa "+d[0],teks:teks,
-      url:"https://farizgenz.github.io/religizz/doa.html",toast:toastDoa,
-      buatGambar:async()=>({blob:await gambarDoa(d),
-        nama:"religizz-doa-"+d[0].toLowerCase().replace(/[^a-z0-9]+/g,"-")+".png"})});
-  }else if(navigator.share){navigator.share({title:"Doa "+d[0],text:teks}).catch(()=>{});}
 }
 $("cariDoa").oninput=e=>paintDoa(e.target.value);
 paintDoa("");
@@ -355,7 +171,7 @@ document.addEventListener("DOMContentLoaded",function(){
  var kb=document.createElement("button");kb.id="btnKiblatHdr";kb.textContent="🧭";kb.setAttribute("aria-label","Arah Kiblat");kb.title="Arah Kiblat";
  kb.style.cssText="display:none;width:42px;height:42px;border-radius:50%;border:1.5px solid #e8c96a;background:transparent;font-size:1.25rem;padding:0;cursor:pointer;align-items:center;justify-content:center";
  if(window.matchMedia("(max-width:760px)").matches)kb.style.display="inline-flex";
- kb.onclick=function(){if(typeof bukaFitur==="function")bukaFitur("kiblat");else location.href="./?fitur=kiblat";};
+ kb.onclick=function(){location.href="kiblat.html";};
  var ag=document.createElement("button");ag.id="btnAgendaHdr";ag.textContent="✅";ag.setAttribute("aria-label","Agenda Sholat");ag.title="Agenda Sholat";
  ag.style.cssText=kb.style.cssText;
  if(window.matchMedia("(max-width:760px)").matches)ag.style.display="inline-flex";
@@ -408,6 +224,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <!-- headerSeragam -->
 <script src="ikon.js?v=20261228audit1"></script>
 <script src="akun-bersama.js?v=20261228iospair3"></script>
-<script src="font-arab.js?v=20261228b"></script>
-<script src="header-bersama.js?v=20261228audit1"></script>
+<script src="font-arab.js?v=20261228c"></script>
+<script src="latin-bersama.js?v=20261228latin1"></script>
+<script src="header-bersama.js?v=20261228kiblat1"></script>
 </body></html>

@@ -30,7 +30,7 @@ function siap(fn){if(document.readyState==="loading")document.addEventListener("
 siap(function(){
   terapkan(ambil());
   var path=location.pathname;
-  var adaPilihan=/(quran|surat|doa|sholat)\.html/.test(path);
+  var adaPilihan=/(quran|surat|doa|doa-detail|sholat)\.html/.test(path);
   if(!adaPilihan||document.getElementById("pilihFontArab"))return;
   var h1=document.querySelector("main h1")||document.querySelector("h1");
   if(!h1)return;

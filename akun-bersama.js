@@ -195,6 +195,58 @@ window.__religizzGoogleGagal=function(msg){pesan(msg||"Login Google gagal, coba 
 function browserDalamAplikasi(){
   return /WhatsApp|FBAN|FBAV|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent);
 }
+function iosLayarUtama(){
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent)&&
+    (navigator.standalone===true||
+     (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches));
+}
+var kodePairing=null;
+try{kodePairing=new URLSearchParams(location.search).get("loginPair");}catch(e){}
+if(kodePairing&&!/^[a-f0-9]{32}$/.test(kodePairing))kodePairing=null;
+var DB_URL="https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app";
+function kirimPairing(idToken){
+  if(!kodePairing||!idToken)return Promise.resolve(false);
+  return fetch(DB_URL+"/loginPairing/"+kodePairing+".json",{method:"PUT",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({idToken:idToken,ts:Date.now()})})
+    .then(function(r){return r.ok;}).catch(function(){return false;});
+}
+function mulaiPairingIos(){
+  if(!fbSiap||!window.firebase||!firebase.auth){
+    pesan("\u23F3 Menyiapkan login Google\u2026");
+    fbJanji.then(function(fb){pesan(fb?"Login Google siap, ketuk tombolnya sekali lagi ya."
+      :"Login Google belum siap, cek koneksi lalu coba lagi.");});
+    return;
+  }
+  var arr=new Uint8Array(16);
+  (window.crypto||{}).getRandomValues?crypto.getRandomValues(arr):
+    arr.forEach(function(_,i){arr[i]=Math.floor(Math.random()*256);});
+  var kode=Array.prototype.map.call(arr,function(b){
+    return ("0"+b.toString(16)).slice(-2);}).join("");
+  var url=location.origin+location.pathname+"?loginPair="+kode;
+  /* iOS Layar Utama: penyimpanan terpisah dari Safari, jadi login Google
+     dilakukan di Safari lalu hasilnya diserahkan sekali pakai ke sini. */
+  window.open(url,"_blank");
+  pesan("\u23F3 Login Google dibuka di Safari. Selesai login di sana, kembali ke aplikasi Religizz ini \u2014 masuknya otomatis terbaca.");
+  var mulai=Date.now();
+  (function cek(){
+    if(window.__uid)return;
+    if(Date.now()-mulai>300000){
+      pesan("Login Google belum selesai. Ketuk Masuk dengan Google lagi untuk mencoba ulang.");return;}
+    fetch(DB_URL+"/loginPairing/"+kode+".json").then(function(r){return r.json();})
+      .then(function(v){
+        if(v&&v.idToken){
+          fetch(DB_URL+"/loginPairing/"+kode+".json",{method:"DELETE"}).catch(function(){});
+          var kredensial=firebase.auth.GoogleAuthProvider.credential(v.idToken);
+          auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
+            .then(function(){return auth().signInWithCredential(kredensial);})
+            .then(function(k){if(k&&k.user)mulaiSinkron(k.user);
+              pesan("\u2705 Berhasil masuk dengan Google di Layar Utama.");})
+            .catch(function(e){pesan(galat(e));});
+        }else setTimeout(cek,2000);
+      }).catch(function(){setTimeout(cek,3000);});
+  })();
+}
 function simpanTandaRedirect(v){
   try{if(v)sessionStorage.setItem("religizzGoogleRedirect","1");
     else sessionStorage.removeItem("religizzGoogleRedirect");}catch(e){}
@@ -213,6 +265,7 @@ $("akGoogle").onclick=function(){
     }else pesan("Login Google langsung butuh aplikasi Religizz versi 3.4. Update dulu ya, atau masuk pakai email + password.");
     return;
   }
+  if(iosLayarUtama()&&!kodePairing){mulaiPairingIos();return;}
   if(browserDalamAplikasi()){
     pesan("Login Google tidak bisa di browser dalam aplikasi. Ketuk menu ⋮ lalu pilih Buka di Chrome/Safari, kemudian login Google di sana.");
     return;
@@ -240,7 +293,11 @@ $("akGoogle").onclick=function(){
   try{janji=auth().signInWithPopup(provider);}
   catch(e){beres();googleRedirect(provider);return;}
   janji.then(function(k){beres();if(k&&k.user)mulaiSinkron(k.user);
-      pesan("✅ Berhasil masuk dengan Google.");})
+      var idt=k&&k.credential&&k.credential.idToken;
+      if(kodePairing&&idt){kirimPairing(idt).then(function(ok){
+        pesan(ok?"\u2705 Berhasil masuk dengan Google. Sekarang kembali ke aplikasi Religizz di Layar Utama \u2014 di sana sudah terbaca login."
+          :"Login Google berhasil, tapi penyerahan ke Layar Utama gagal. Coba lagi ya.");});}
+      else pesan("\u2705 Berhasil masuk dengan Google.");})
     .catch(function(e){
       beres();
       var k=(e&&e.code)||"";
@@ -418,7 +475,11 @@ function mulaiSinkron(user){
   }else if(refs.length)matikanListener();
   uidSinkron=user.uid;
   window.__uid=user.uid;
-  $("akBelum").hidden=true;$("akSudah").hidden=false;
+  if(kodePairing&&!iosLayarUtama()){
+    /* Halaman penyerahan dari Safari: tombol Google harus tetap terlihat
+       walau Safari sudah login, supaya token bisa diserahkan. */
+    $("akBelum").hidden=false;$("akSudah").hidden=true;
+  }else{$("akBelum").hidden=true;$("akSudah").hidden=false;}
   $("akEmailSaya").textContent=user.email||"";
   var ba=$("btnAkun")||btnAkun;
   if(ba){ba.textContent="👤";ba.title="Akun: "+(user.email||"");ba.classList.add("aktif");}
@@ -474,6 +535,8 @@ fbJanji.then(function(fb){
   var dariRedirect=false;
   try{dariRedirect=sessionStorage.getItem("religizzGoogleRedirect")==="1";}catch(e){}
   if(dariRedirect)buka("⏳ Memproses login Google…");
+  if(kodePairing&&!iosLayarUtama()&&!window.__uid)
+    buka("Ketuk \u201CMasuk dengan Google\u201D di bawah. Setelah berhasil, kembali ke aplikasi Religizz di Layar Utama.");
   try{auth().getRedirectResult().then(function(hasil){
       if(hasil&&hasil.user){simpanTandaRedirect(false);mulaiSinkron(hasil.user);
         pesan("✅ Berhasil masuk dengan Google.");}

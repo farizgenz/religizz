@@ -3,7 +3,7 @@
    harus sama persis, termasuk halaman baru. Halaman baru WAJIB memuat file ini:
    <script src="ikon.js?v=20261228b"></script>,
    <script src="akun-bersama.js?v=20261228e"></script>, lalu
-   <script src="header-bersama.js?v=20261228j" defer></script> sebelum </body>,
+   <script src="header-bersama.js?v=20261228k" defer></script> sebelum </body>,
    dengan struktur <header><div class="logo"><a href="./">…</a></div><nav></nav><div class="hdr-aksi"></div></header>
    Navigasi (kesepakatan Fariz 2026-12-28): logo klik = Beranda; header HP
    🔔 🌙 👤 (tema di antara Notifikasi dan Akun; Kiblat hanya di tombol
@@ -33,6 +33,37 @@ var TOMBOL=[["btnNotifHdr","🔔","Notifikasi adzan dan artikel baru","Notifikas
 function siap(fn){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fn);else fn();}
 siap(function(){
   var header=document.querySelector("header");if(!header)return;
+  /* Footer bersama semua halaman (Fariz 2026-12-28): tanpa ikon masjid,
+     hanya logo Religizz, tulisan keren, dan © tahun otomatis berjalan. */
+  (function(){
+    var ft=document.querySelector("footer");
+    if(!ft){ft=document.createElement("footer");document.body.appendChild(ft);}
+    ft.className="footer-religizz";
+    ft.innerHTML='<a class="fr-logo" href="./" aria-label="Beranda Religizz"><img alt="Logo Religizz"></a>'+
+      '<div class="fr-garis"><span></span></div>'+
+      '<div class="fr-tag">Teman Ibadah Harianmu</div>'+
+      '<div class="fr-copy">\u00A9 <span class="fr-tahun">'+new Date().getFullYear()+'</span> <b>Religi<i>zz</i></b></div>';
+    var fimg=ft.querySelector("img"), himg=document.getElementById("logoImg");
+    function samakanLogo(){if(himg&&himg.src&&fimg.src!==himg.src)fimg.src=himg.src;}
+    samakanLogo();
+    if(himg&&window.MutationObserver)new MutationObserver(samakanLogo).observe(himg,{attributes:true,attributeFilter:["src"]});
+    if(!document.getElementById("footerBersamaCss")){
+      var fs=document.createElement("style");fs.id="footerBersamaCss";
+      fs.textContent=
+      ".footer-religizz{text-align:center;padding:34px 20px 40px;margin-top:10px}"+
+      ".footer-religizz .fr-logo{display:inline-block;line-height:0}"+
+      ".footer-religizz .fr-logo img{height:84px;width:auto;max-width:min(300px,80vw);object-fit:contain}"+
+      ".footer-religizz .fr-garis{display:flex;justify-content:center;margin:16px auto 14px;max-width:340px}"+
+      ".footer-religizz .fr-garis span{position:relative;height:2px;width:100%;border-radius:2px;background:linear-gradient(90deg,transparent,#d4a017 35%,#1e7a46 65%,transparent)}"+
+      ".footer-religizz .fr-garis span::after{content:'';position:absolute;left:50%;top:50%;width:9px;height:9px;background:linear-gradient(135deg,#d4a017,#1e7a46);transform:translate(-50%,-50%) rotate(45deg);border-radius:2px}"+
+      ".footer-religizz .fr-tag{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:1.05rem;letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(90deg,#b8860b,#1e7a46);-webkit-background-clip:text;background-clip:text;color:transparent}"+
+      ".footer-religizz .fr-copy{margin-top:10px;color:#8a6508;font-weight:600;font-size:.95rem;letter-spacing:.04em}"+
+      ".footer-religizz .fr-copy b{font-family:Georgia,serif;font-size:1.05rem;color:#8a6508}"+
+      ".footer-religizz .fr-copy b i{font-style:normal;color:#1e7a46}"+
+      "html[data-tema=\"gelap\"] .footer-religizz .fr-copy,html[data-tema=\"gelap\"] .footer-religizz .fr-copy b{color:#e8c96a}";
+      document.head.appendChild(fs);
+    }
+  })();
   /* CSS seragam */
   if(!document.getElementById("headerBersamaCss")){
     var st=document.createElement("style");st.id="headerBersamaCss";

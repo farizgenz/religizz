@@ -184,10 +184,10 @@ html[data-tema="gelap"] .agenda-judul{color:#4ade80}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 // Logo & favicon dari admin (sama seperti halaman lain)
-fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings/logo.json").then(r=>r.json()).then(logo=>{
+if(window.fetch)fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings/logo.json").then(r=>r.json()).then(logo=>{
  if(logo){var img=document.getElementById("logoImg");if(img)img.src=logo;}
 }).catch(function(){});
-fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings/favicon.json").then(r=>r.json()).then(f=>{
+if(window.fetch)fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings/favicon.json").then(r=>r.json()).then(f=>{
  if(f){var l=document.getElementById("faviconLink");if(l)l.href=f;}
 }).catch(function(){});
 // Tombol notifikasi header (sama seperti halaman lain; tema diatur header-bersama.js)
@@ -202,6 +202,8 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
  statusBell();
 })();
 
+</script>
+<script>
 /* Agenda Sholat halaman sendiri (Fariz 2026-12-28):
    - login: input pribadi per akun users/{uid}/sholat/{tanggal}
    - belum login: halaman tetap bisa dilihat, ketuk status minta login

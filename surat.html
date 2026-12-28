@@ -40,7 +40,7 @@ footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 .surah-info small{font-weight:500;opacity:.68}
 .surah-arab{flex:none;font-size:1.3rem;color:#8a6508}
 /* Pembaca surat */
-.ayat{padding:18px 4px;border-bottom:1px solid #f3e3ae;scroll-margin-top:190px;border-radius:14px;transition:background .3s ease,box-shadow .3s ease}
+.ayat{padding:18px 12px;border:2px solid transparent;border-bottom:1px solid #f3e3ae;scroll-margin-top:190px;border-radius:14px;transition:background .3s ease,border-color .3s ease,box-shadow .3s ease}
 .ayat-penanda{background:#fff8e1;border:1px solid #d4af37;border-radius:14px;padding-left:12px;padding-right:12px}
 .label-penanda{display:inline-block;margin-left:10px;background:#d4af37;color:#3f3413;font-weight:800;font-size:.78rem;padding:3px 10px;border-radius:999px;vertical-align:middle}
 .ayat-tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -48,7 +48,7 @@ footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 .ayat-tools button small{font-size:.68rem;font-weight:800}
 @media(max-width:760px){.ayat-tools{gap:6px}.ayat-tools button{min-width:46px;height:42px;padding:3px 5px;font-size:.92rem;border-radius:11px}.ayat-tools button small{font-size:.58rem}}
 .ayat.tanpa-latin-arti .latin,.ayat.tanpa-latin-arti .arti{display:none}
-.ayat-diputar{background:linear-gradient(135deg,#e7f6ec,#fff3cf);border:2px solid #1e7a46;box-shadow:0 8px 24px rgba(30,122,70,.18);padding-left:12px;padding-right:12px}
+.ayat-diputar{background:linear-gradient(135deg,#e7f6ec,#fff3cf);border-color:#1e7a46;box-shadow:0 8px 24px rgba(30,122,70,.18)}
 .ayat-diputar .nomor{background:#1e7a46}
 .akhir-ayat{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:1.55em;height:1.55em;padding:0 .18em;margin:0 .12em;border:2px solid #b8860b;outline:1.5px solid #1e7a46;outline-offset:2px;border-radius:50%;background:radial-gradient(circle,#fff8e1 55%,#f3e3ae);color:#14532d;font-size:.52em;font-weight:800;line-height:1;direction:rtl}
 html[data-tema="gelap"] .akhir-ayat{background:radial-gradient(circle,#2e2712 55%,#14301f);color:#f3e3ae;border-color:#d4af37}
@@ -127,7 +127,7 @@ html.wv section{content-visibility:visible!important}
  .kembali-surat a{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:999px;background:rgba(255,253,245,.97);border:1.5px solid #1e7a46;box-shadow:0 8px 22px rgba(20,83,45,.22)}
  html[data-tema="gelap"] .kembali-surat a{background:rgba(24,32,22,.97);color:#9fe8bb!important}
  #pemutarSurat{position:fixed!important;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));top:auto!important;z-index:100;margin:0}
- .ayat{scroll-margin-top:64px;scroll-margin-bottom:112px}
+ .ayat{scroll-margin-top:72px;scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom))}
  .btn-tools-ayat{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;margin-top:12px;padding:9px 16px;border:1.5px solid #1e7a46;border-radius:999px;background:#e7f6ec;color:#14532d;font-weight:800}
  .btn-tools-ayat small{font-size:.82rem;font-weight:800}
  .btn-tools-ayat .panah-tools{transition:transform .2s ease;line-height:1}
@@ -174,7 +174,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
  if(f){var l=document.getElementById("faviconLink");if(l)l.href=f;}
 }).catch(function(){});
 </script>
-<script src="quran-bersama.js?v=20261228full1"></script>
+<script src="quran-bersama.js?v=20261228rapih1"></script>
 <!-- menuBawahReligizz -->
 <style id="menuBawahCss">
 #menuBawah{display:none}

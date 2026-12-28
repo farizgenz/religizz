@@ -810,6 +810,9 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 <p id="pgStatusOffline" style="margin:12px 0 0;font-size:.85rem;line-height:1.55;opacity:.95"></p>
 <button type="button" id="pgIzinAlarm" hidden style="width:100%;margin-top:10px;padding:12px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer">Izinkan Alarm Tepat Waktu</button>
 <button type="button" id="pgIzinBaterai" hidden style="width:100%;margin-top:10px;padding:12px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer">Bebaskan dari Penghemat Baterai</button>
+<button type="button" id="pgIzinNotif" hidden style="width:100%;margin-top:10px;padding:12px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer">Izinkan Notifikasi Adzan</button>
+<button type="button" id="pgIzinLayarPenuh" hidden style="width:100%;margin-top:10px;padding:12px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer">Izinkan Layar Penuh Adzan</button>
+<button type="button" id="pgTesOffline" hidden style="width:100%;margin-top:10px;padding:12px;border:1.5px solid #c9a227;border-radius:999px;background:transparent;color:#fff;font-weight:800;cursor:pointer">✈️ Tes Adzan Offline 1 Menit</button>
 <button type="button" id="pgIzinSenyap" hidden style="width:100%;margin-top:14px;padding:12px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer">Izinkan Mode Senyap (Jangan Ganggu)</button>
 </div></div>
 <script>
@@ -854,15 +857,27 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
     var so=document.getElementById("pgStatusOffline");
     if(diApk&&typeof pg.alarmTepat!=="undefined"){
       so.textContent="🔔 Adzan offline: "+(pg.alarmBerikutnya?("alarm berikutnya "+pg.alarmBerikutnya):"alarm terpasang")
+        +(typeof pg.jumlahAlarm!=="undefined"?(" · "+pg.jumlahAlarm+" alarm terpasang"):"")
         +" · izin alarm tepat "+(pg.alarmTepat?"✅":"❌ belum")
-        +" · penghemat baterai "+(pg.bebasBaterai?"✅ bebas":"⚠️ masih membatasi");
+        +" · penghemat baterai "+(pg.bebasBaterai?"✅ bebas":"⚠️ masih membatasi")
+        +(typeof pg.izinNotif!=="undefined"?(" · notifikasi "+(pg.izinNotif?"✅":"❌ belum")):"")
+        +(pg.terakhirAlarmMasuk?(" · alarm terakhir masuk "+pg.terakhirAlarmMasuk):"")
+        +(pg.terakhirSuaraMulai?(" · suara terakhir mulai "+pg.terakhirSuaraMulai):"");
       document.getElementById("pgIzinAlarm").hidden=!!pg.alarmTepat;
       document.getElementById("pgIzinBaterai").hidden=!!pg.bebasBaterai;
+      document.getElementById("pgIzinNotif").hidden=pg.izinNotif!==false;
+      document.getElementById("pgIzinLayarPenuh").hidden=pg.izinLayarPenuh!==false;
+      document.getElementById("pgTesOffline").hidden=
+        !(window.ReligizzAndroid&&window.ReligizzAndroid.tesAdzanOffline);
     }else if(diApk){
       so.textContent="🔔 Adzan offline: update aplikasi ke versi terbaru supaya status izin alarm tampil di sini.";
       document.getElementById("pgIzinAlarm").hidden=true;
       document.getElementById("pgIzinBaterai").hidden=true;
-    }else{so.textContent="";}
+      document.getElementById("pgIzinNotif").hidden=true;
+      document.getElementById("pgIzinLayarPenuh").hidden=true;
+      document.getElementById("pgTesOffline").hidden=true;
+    }else{so.textContent="";
+      document.getElementById("pgTesOffline").hidden=true;}
   }
   window.segarkanPanelPengaturan=function(pg){
     if(pg){pgAkun=pg;pgRemoteTiba=true;pgUidRemote=window.__uid||null;}
@@ -906,6 +921,19 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
   document.getElementById("pgIzinSenyap").onclick=function(){
     try{window.ReligizzAndroid.mintaIzinSenyap();}catch(e){}
   };
+  document.getElementById("pgIzinNotif").onclick=function(){
+    try{window.ReligizzAndroid.mintaIzinNotif();}catch(e){}
+  };
+  document.getElementById("pgIzinLayarPenuh").onclick=function(){
+    try{window.ReligizzAndroid.mintaIzinLayarPenuh();}catch(e){}
+  };
+  document.getElementById("pgTesOffline").onclick=function(){
+    try{
+      var jam=window.ReligizzAndroid.tesAdzanOffline();
+      document.getElementById("pgStatusOffline").textContent=
+        "✈️ Tes adzan offline dipasang pukul "+jam+". Sekarang nyalakan mode pesawat, matikan layar, dan tunggu — adzan harus bunyi sendiri tanpa internet.";
+    }catch(e){}
+  };
   document.getElementById("btnPengaturan").onclick=function(){tampil(null);panel.hidden=false;};
   document.getElementById("pgTutup").onclick=function(){panel.hidden=true;};
   panel.addEventListener("click",function(e){if(e.target===panel)panel.hidden=true;});
@@ -916,13 +944,13 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 <div style="background:linear-gradient(160deg,#06231a,#0b3d2e);color:#fff;border:1.5px solid #c9a227;border-radius:24px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)">
 <img id="popupApkLogo" alt="Religizz" style="width:220px;height:auto;max-width:80%;object-fit:contain;display:block;margin:0 auto">
 <h3 style="margin:8px 0 6px;color:#f6d365">Aplikasi Religizz</h3>
-<p id="popupApkTeks" style="margin:0 0 18px;opacity:.92;line-height:1.55">Unduh aplikasi Religizz versi terbaru 3.9.</p>
+<p id="popupApkTeks" style="margin:0 0 18px;opacity:.92;line-height:1.55">Unduh aplikasi Religizz versi terbaru 4.0.</p>
 <button id="btnUnduhApk" type="button" style="width:100%;padding:14px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;font-size:1rem;cursor:pointer">⬇️ Unduh Aplikasi Terbaru</button>
 <button id="btnTutupPopupApk" type="button" style="width:100%;margin-top:10px;padding:12px;border:1.5px solid #c9a227;border-radius:999px;background:transparent;color:#fff;font-weight:700;cursor:pointer">Nanti Saja</button>
 </div></div>
 <script>
 (function(){
-  var VERSI_APK="3.9";
+  var VERSI_APK="4.0";
   /* Panjang tiap chunk base64 APK versi ini — update bersama
      VERSI_APK dan file religizz-apk-*.txt. Chunk gagal / tak utuh
      = unduhan dibatalkan, jangan sampai APK rusak terunduh. */

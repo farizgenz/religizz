@@ -53,10 +53,6 @@ panel.innerHTML=
 +'<p style="margin:0 0 14px;opacity:.88;font-size:.88rem;line-height:1.55">Login akun yang sama di HP lain, kelimanya langsung sama. Akun lain datanya terpisah.</p>'
 +'<button type="button" class="ak-tombol2" id="akKeluar" style="margin-top:0">🚪 Keluar</button>'
 +'</div>'
-+'<div style="margin-top:16px;padding-top:4px;border-top:1px solid rgba(201,162,39,.35)">'
-+'<button type="button" class="ak-tombol2" id="akPengaturan">⚙️ Pengaturan Adzan</button>'
-+'<button type="button" class="ak-tombol2" id="akTema">🌙 Mode gelap</button>'
-+'</div>'
 +'<p id="akStatus" style="margin:14px 0 0;font-size:.88rem;line-height:1.55;color:#f6d365"></p>'
 +'</div>';
 document.body.appendChild(panel);
@@ -81,7 +77,7 @@ $("akPasswordMata").onclick=function(){
   var inp=$("akPassword"),lihat=inp.type==="password";
   inp.type=lihat?"text":"password";this.textContent=lihat?"🙈":"👁️";inp.focus();
 };
-function buka(msg){panel.hidden=false;labelTema();if(msg)pesan(msg);
+function buka(msg){panel.hidden=false;if(msg)pesan(msg);
   setTimeout(function(){try{if(!window.__uid)$("akEmail").focus();}catch(e){}},60);}
 function wajibLogin(fitur){
   if(window.__uid)return true;
@@ -90,26 +86,7 @@ function wajibLogin(fitur){
 }
 var btnAkun=$("btnAkun");if(btnAkun)btnAkun.onclick=function(){buka();};
 $("akTutup").onclick=function(){panel.hidden=true;};
-/* Pengaturan + tema tinggal di panel Akun (header HP hanya 🔔 👤 🧭) */
-function labelTema(){
-  var gelap=document.documentElement.dataset.tema==="gelap";
-  $("akTema").textContent=gelap?"☀️ Mode terang":"🌙 Mode gelap";
-}
-$("akTema").onclick=function(){
-  var gelap=document.documentElement.dataset.tema!=="gelap";
-  if(gelap)document.documentElement.dataset.tema="gelap";
-  else delete document.documentElement.dataset.tema;
-  try{localStorage.setItem("religizzTema",gelap?"gelap":"terang");}catch(e){}
-  var bt=$("btnTema");if(bt)bt.textContent=gelap?"☀️":"🌙";
-  labelTema();
-};
-labelTema();
-$("akPengaturan").onclick=function(){
-  panel.hidden=true;
-  if(document.getElementById("panelPengaturan")){
-    var bp=$("btnPengaturan");if(bp)bp.click();
-  }else location.href="./?pengaturan=1";
-};
+/* Pengaturan Adzan ada di menu bawah sebelah Agenda; tema tetap di header. */
 panel.addEventListener("click",function(e){if(e.target===panel)panel.hidden=true;});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")panel.hidden=true;});
 $("akPassword").addEventListener("keydown",function(e){if(e.key==="Enter")$("akMasuk").click();});

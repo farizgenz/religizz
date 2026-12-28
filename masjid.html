@@ -180,7 +180,7 @@ function setStatus(html){statusEl.innerHTML=html;}
 function jarakKm(a,b,c,d){var r=6371,p=Math.PI/180;var x=Math.sin((c-a)*p/2),y=Math.sin((d-b)*p/2);var h=x*x+Math.cos(a*p)*Math.cos(c*p)*y*y;return 2*r*Math.asin(Math.sqrt(h));}
 function fmtJarak(km){return km<1?Math.round(km*1000)+" m":km.toFixed(1).replace(".",",")+" km";}
 
-var POLA_MASJID=/masjid|mosque|mushol|mushal|musalla|langgar|surau|islamic (centre|center|society)|jami|jamia|masjed|mescid|cami|mosqu\u00e9e|moschee|mezquita|\u0645\u0633\u062c\u062f|\u062c\u0627\u0645\u0639|\u0645\u0635\u0644\u0649/i;
+var POLA_MASJID=/masjid|mesjid|mosque|mushol|mushal|musalla|musala|musolla|langgar|surau|islamic (centre|center|society)|jami|jamia|masjed|mescid|cami|mosqu\u00e9e|moschee|mezquita|\u0645\u0633\u062c\u062f|\u062c\u0627\u0645\u0639|\u0645\u0635\u0644\u0649/i;
 function tunda(ms){return new Promise(function(r){setTimeout(r,ms);});}
 function fetchTimeout(url,opts,ms){
   opts=opts||{};
@@ -191,7 +191,7 @@ function fetchTimeout(url,opts,ms){
   }
   return fetch(url,opts);
 }
-var POLA_NAMA="masjid|mosque|mushol|mushal|musalla|langgar|surau|islamic (centre|center|society)|jami|jamia|masjed|mescid|cami|mosqu\u00e9e|moschee|mezquita";
+var POLA_NAMA="masjid|mesjid|mosque|mushol|mushal|musalla|musala|musolla|langgar|surau|islamic (centre|center|society)|jami|jamia|masjed|mescid|cami|mosqu\u00e9e|moschee|mezquita";
 function queryOverpassSatu(mirror,lat,lon,radius){
   var q='[out:json][timeout:25];('
     +'nwr["amenity"="place_of_worship"]["religion"="muslim"](around:'+radius+','+lat+','+lon+');'
@@ -204,22 +204,29 @@ function queryOverpassSatu(mirror,lat,lon,radius){
     +'nwr["amenity"="place_of_worship"]["operator"~"'+POLA_NAMA+'",i](around:'+radius+','+lat+','+lon+');'
     +'nwr["building"]["name"~"'+POLA_NAMA+'",i](around:'+radius+','+lat+','+lon+');'
     +'nwr["landuse"="religious"]["name"~"'+POLA_NAMA+'",i](around:'+radius+','+lat+','+lon+');'
-    +'nwr["name"~"^(masjid|mushol|mushal|musalla|langgar|surau|mosque) ",i](around:'+radius+','+lat+','+lon+');'
+    +'nwr["name"~"^(masjid|mesjid|mushol|mushal|musalla|musala|musolla|langgar|surau|mosque) ",i](around:'+radius+','+lat+','+lon+');'
     +');out center tags 2000;';
   return fetchTimeout(mirror,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"data="+encodeURIComponent(q)},30000)
     .then(function(r){if(!r.ok)throw new Error("Peta "+r.status);return r.json();})
-    .then(function(d){return d.elements||[];});
+    .then(function(d){return (d.elements||[]).filter(function(e){var t=e.tags||{};return !t.public_transport&&t.highway!=="bus_stop"&&t.railway!=="station"&&t.railway!=="halt";});});
 }
 function queryOverpass(lat,lon,radius){
   var mirrors=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+  // Cadangan berurutan bila dua mirror utama gagal (kumi pernah 504):
+  var cadangan=["https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+                "https://overpass.openstreetmap.fr/api/interpreter"];
   var percobaan=mirrors.map(function(m){return queryOverpassSatu(m,lat,lon,radius);});
-  if(Promise.any)return Promise.any(percobaan);
-  return percobaan[0].catch(function(){return percobaan[1];});
+  var utama=Promise.any?Promise.any(percobaan)
+    :percobaan[0].catch(function(){return percobaan[1];});
+  return utama.catch(function(){
+    return queryOverpassSatu(cadangan[0],lat,lon,radius)
+      .catch(function(){return queryOverpassSatu(cadangan[1],lat,lon,radius);});
+  });
 }
 function queryNominatim(lat,lon,radius){
   var dLat=radius/111320, dLon=radius/(111320*Math.cos(lat*Math.PI/180));
   var vb=(lon-dLon)+","+(lat+dLat)+","+(lon+dLon)+","+(lat-dLat);
-  var istilah=["masjid","musholla","mosque","islamic centre","[place_of_worship]"];
+  var istilah=["masjid","musholla","mosque","mushola","musala","islamic centre","[place_of_worship]"];
   var urutan=[];
   function satu(i){
     if(i>=istilah.length)return Promise.resolve(urutan);
@@ -242,7 +249,7 @@ function queryNominatim(lat,lon,radius){
 function queryPhoton(lat,lon,radius){
   var dLat=radius/111320, dLon=radius/(111320*Math.cos(lat*Math.PI/180));
   var bbox=(lon-dLon)+","+(lat-dLat)+","+(lon+dLon)+","+(lat+dLat);
-  var istilah=["masjid","musholla","mosque","musalla"];
+  var istilah=["masjid","musholla","mosque","musalla","mushola","musala"];
   return Promise.all(istilah.map(function(kata){
     var url="https://photon.komoot.io/api/?q="+encodeURIComponent(kata)+"&bbox="+bbox+"&limit=50";
     function ambil(ulang){

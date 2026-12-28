@@ -106,6 +106,7 @@ html[data-tema="gelap"] footer{color:#e8c96a}
 <h1>🤲 Doa Sehari-hari</h1>
 <p class="note">Kumpulan doa harian lengkap dengan teks Arab, latin, dan artinya. Geser daftarnya untuk melihat doa lainnya.</p>
 <div class="clearx-wrap"><input id="cariDoa" placeholder="🔍 Cari doa… mis. makan, tidur, kendaraan"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" id="btnDoaFavorit" aria-pressed="false" style="padding:10px 18px;border-radius:999px;border:1.5px solid #c9a227;background:transparent;color:#8a6508;font-weight:800;cursor:pointer">⭐ Favorit Saya</button><span class="note" id="doaFavInfo"></span></div>
 <div class="doa-list" id="doaList"></div>
 <p class="note" id="doaInfo"></p>
 </main>
@@ -122,9 +123,13 @@ function ikonDoa(judul){
   for(const [k,v] of IKON_DOA)if(j.includes(k))return v;
   return "🤲";
 }
+let hanyaFavoritDoa=false;
+function favDoa(){return (window.ReligizzAkun&&ReligizzAkun.data().doaFavorit)||{};}
 function paintDoa(q){
   const nq=String(q||"").trim().toLowerCase();
-  const list=DOA.filter(d=>!nq||d[0].toLowerCase().includes(nq)||d[2].toLowerCase().includes(nq)||d[3].toLowerCase().includes(nq));
+  const fav=favDoa();
+  const list=DOA.filter(d=>(!hanyaFavoritDoa||(window.ReligizzAkun&&fav[ReligizzAkun.slug(d[0])]))
+    &&(!nq||d[0].toLowerCase().includes(nq)||d[2].toLowerCase().includes(nq)||d[3].toLowerCase().includes(nq)));
   $("doaList").innerHTML=list.map(d=>{
     const i=DOA.indexOf(d);
     return '<article class="doa-item" id="doa-'+i+'"><h3>'+(i+1)+'. Doa '+esc(d[0])+'</h3>'
@@ -134,10 +139,13 @@ function paintDoa(q){
       +'<button type="button" data-doa-tool="share" data-doa-i="'+i+'">📤<small>Share</small></button>'
       +'<button type="button" data-doa-tool="copy" data-doa-i="'+i+'">📋<small>Copy</small></button>'
       +'<button type="button" data-doa-tool="latin" data-doa-i="'+i+'"><span class="mata-ikon">👁️</span><small>Latin</small></button>'
+      +'<button type="button" data-doa-tool="favorit" data-doa-i="'+i+'" title="Doa favorit (akun)">'+((window.ReligizzAkun&&favDoa()[ReligizzAkun.slug(d[0])])?"⭐":"☆")+'<small>Favorit</small></button>'
       +'</div></article>';
   }).join("")||'<p class="note">Doa tidak ditemukan, coba kata lain.</p>';
   document.querySelectorAll("[data-doa-tool]").forEach(b=>b.onclick=()=>toolDoa(b.dataset.doaTool,Number(b.dataset.doaI),b));
-  $("doaInfo").textContent="Menampilkan "+list.length+" dari "+DOA.length+" doa.";
+  $("doaInfo").textContent=hanyaFavoritDoa
+    ?(window.__uid?("Menampilkan "+list.length+" doa favoritmu — tersinkron antar HP."):"🔐 Masuk akun untuk melihat doa favoritmu.")
+    :("Menampilkan "+list.length+" dari "+DOA.length+" doa.");
 }
 function toolDoa(tool,i,btn){
   const d=DOA[i];if(!d)return;
@@ -150,6 +158,12 @@ function toolDoa(tool,i,btn){
     const selesai=()=>toastDoa("📋 Doa tersalin ✓");
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(teks).then(selesai).catch(()=>copyCadangan(teks,selesai));
     else copyCadangan(teks,selesai);
+  }else if(tool==="favorit"){
+    if(!window.ReligizzAkun)return;
+    const hasil=ReligizzAkun.toggleDoaFavorit(d[0]);
+    if(hasil===null)return;
+    toastDoa(hasil?"⭐ Doa favorit disimpan ke akunmu":"☆ Doa favorit dihapus");
+    paintDoa($("cariDoa").value);
   }else if(tool==="audio"){bacaArab(d[1],btn,toastDoa);}
   else if(tool==="share"){shareDoa(d);}
 }
@@ -309,6 +323,14 @@ async function shareDoa(d){
 }
 $("cariDoa").oninput=e=>paintDoa(e.target.value);
 paintDoa("");
+$("btnDoaFavorit").onclick=function(){
+  if(!hanyaFavoritDoa&&window.ReligizzAkun&&!ReligizzAkun.wajibLogin("Doa favorit"))return;
+  hanyaFavoritDoa=!hanyaFavoritDoa;
+  this.setAttribute("aria-pressed",hanyaFavoritDoa?"true":"false");
+  this.textContent=hanyaFavoritDoa?"🤲 Semua Doa":"⭐ Favorit Saya";
+  paintDoa($("cariDoa").value);
+};
+document.addEventListener("religizz-akun",()=>paintDoa($("cariDoa").value));
 // ✕ clear pencarian
 (function(){const inp=$("cariDoa"),wrap=inp.parentElement;
   const b=document.createElement("button");b.type="button";b.className="clearx-btn";b.textContent="✕";b.style.display="none";b.setAttribute("aria-label","Hapus isi");
@@ -407,5 +429,6 @@ document.addEventListener("DOMContentLoaded",function(){
 </script>
 <!-- /menuBawahReligizz -->
 <!-- headerSeragam -->
-<script src="header-bersama.js?v=20261228"></script>
+<script src="akun-bersama.js?v=20261228b"></script>
+<script src="header-bersama.js?v=20261228b"></script>
 </body></html>

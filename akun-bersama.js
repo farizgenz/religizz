@@ -1,0 +1,332 @@
+/* AKUN BERSAMA RELIGIZZ — satu panel + sinkronisasi untuk SEMUA halaman.
+   5 fitur akun (perintah Fariz 2026-12-28), tersimpan per users/{uid}:
+   1 agenda sholat pribadi, 2 pengaturan adzan, 3 penanda Quran
+   (terakhir dibaca + penanda ayat), 4 doa favorit, 5 lokasi & masjid favorit.
+   Login: Google di browser / daftar email+password; di APK email+password
+   (akun Google membuat password via Lupa password). Header tetap satu sama
+   semua halaman (header-bersama.js). Halaman baru cukup memuat file ini
+   sebelum header-bersama.js. */
+(function(){
+"use strict";
+if(window.ReligizzAkun)return;
+var CONFIG={"apiKey": "AIzaSyDNIrnpUe_GAvkrS-jm2Vk01tlwcUENnTk", "authDomain": "religizz.firebaseapp.com", "databaseURL": "https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "religizz", "storageBucket": "religizz.firebasestorage.app", "messagingSenderId": "525199010299", "appId": "1:525199010299:web:dce3d0a166ee8a2596c35e"};
+var diApk=/ReligizzApp\//.test(navigator.userAgent);
+var menerapkanRemote=false,lokasiTerakhir="",refs=[];
+var data={quran:null,doaFavorit:{},masjidFavorit:{},pengaturan:null,lokasi:null};
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function slug(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,80)||"item";}
+
+/* ---------- Panel akun (identik semua halaman) ---------- */
+var panel=document.createElement("div");
+panel.id="panelAkun";panel.hidden=true;
+panel.setAttribute("style","position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:101;display:flex;align-items:center;justify-content:center;padding:18px");
+panel.innerHTML=
+'<style>#panelAkun[hidden]{display:none!important}'
++'#panelAkun .ak-input{width:100%;box-sizing:border-box;padding:12px 64px 12px 14px;border-radius:12px;border:1.5px solid #c9a227;background:#06231a;color:#fff;font-size:1rem}'
++'#panelAkun .ak-bungkus{position:relative;margin-bottom:12px}'
++'#panelAkun .ak-ikon{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#f6d365;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.95rem;padding:0}'
++'#panelAkun .ak-tombol{width:100%;padding:13px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer;font-size:1rem}'
++'#panelAkun .ak-tombol2{width:100%;padding:12px;border:1.5px solid #c9a227;border-radius:999px;background:transparent;color:#fff;font-weight:700;cursor:pointer;margin-top:10px}'
++'#panelAkun a{color:#f6d365}'
++'#panelAkun .ak-fitur{margin:0 0 12px;padding:12px 14px;border:1px solid rgba(201,162,39,.45);border-radius:14px;font-size:.88rem;line-height:1.65}'
++'</style>'
++'<div style="background:linear-gradient(160deg,#06231a,#0b3d2e);color:#fff;border:1.5px solid #c9a227;border-radius:24px;padding:22px;max-width:400px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.5);position:relative;max-height:88vh;overflow:auto">'
++'<button type="button" id="akTutup" aria-label="Tutup akun" style="position:absolute;top:12px;right:12px;width:36px;height:36px;border:1.5px solid #c9a227;border-radius:50%;background:transparent;color:#f6d365;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer">✕</button>'
++'<h3 style="margin:0 44px 4px 0;color:#f6d365">👤 Akun Religizz</h3>'
++'<div id="akBelum">'
++'<p style="margin:0 0 10px;opacity:.9;font-size:.9rem;line-height:1.55">Masuk dengan <b>Google</b> atau <b>daftar email + password</b> supaya 5 fitur ini sama di semua HP. Tiap akun datanya terpisah dan hanya bisa dibuka pemiliknya. Fitur publik tetap bisa dipakai tanpa login.</p>'
++'<div class="ak-fitur">✅ Agenda sholat pribadi<br>⚙️ Pengaturan adzan<br>🔖 Penanda Quran — terakhir dibaca &amp; penanda ayat<br>⭐ Doa favorit<br>🕌 Lokasi &amp; masjid favorit</div>'
++(diApk?'<p style="margin:0 0 12px;opacity:.9;font-size:.88rem;line-height:1.55">Di aplikasi ini masuknya pakai <b>email + password</b> (login Google tidak bisa di dalam aplikasi, aturan Google). Akun Google? Ketuk “Lupa password” untuk membuat password bagi akun yang sama — datanya tetap satu. Login Google tetap bisa lewat Chrome.</p>':"")
++'<div class="ak-bungkus"><input class="ak-input" id="akEmail" type="email" autocomplete="email" placeholder="Email" style="padding-right:44px">'
++'<button type="button" class="ak-ikon" id="akEmailX" aria-label="Hapus email" style="right:6px" hidden>✕</button></div>'
++'<div class="ak-bungkus"><input class="ak-input" id="akPassword" type="password" autocomplete="current-password" placeholder="Password">'
++'<button type="button" class="ak-ikon" id="akPasswordX" aria-label="Hapus password" style="right:38px" hidden>✕</button>'
++'<button type="button" class="ak-ikon" id="akPasswordMata" aria-label="Lihat password" style="right:6px">👁️</button></div>'
++'<button type="button" class="ak-tombol" id="akMasuk">Masuk</button>'
++'<button type="button" class="ak-tombol2" id="akDaftar">Daftar Akun Baru</button>'
++'<button type="button" class="ak-tombol2" id="akGoogle">Masuk dengan Google</button>'
++'<p style="margin:12px 0 0;text-align:center;font-size:.88rem"><a href="#" id="akLupa">Lupa password / akun Google belum punya password?</a></p>'
++'</div>'
++'<div id="akSudah" hidden>'
++'<p style="margin:0 0 6px;opacity:.9;font-size:.92rem;line-height:1.55">Masuk sebagai<br><b id="akEmailSaya" style="color:#f6d365"></b></p>'
++'<div class="ak-fitur" id="akRingkasan">✅ Agenda sholat pribadi tersinkron<br>⚙️ Pengaturan adzan tersinkron<br>🔖 Penanda Quran tersinkron<br>⭐ Doa favorit tersinkron<br>🕌 Lokasi &amp; masjid favorit tersinkron</div>'
++'<p style="margin:0 0 14px;opacity:.88;font-size:.88rem;line-height:1.55">Login akun yang sama di HP lain, kelimanya langsung sama. Akun lain datanya terpisah.</p>'
++'<button type="button" class="ak-tombol2" id="akKeluar" style="margin-top:0">🚪 Keluar</button>'
++'</div>'
++'<p id="akStatus" style="margin:14px 0 0;font-size:.88rem;line-height:1.55;color:#f6d365"></p>'
++'</div>';
+document.body.appendChild(panel);
+var status=$("akStatus");
+function pesan(t){status.textContent=t||"";}
+function galat(e){
+  var k=(e&&e.code)||"";
+  if(k.indexOf("wrong-password")>-1||k.indexOf("invalid-credential")>-1||k.indexOf("user-not-found")>-1)return "Email atau password salah. Coba lagi, atau pakai Lupa password.";
+  if(k.indexOf("email-already-in-use")>-1)return "Email ini sudah terdaftar. Pakai tombol Masuk, atau Lupa password bila lupa.";
+  if(k.indexOf("weak-password")>-1)return "Password minimal 6 karakter.";
+  if(k.indexOf("invalid-email")>-1)return "Format email belum benar.";
+  if(k.indexOf("too-many-requests")>-1)return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
+  if(k.indexOf("network")>-1)return "Koneksi bermasalah. Cek internet lalu coba lagi.";
+  return "Gagal: "+((e&&e.message)||e);
+}
+[["akEmail","akEmailX"],["akPassword","akPasswordX"]].forEach(function(p){
+  var inp=$(p[0]),x=$(p[1]);
+  inp.addEventListener("input",function(){x.hidden=!inp.value;});
+  x.onclick=function(){inp.value="";x.hidden=true;inp.focus();};
+});
+$("akPasswordMata").onclick=function(){
+  var inp=$("akPassword"),lihat=inp.type==="password";
+  inp.type=lihat?"text":"password";this.textContent=lihat?"🙈":"👁️";inp.focus();
+};
+function buka(msg){panel.hidden=false;if(msg)pesan(msg);
+  setTimeout(function(){try{if(!window.__uid)$("akEmail").focus();}catch(e){}},60);}
+function wajibLogin(fitur){
+  if(window.__uid)return true;
+  buka("🔐 "+(fitur||"Fitur ini")+" memakai akun supaya tersimpan dan sama di semua HP. Masuk dengan Google atau daftar email + password dulu ya — fitur publik tetap bisa dipakai tanpa login.");
+  return false;
+}
+var btnAkun=$("btnAkun");if(btnAkun)btnAkun.onclick=function(){buka();};
+$("akTutup").onclick=function(){panel.hidden=true;};
+panel.addEventListener("click",function(e){if(e.target===panel)panel.hidden=true;});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")panel.hidden=true;});
+$("akPassword").addEventListener("keydown",function(e){if(e.key==="Enter")$("akMasuk").click();});
+$("akEmail").addEventListener("keydown",function(e){if(e.key==="Enter")$("akPassword").focus();});
+
+/* ---------- Firebase (muat SDK bila halaman belum memuatnya) ---------- */
+function muatScript(src){return new Promise(function(res,rej){
+  var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+function siapFirebase(){
+  var dasar="https://www.gstatic.com/firebasejs/10.12.2/";
+  var rantai=Promise.resolve();
+  if(!window.firebase)rantai=rantai.then(function(){return muatScript(dasar+"firebase-app-compat.js");});
+  rantai=rantai.then(function(){
+    if(!firebase.database)return muatScript(dasar+"firebase-database-compat.js");});
+  rantai=rantai.then(function(){
+    if(!firebase.auth)return muatScript(dasar+"firebase-auth-compat.js");});
+  return rantai.then(function(){
+    if(!firebase.apps.length)firebase.initializeApp(CONFIG);
+    return firebase;});
+}
+var fbSiap=siapFirebase().catch(function(){return null;});
+function auth(){return firebase.auth();}
+function dbUser(){return firebase.database().ref("users/"+window.__uid);}
+function umumkan(){
+  try{document.dispatchEvent(new CustomEvent("religizz-akun",{detail:{
+    uid:window.__uid||null,quran:data.quran,doaFavorit:data.doaFavorit,
+    masjidFavorit:data.masjidFavorit,pengaturan:data.pengaturan,lokasi:data.lokasi}}));}catch(e){}
+  ringkasan();
+}
+function ringkasan(){
+  var el=$("akRingkasan");if(!el||!window.__uid)return;
+  var t=data.quran&&data.quran.terakhir;
+  var nPenanda=data.quran&&data.quran.penanda?Object.keys(data.quran.penanda).length:0;
+  el.innerHTML="✅ Agenda sholat pribadi tersinkron<br>⚙️ Pengaturan adzan tersinkron<br>"
+    +"🔖 Penanda Quran: "+(t?esc(t.nama||("Surah "+t.surah))+" ayat "+t.ayat:"belum ada")
+    +(nPenanda?" · "+nPenanda+" penanda ayat":"")+"<br>"
+    +"⭐ Doa favorit: "+Object.keys(data.doaFavorit||{}).length+"<br>"
+    +"🕌 Lokasi"+(data.lokasi&&data.lokasi.nama?" ("+esc(data.lokasi.nama)+")":"")
+    +" &amp; masjid favorit: "+Object.keys(data.masjidFavorit||{}).length;
+}
+
+/* ---------- Aksi masuk / daftar / Google / lupa / keluar ---------- */
+function denganAuth(fn){fbSiap.then(function(fb){
+  if(!fb){pesan("Akun belum siap, cek koneksi lalu coba lagi.");return;}fn();});}
+$("akMasuk").onclick=function(){
+  var email=$("akEmail").value.trim(),pw=$("akPassword").value;
+  if(!email||!pw)return pesan("Isi email dan password dulu ya.");
+  denganAuth(function(){pesan("⏳ Masuk…");
+    auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
+      .then(function(){return auth().signInWithEmailAndPassword(email,pw);})
+      .then(function(){pesan("✅ Berhasil masuk. Kelima fitur akunmu sedang disinkronkan.");})
+      .catch(function(e){pesan(galat(e));});});
+};
+$("akDaftar").onclick=function(){
+  var email=$("akEmail").value.trim(),pw=$("akPassword").value;
+  if(!email||!pw)return pesan("Isi email dan password dulu ya.");
+  denganAuth(function(){pesan("⏳ Mendaftar…");
+    auth().createUserWithEmailAndPassword(email,pw)
+      .then(function(k){try{k.user.sendEmailVerification();}catch(e){}
+        pesan("✅ Akun dibuat dan langsung masuk. Email verifikasi sudah dikirim ke "+email+".");})
+      .catch(function(e){pesan(galat(e));});});
+};
+$("akLupa").onclick=function(e){
+  e.preventDefault();
+  var email=$("akEmail").value.trim();
+  if(!email)return pesan("Isi email dulu, lalu ketuk Lupa password — link membuat password baru dikirim ke email itu.");
+  denganAuth(function(){pesan("⏳ Mengirim link…");
+    auth().sendPasswordResetEmail(email)
+      .then(function(){pesan("📧 Link dikirim ke "+email+". Buka linknya, buat password, lalu Masuk di sini dengan email + password itu.");})
+      .catch(function(err){pesan(galat(err));});});
+};
+$("akGoogle").onclick=function(){
+  if(diApk){pesan("Login Google tidak bisa di dalam aplikasi (aturan Google untuk WebView). Pakai email + password di sini — bila akunmu akun Google, ketuk “Lupa password” untuk membuat password bagi akun yang sama, datanya tetap satu. Login Google tetap bisa lewat Chrome.");return;}
+  denganAuth(function(){pesan("⏳ Membuka login Google…");
+    var provider=new firebase.auth.GoogleAuthProvider();
+    auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
+      .then(function(){return auth().signInWithPopup(provider);})
+      .then(function(){pesan("✅ Berhasil masuk dengan Google.");})
+      .catch(function(e){
+        if(e&&e.code==="auth/popup-closed-by-user"){pesan("Login Google ditutup sebelum selesai.");return;}
+        if(e&&e.code==="auth/popup-blocked"){auth().signInWithRedirect(provider).catch(function(e2){pesan(galat(e2));});return;}
+        pesan(galat(e));});});
+};
+$("akKeluar").onclick=function(){
+  denganAuth(function(){auth().signOut().then(function(){
+    pesan("Sudah keluar. Adzan offline di HP ini tetap jalan seperti biasa.");});});
+};
+
+/* ---------- Simpan per fitur (dipakai halaman) ---------- */
+window.akunSimpanPengaturan=function(pg){
+  if(!window.__uid||menerapkanRemote)return;
+  fbSiap.then(function(fb){if(!fb||!window.__uid)return;
+    dbUser().child("pengaturan").set({getar:!!pg.getar,pengingatMenit:pg.pengingatMenit||0,
+      senyapOtomatis:!!pg.senyapOtomatis,suara:pg.suara||"penuh",
+      suaraAdzan:pg.suaraAdzan||"bawaan",updatedAt:Date.now()}).catch(function(){});});
+};
+window.akunSimpanLokasi=function(lat,lon,nama){
+  if(!window.__uid||menerapkanRemote)return;
+  var kunci=Number(lat).toFixed(4)+","+Number(lon).toFixed(4);
+  if(kunci===lokasiTerakhir)return;lokasiTerakhir=kunci;
+  fbSiap.then(function(fb){if(!fb||!window.__uid)return;
+    dbUser().child("lokasi").set({lat:Number(lat),lon:Number(lon),
+      nama:String(nama||"").slice(0,120),
+      tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"Asia/Jakarta"),
+      updatedAt:Date.now()}).catch(function(){});});
+};
+function simpanTerakhirBaca(surah,nama,ayat){
+  if(!wajibLogin("Penanda Quran"))return false;
+  var v={surah:Number(surah),nama:String(nama||"").slice(0,80),ayat:Number(ayat),updatedAt:Date.now()};
+  data.quran=data.quran||{};data.quran.terakhir=v;
+  try{localStorage.setItem("religizzPenanda",JSON.stringify({surah:v.surah,nama:v.nama,ayat:v.ayat}));}catch(e){}
+  fbSiap.then(function(fb){if(fb&&window.__uid)
+    dbUser().child("quran/terakhir").set(v).catch(function(){});});
+  umumkan();return true;
+}
+function togglePenandaAyat(surah,nama,ayat){
+  if(!wajibLogin("Penanda ayat Quran"))return null;
+  var kunci=Number(surah)+"_"+Number(ayat);
+  data.quran=data.quran||{};data.quran.penanda=data.quran.penanda||{};
+  var ada=!!data.quran.penanda[kunci];
+  if(ada)delete data.quran.penanda[kunci];
+  else data.quran.penanda[kunci]={surah:Number(surah),nama:String(nama||"").slice(0,80),
+    ayat:Number(ayat),updatedAt:Date.now()};
+  fbSiap.then(function(fb){if(!fb||!window.__uid)return;
+    var ref=dbUser().child("quran/penanda/"+kunci);
+    (ada?ref.remove():ref.set(data.quran.penanda[kunci])).catch(function(){});});
+  umumkan();return !ada;
+}
+function toggleDoaFavorit(judul){
+  if(!wajibLogin("Doa favorit"))return null;
+  var kunci=slug(judul),ada=!!data.doaFavorit[kunci];
+  if(ada)delete data.doaFavorit[kunci];
+  else data.doaFavorit[kunci]={judul:String(judul||"").slice(0,120),updatedAt:Date.now()};
+  fbSiap.then(function(fb){if(!fb||!window.__uid)return;
+    var ref=dbUser().child("doaFavorit/"+kunci);
+    (ada?ref.remove():ref.set(data.doaFavorit[kunci])).catch(function(){});});
+  umumkan();return !ada;
+}
+function kunciMasjid(m){return slug(m.nama)+"_"+Number(m.lat).toFixed(4).replace(/[^0-9]/g,"")
+  +"_"+Number(m.lon).toFixed(4).replace(/[^0-9]/g,"");}
+function toggleMasjidFavorit(m){
+  if(!wajibLogin("Masjid favorit"))return null;
+  var kunci=kunciMasjid(m),ada=!!data.masjidFavorit[kunci];
+  if(ada)delete data.masjidFavorit[kunci];
+  else data.masjidFavorit[kunci]={nama:String(m.nama||"Masjid / Musholla").slice(0,160),
+    alamat:String(m.alamat||"").slice(0,300),lat:Number(m.lat),lon:Number(m.lon),
+    jenis:m.jenis==="musholla"?"musholla":"masjid",updatedAt:Date.now()};
+  fbSiap.then(function(fb){if(!fb||!window.__uid)return;
+    var ref=dbUser().child("masjidFavorit/"+kunci);
+    (ada?ref.remove():ref.set(data.masjidFavorit[kunci])).catch(function(){});});
+  umumkan();return !ada;
+}
+
+/* ---------- Terapkan data remote ---------- */
+function terapkanPengaturan(pg){
+  data.pengaturan=pg||null;if(!pg)return;
+  menerapkanRemote=true;
+  try{
+    if(pg.suaraAdzan)localStorage.setItem("religizzSuaraAdzan",pg.suaraAdzan);
+    if(window.ReligizzAndroid&&window.ReligizzAndroid.simpanPengaturan){
+      try{window.ReligizzAndroid.simpanPengaturan(!!pg.getar,pg.pengingatMenit||0,
+        !!pg.senyapOtomatis,pg.suara||"penuh",pg.suaraAdzan||"bawaan");}
+      catch(e){try{window.ReligizzAndroid.simpanPengaturan(!!pg.getar,pg.pengingatMenit||0,
+        !!pg.senyapOtomatis,pg.suara||"penuh");}catch(e2){}}
+    }
+    if(window.segarkanPanelPengaturan)window.segarkanPanelPengaturan(pg);
+  }catch(e){}
+  menerapkanRemote=false;
+}
+function terapkanLokasi(lok){
+  data.lokasi=lok||null;
+  if(!lok||typeof lok.lat!=="number"||typeof lok.lon!=="number")return;
+  menerapkanRemote=true;
+  try{lokasiTerakhir=lok.lat.toFixed(4)+","+lok.lon.toFixed(4);
+    if(window.terapkanLokasiAkun)window.terapkanLokasiAkun(lok.lat,lok.lon,lok.nama);
+  }catch(e){}
+  menerapkanRemote=false;
+}
+function terapkanQuran(q){
+  data.quran=q||null;
+  if(q&&q.terakhir){try{localStorage.setItem("religizzPenanda",JSON.stringify(
+    {surah:q.terakhir.surah,nama:q.terakhir.nama,ayat:q.terakhir.ayat}));}catch(e){}}
+}
+function dengarkan(ref,fn){refs.push(ref);ref.on("value",function(s){fn(s.val());umumkan();},
+  function(){});}
+function mulaiSinkron(user){
+  window.__uid=user.uid;
+  $("akBelum").hidden=true;$("akSudah").hidden=false;
+  $("akEmailSaya").textContent=user.email||"";
+  if(btnAkun){btnAkun.textContent="👤";btnAkun.title="Akun: "+(user.email||"");}
+  if(window.dengarSholat)window.dengarSholat();
+  var ref=dbUser();
+  ref.child("profil").update({email:user.email||"",nama:(user.displayName||"").slice(0,80),
+    provider:(user.providerData&&user.providerData[0]&&user.providerData[0].providerId)||"password",
+    updatedAt:Date.now()}).catch(function(){});
+  ref.once("value").then(function(snap){
+    var v=snap.val()||{};
+    if(!v.pengaturan){ /* login pertama: isi dari HP ini */
+      var pg=null;
+      try{if(window.ReligizzAndroid&&window.ReligizzAndroid.ambilPengaturan)
+        pg=JSON.parse(window.ReligizzAndroid.ambilPengaturan());}catch(e){}
+      pg=pg||{getar:true,pengingatMenit:10,senyapOtomatis:false,suara:"penuh",
+        suaraAdzan:localStorage.getItem("religizzSuaraAdzan")||"bawaan"};
+      window.akunSimpanPengaturan(pg);
+    }
+    if(!v.quran){ /* penanda lokal lama ikut naik ke akun */
+      try{var p=JSON.parse(localStorage.getItem("religizzPenanda")||"null");
+        if(p&&p.surah&&p.ayat)simpanTerakhirBaca(p.surah,p.nama,p.ayat);}catch(e){}
+    }
+  }).catch(function(){});
+  dengarkan(ref.child("pengaturan"),terapkanPengaturan);
+  dengarkan(ref.child("lokasi"),terapkanLokasi);
+  dengarkan(ref.child("quran"),terapkanQuran);
+  dengarkan(ref.child("doaFavorit"),function(v){data.doaFavorit=v||{};});
+  dengarkan(ref.child("masjidFavorit"),function(v){data.masjidFavorit=v||{};});
+  umumkan();
+}
+function berhentiSinkron(){
+  window.__uid=null;
+  $("akBelum").hidden=false;$("akSudah").hidden=true;
+  if(btnAkun)btnAkun.title="Akun Religizz";
+  refs.forEach(function(r){try{r.off();}catch(e){}});refs=[];
+  lokasiTerakhir="";data={quran:null,doaFavorit:{},masjidFavorit:{},pengaturan:null,lokasi:null};
+  if(window.dengarSholat)window.dengarSholat();
+  if(window.segarkanPanelPengaturan)window.segarkanPanelPengaturan(null);
+  umumkan();
+}
+fbSiap.then(function(fb){
+  if(!fb)return;
+  try{auth().getRedirectResult().catch(function(){});}catch(e){}
+  auth().onAuthStateChanged(function(user){
+    if(user)mulaiSinkron(user);else berhentiSinkron();});
+});
+
+window.ReligizzAkun={
+  buka:buka,wajibLogin:wajibLogin,slug:slug,kunciMasjid:kunciMasjid,
+  simpanTerakhirBaca:simpanTerakhirBaca,togglePenandaAyat:togglePenandaAyat,
+  toggleDoaFavorit:toggleDoaFavorit,toggleMasjidFavorit:toggleMasjidFavorit,
+  data:function(){return data;},
+  uid:function(){return window.__uid||null;}
+};
+})();

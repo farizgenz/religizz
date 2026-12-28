@@ -3,12 +3,13 @@
    harus sama persis, termasuk halaman baru. Halaman baru WAJIB memuat file ini:
    <script src="ikon.js?v=20261228b"></script>,
    <script src="akun-bersama.js?v=20261228c"></script>, lalu
-   <script src="header-bersama.js?v=20261228g" defer></script> sebelum </body>,
+   <script src="header-bersama.js?v=20261228h" defer></script> sebelum </body>,
    dengan struktur <header><div class="logo"><a href="./">…</a></div><nav></nav><div class="hdr-aksi"></div></header>
    Navigasi (kesepakatan Fariz 2026-12-28): logo klik = Beranda; header HP
-   🔔 🌙 👤 🧭 (tema di antara Notifikasi dan Akun, Pengaturan di panel
-   Akun); desktop nav + 🔔 🌙 👤 ⚙️; menu bawah HP: Quran, Sholat, Masjid,
-   Makkah, Doa, Agenda (tanpa Beranda); di atas menu bawah kanan ada SATU
+   🔔 🌙 👤 (tema di antara Notifikasi dan Akun, Pengaturan di panel
+   Akun; Kiblat hanya di tombol mengambang); desktop nav + 🔔 🌙 👤 ⚙️;
+   menu bawah HP: Quran, Sholat, Doa, Agenda (tanpa Beranda; Masjid &
+   Makkah hanya di tombol mengambang); di atas menu bawah kanan ada SATU
    tombol mengambang bulat; klik mengembang Kiblat, Masjid, Makkah, Doa,
    klik lagi menutup (Fariz 2026-12-28). File ini juga menyediakan
    window.ReligizzBagikan (menu Share bersama semua halaman). */
@@ -19,8 +20,7 @@ var NAV=[["./#adzan","🕐 Jadwal Adzan",""],["./#agendaAdmin","🗓️ Agenda",
 ["makkah-madinah.html","🕋 Makkah & Madinah","makkah-madinah.html"],["doa.html","🤲 Doa","doa.html"],
 ["https://farizgenz.github.io/farizgenz/","🏠 farizgenz",""]];
 var BAWAH=[["quran.html","quran","📖","Quran"],
-["sholat.html?v=20261226c","sholat","🧎","Sholat"],["masjid.html","masjid","🕌","Masjid"],
-["makkah-madinah.html","makkah","🕋","Makkah"],["doa.html","doa","🤲","Doa"],
+["sholat.html?v=20261226c","sholat","🧎","Sholat"],["doa.html","doa","🤲","Doa"],
 ["./?fitur=agenda","agenda","✅","Agenda"]];
 var TOMBOL=[["btnNotifHdr","🔔","Notifikasi adzan dan artikel baru","Notifikasi adzan & artikel baru"],
 ["btnTema","🌙","Mode gelap / terang","Mode gelap / terang"],
@@ -45,8 +45,7 @@ siap(function(){
     "header nav{display:none!important}header .logo{flex:none}header #logoImg{height:44px!important;max-width:104px!important}"+
     "header .hdr-aksi{margin-left:auto!important;gap:6px!important}"+
     "header .hdr-aksi button{width:38px!important;height:38px!important;font-size:1rem!important}"+
-    "#btnPengaturan,#btnAgendaHdr{display:none!important}"+
-    "#btnKiblatHdr{display:inline-flex!important}"+
+    "#btnPengaturan,#btnAgendaHdr,#btnKiblatHdr{display:none!important}"+
     "body{padding-bottom:calc(168px + env(safe-area-inset-bottom))!important}}"+
     "#menuApung{display:none}"+
     "@media(max-width:760px){#menuApung{display:flex;flex-direction:column;align-items:center;position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:98;-webkit-tap-highlight-color:transparent}"+
@@ -75,7 +74,7 @@ siap(function(){
   /* Logo klik = Beranda (menu Beranda di bawah sudah dihapus) */
   var logoA=header.querySelector(".logo a");
   if(logoA){logoA.setAttribute("href","./");logoA.setAttribute("aria-label","Beranda Religizz");}
-  /* Tombol identik, urutan tetap (HP: hanya 🔔 👤 🧭 yang tampil) */
+  /* Tombol identik, urutan tetap (HP: hanya 🔔 🌙 👤 yang tampil) */
   var aksi=header.querySelector(".hdr-aksi");
   if(!aksi){aksi=document.createElement("div");aksi.className="hdr-aksi";header.appendChild(aksi);}
   TOMBOL.forEach(function(t){

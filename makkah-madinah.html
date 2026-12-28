@@ -113,6 +113,8 @@ html[data-tema="gelap"] .tempat p{color:#cbbd8f}
 <div class="hdr-aksi">
 <button id="btnNotifHdr" type="button" aria-label="Notifikasi adzan dan artikel baru" title="Notifikasi adzan &amp; artikel baru">🔔</button>
 <button id="btnTema" type="button" aria-label="Mode gelap / terang" title="Mode gelap / terang">🌙</button>
+<button id="btnAkun" type="button" aria-label="Akun Religizz" title="Akun Religizz">👤</button>
+<button id="btnPengaturan" type="button" aria-label="Pengaturan adzan" title="Pengaturan adzan">⚙️</button>
 </div></header>
 <main>
 <p><a href="./" style="color:#1e7a46;font-weight:800;text-decoration:none">← Kembali ke Beranda Religizz</a></p>
@@ -249,4 +251,5 @@ terapkan(simpan==="gelap");
 b.onclick=function(){var g=document.documentElement.getAttribute("data-tema")!=="gelap";terapkan(g);try{localStorage.setItem("religizzTema",g?"gelap":"terang");}catch(e){}};
 })();
 </script>
+<script src="header-bersama.js?v=20261228"></script>
 </body></html>

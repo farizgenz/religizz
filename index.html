@@ -813,6 +813,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 <button type="button" id="pgIzinNotif" hidden style="width:100%;margin-top:10px;padding:12px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer">Izinkan Notifikasi Adzan</button>
 <button type="button" id="pgIzinLayarPenuh" hidden style="width:100%;margin-top:10px;padding:12px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer">Izinkan Layar Penuh Adzan</button>
 <button type="button" id="pgIzinAutostart" hidden style="width:100%;margin-top:10px;padding:12px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer">Aktifkan Autostart Religizz</button>
+<p id="pgPanduanKunci" hidden style="margin:12px 0 0;font-size:.85rem;line-height:1.6;opacity:.95">🔒 <b>Adzan tetap bunyi meski aplikasi digeser-tutup</b> dari layar terbaru — alarmnya disimpan sistem Android, bukan aplikasi. Supaya HP tidak membunuhnya: buka layar terbaru (tombol kotak), tahan kartu Religizz / ketuk ikonnya, pilih <b>Kunci</b> (gembok) bila ada; aktifkan <b>Autostart</b> dan bebaskan dari penghemat baterai di atas. Yang tidak bisa dilawan aplikasi apa pun: <b>Paksa Berhenti</b> di Pengaturan HP — itu membatalkan semua alarm sampai Religizz dibuka lagi.</p>
 <button type="button" id="pgTesOffline" hidden style="width:100%;margin-top:10px;padding:12px;border:1.5px solid #c9a227;border-radius:999px;background:transparent;color:#fff;font-weight:800;cursor:pointer">✈️ Tes Adzan Offline 1 Menit</button>
 <button type="button" id="pgIzinSenyap" hidden style="width:100%;margin-top:14px;padding:12px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer">Izinkan Mode Senyap (Jangan Ganggu)</button>
 </div></div>
@@ -876,6 +877,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
         !(window.ReligizzAndroid&&window.ReligizzAndroid.tesAdzanOffline);
       document.getElementById("pgIzinAutostart").hidden=
         !(pg.perluAutostart&&window.ReligizzAndroid&&window.ReligizzAndroid.mintaIzinAutostart);
+      document.getElementById("pgPanduanKunci").hidden=false;
     }else if(diApk){
       so.textContent="🔔 Adzan offline: update aplikasi ke versi terbaru supaya status izin alarm tampil di sini.";
       document.getElementById("pgIzinAlarm").hidden=true;
@@ -884,9 +886,11 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
       document.getElementById("pgIzinLayarPenuh").hidden=true;
       document.getElementById("pgTesOffline").hidden=true;
       document.getElementById("pgIzinAutostart").hidden=true;
+      document.getElementById("pgPanduanKunci").hidden=true;
     }else{so.textContent="";
       document.getElementById("pgTesOffline").hidden=true;
-      document.getElementById("pgIzinAutostart").hidden=true;}
+      document.getElementById("pgIzinAutostart").hidden=true;
+      document.getElementById("pgPanduanKunci").hidden=true;}
   }
   window.segarkanPanelPengaturan=function(pg){
     if(pg){pgAkun=pg;pgRemoteTiba=true;pgUidRemote=window.__uid||null;}
@@ -943,7 +947,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
     try{
       var jam=window.ReligizzAndroid.tesAdzanOffline();
       document.getElementById("pgStatusOffline").textContent=
-        "✈️ Tes adzan offline dipasang pukul "+jam+". Sekarang nyalakan mode pesawat, matikan layar, dan tunggu — adzan harus bunyi sendiri tanpa internet.";
+        "✈️ Tes adzan offline dipasang pukul "+jam+". Sekarang nyalakan mode pesawat, geser-tutup Religizz dari layar terbaru, matikan layar, dan tunggu — adzan harus bunyi sendiri tanpa internet dan tanpa aplikasi terbuka.";
     }catch(e){}
   };
   document.getElementById("btnPengaturan").onclick=function(){tampil(null);panel.hidden=false;};
@@ -962,11 +966,11 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 </div></div>
 <script>
 (function(){
-  var VERSI_APK="4.1";
+  var VERSI_APK="4.2";
   /* Panjang tiap chunk base64 APK versi ini — update bersama
      VERSI_APK dan file religizz-apk-*.txt. Chunk gagal / tak utuh
      = unduhan dibatalkan, jangan sampai APK rusak terunduh. */
-  var PANJANG_CHUNK_APK=[3766714,3766714,3766714,3766714];
+  var PANJANG_CHUNK_APK=[3767811,3767811,3767811,3767811];
   function bandingVersi(a,b){
     var x=String(a).split("."),y=String(b).split(".");
     for(var i=0;i<Math.max(x.length,y.length);i++){

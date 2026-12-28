@@ -68,7 +68,7 @@ html[data-tema="gelap"] .penanda-panah-kanan{background:#1e7a46;color:#fff;borde
 #btnStopSurat{background:#f3e3ae;color:#5c4a12;width:44px;padding:0;border-radius:50%}
 #btnStopSurat:disabled{opacity:.45;cursor:default}
 #pemutarSurat .tengah-pemutar{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
-#infoAyatDiputar{font-weight:800;color:#14532d;font-size:.82rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#namaSuratPemutar{font-weight:900;color:#8a6508;font-size:.92rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#infoAyatDiputar{font-weight:800;color:#14532d;font-size:.82rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pemutarSurat .bar-ayat{display:block;width:100%;height:8px;border-radius:99px;background:#eadfae;overflow:hidden}
 #isiBarAyat{height:100%;width:0;background:#1e7a46;border-radius:99px;transition:width .3s ease}
 @media(max-width:760px){#pemutarSurat{gap:8px;padding:8px}#pemutarSurat button{height:42px;padding:0 13px}#btnPutarSurat{min-width:88px}#btnStopSurat{width:42px;padding:0}}
@@ -95,7 +95,7 @@ html[data-tema="gelap"] .ayat-penanda{background:#2e2712}
 html[data-tema="gelap"] .ayat-diputar{background:linear-gradient(135deg,#14301f,#2e2712)}
 html[data-tema="gelap"] .ayat-tools button{background:#262115;color:#f3e9cf}
 html[data-tema="gelap"] #pemutarSurat{background:rgba(24,32,22,.97)}
-html[data-tema="gelap"] #infoAyatDiputar{color:#9fe8bb}
+html[data-tema="gelap"] #namaSuratPemutar{color:#e8c96a}html[data-tema="gelap"] #infoAyatDiputar{color:#9fe8bb}
 html[data-tema="gelap"] .arab{color:#f7efda}
 html[data-tema="gelap"] .latin{color:#4ade80}
 html[data-tema="gelap"] .arti{color:#e8dcc0}
@@ -156,7 +156,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
  if(f){var l=document.getElementById("faviconLink");if(l)l.href=f;}
 }).catch(function(){});
 </script>
-<script src="quran-bersama.js?v=20261228penanda1"></script>
+<script src="quran-bersama.js?v=20261228namapemutar1"></script>
 <!-- menuBawahReligizz -->
 <style id="menuBawahCss">
 #menuBawah{display:none}

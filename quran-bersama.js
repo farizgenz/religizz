@@ -53,7 +53,7 @@ async function bukaSurah(no,keAyat){
     const penanda=ambilPenanda();
     $("quranIsi").innerHTML="<h3 style='color:#8a6508'>"+arab.number+". "+esc(surahAktif.nama)+" ("+esc(surahAktif.artiNama)+") — "+esc(arab.name)+"</h3>"
      +'<div id="pemutarSurat"><button type="button" id="btnPutarSurat" aria-label="Putar surat ini">▶ Putar</button>'
-     +'<span class="tengah-pemutar"><span id="infoAyatDiputar">'+arab.numberOfAyahs+' ayat · Mishary Alafasy</span>'
+     +'<span class="tengah-pemutar"><span id="namaSuratPemutar">'+arab.number+'. '+esc(surahAktif.nama)+'</span><span id="infoAyatDiputar">'+arab.numberOfAyahs+' ayat · Mishary Alafasy</span>'
      +'<span class="bar-ayat"><span id="isiBarAyat" style="display:block"></span></span></span>'
      +'<button type="button" id="btnStopSurat" disabled aria-label="Stop" title="Stop">⏹</button></div>' 
      +arab.ayahs.map((a,i)=>{

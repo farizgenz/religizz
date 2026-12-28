@@ -717,13 +717,19 @@ function bukaArtikel(i){
     +'<p class="note">'+new Date(a.createdAt||Date.now()).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+'</p>'
     +(a.gambar?'<img src="'+a.gambar+'" alt="" style="width:100%;border-radius:14px;margin:8px 0">':"")
     +'<div style="white-space:pre-wrap;line-height:1.7">'+esc(a.isi)+'</div>'
-    +'<div style="display:flex;gap:10px;margin-top:20px">'
+    +'<button class="btn" id="artikelShare" type="button" style="width:100%;margin-top:20px">📤 Bagikan Artikel</button>'
+    +'<div style="display:flex;gap:10px;margin-top:10px">'
     +'<button class="btn ghost" id="artikelPrev" type="button" style="flex:1" '+(i<=0?"disabled":"")+'>‹ Artikel Sebelumnya</button>'
     +'<button class="btn ghost" id="artikelNext" type="button" style="flex:1" '+(i>=items.length-1?"disabled":"")+'>Artikel Selanjutnya ›</button>'
     +'</div></div>';
   document.body.appendChild(ov);
   ov.onclick=e=>{if(e.target===ov)tutupArtikel();};
   $("artikelX").onclick=tutupArtikel;
+  $("artikelShare").onclick=()=>{
+    const ringkas=String(a.isi||"").slice(0,280);
+    if(window.ReligizzBagikan)ReligizzBagikan({judul:a.judul,teks:a.judul+"\n\n"+ringkas+"\n\n— Religizz",url:"https://farizgenz.github.io/religizz/#artikel"});
+    else if(navigator.share)navigator.share({title:a.judul,text:a.judul}).catch(()=>{});
+  };
   $("artikelPrev").onclick=()=>bukaArtikel(i-1);
   $("artikelNext").onclick=()=>bukaArtikel(i+1);
 }
@@ -1095,5 +1101,6 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 <!-- headerSeragam -->
 <script src="ikon.js?v=20261228b"></script>
 <script src="akun-bersama.js?v=20261228c"></script>
-<script src="header-bersama.js?v=20261228e"></script>
+<script src="font-arab.js?v=20261228a"></script>
+<script src="header-bersama.js?v=20261228f"></script>
 </body></html>

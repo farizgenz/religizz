@@ -103,7 +103,6 @@ button.status-sholat{cursor:pointer}
 .status-sholat.kosong{background:#f3f0e6;color:#8a7a4a;border-style:dashed}
 .status-sholat:disabled{opacity:.55;cursor:wait}
 #agendaList{max-height:62dvh;overflow-y:auto;padding-right:6px}
-#arsipList{max-height:50dvh;overflow-y:auto;padding-right:6px}
 .agenda-judul{color:#1e7a46;margin:6px 0}
 .agenda-judul.sunnah{margin:18px 0 6px}
 #agendaToast{position:fixed;left:50%;bottom:calc(104px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);background:#14532d;color:#fff;font-weight:800;padding:11px 18px;border-radius:999px;box-shadow:0 12px 30px rgba(20,83,45,.35);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:120;max-width:92vw;text-align:center}
@@ -169,14 +168,6 @@ html[data-tema="gelap"] .agenda-judul{color:#4ade80}
 <p class="note" id="agendaRingkas" style="font-weight:800"></p>
 </div>
 </section>
-<section id="arsipPublik" style="margin-top:28px">
-<h2>🗓️ Arsip Publik</h2>
-<div class="card">
-<p class="note" style="margin-top:0">Riwayat agenda publik lama, hanya untuk dilihat.</p>
-<div id="arsipList"><p class="note">⏳ Memuat arsip publik…</p></div>
-<p class="note" id="arsipRingkas" style="font-weight:800"></p>
-</div>
-</section>
 </main>
 <footer class="footer-religizz"></footer>
 <div id="agendaToast" role="status" aria-live="polite"></div>
@@ -207,7 +198,7 @@ if(window.fetch)fetch("https://religizz-default-rtdb.asia-southeast1.firebasedat
 /* Agenda Sholat halaman sendiri (Fariz 2026-12-28):
    - login: input pribadi per akun users/{uid}/sholat/{tanggal}
    - belum login: halaman tetap bisa dilihat, ketuk status minta login
-   - arsip publik lama religizzSite/sholat/{tanggal} tampil read-only */
+   - hanya agenda akun masing-masing yang tampil (Fariz 2026-12-28) */
 const $=id=>document.getElementById(id);
 const NAMA={Fajr:"Subuh",Dhuhr:"Dzuhur",Asr:"Ashar",Maghrib:"Maghrib",Isha:"Isya"};
 const WAJIB=["Fajr","Dhuhr","Asr","Maghrib","Isha"];
@@ -216,7 +207,7 @@ const LABEL_STATUS={berjamaah:"👥 Berjamaah",sendiri:"🧍 Sendiri",tidak:"❌
 function tglISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function tglValid(s){return /^\d{4}-\d{2}-\d{2}$/.test(s||"")&&!isNaN(new Date(s+"T00:00:00"))&&tglISO(new Date(s+"T00:00:00"))===s;}
 let agendaTgl=tglValid(new URLSearchParams(location.search).get("tanggal"))?new URLSearchParams(location.search).get("tanggal"):tglISO(new Date());
-let dataPribadi=null,arsipData=undefined,refPribadi=null,refArsip=null,db=null;
+let dataPribadi=null,refPribadi=null,db=null;
 let authDiketahui=false,memuatPribadi=false,menyimpan=false,jadwal={},jadwalKunci="";
 let lat=-6.2088,lon=106.8456;
 try{const s=JSON.parse(localStorage.getItem("religizzMasjidLokasi")||"null");
@@ -269,14 +260,6 @@ function paintAgenda(){
   $("agendaList").innerHTML=daftarHtml({},true);
   $("agendaRingkas").textContent="Ketuk status untuk masuk akun.";
  }
- if(arsipData===undefined){
-  $("arsipList").innerHTML='<p class="note">⏳ Memuat arsip publik…</p>';$("arsipRingkas").textContent="";
- }else if(!arsipData){
-  $("arsipList").innerHTML='<p class="note">Tidak ada arsip publik pada tanggal ini.</p>';$("arsipRingkas").textContent="";
- }else{
-  $("arsipList").innerHTML=daftarHtml(arsipData,false);
-  $("arsipRingkas").textContent="Wajib "+ringkasSholat(WAJIB,arsipData)+" · Sunnah "+ringkasSholat(SUNNAH.map(x=>x[0]),arsipData);
- }
 }
 async function muatJam(){
  const kunci=agendaTgl+"|"+lat.toFixed(4)+"|"+lon.toFixed(4);
@@ -293,17 +276,13 @@ async function muatJam(){
 function dengarAgenda(){
  if(!db)return;
  if(refPribadi){refPribadi.off();refPribadi=null;}
- if(refArsip){refArsip.off();refArsip=null;}
- dataPribadi=null;arsipData=undefined;
+ dataPribadi=null;
  if(window.__uid){
   memuatPribadi=true;
   refPribadi=db.ref("users/"+window.__uid+"/sholat/"+agendaTgl);
   refPribadi.on("value",snap=>{dataPribadi=snap.val();memuatPribadi=false;paintAgenda();},
    ()=>{memuatPribadi=false;$("agendaList").innerHTML='<p class="note">Agenda sholatmu belum bisa dimuat.</p>';});
  }else memuatPribadi=false;
- refArsip=db.ref("religizzSite/sholat/"+agendaTgl);
- refArsip.on("value",snap=>{arsipData=snap.val();paintAgenda();},
-  ()=>{arsipData=null;paintAgenda();});
  paintAgenda();
 }
 window.dengarSholat=function(){authDiketahui=true;dengarAgenda();};
@@ -344,7 +323,7 @@ paintAgenda();muatJam();
   setTimeout(()=>{if(!authDiketahui){authDiketahui=true;paintAgenda();}},6000);
   return;
  }
- if(coba>100){authDiketahui=true;arsipData=null;paintAgenda();
+ if(coba>100){authDiketahui=true;paintAgenda();
   $("agendaStatusAkun").textContent="Agenda belum bisa dimuat, cek koneksi lalu refresh.";return;}
  setTimeout(()=>tungguDb(coba+1),100);
 })(0);
@@ -387,7 +366,7 @@ paintAgenda();muatJam();
 </script>
 <!-- /menuBawahReligizz -->
 <!-- headerSeragam -->
-<script src="ikon.js?v=20261228b"></script>
+<script src="ikon.js?v=20261228c"></script>
 <script src="akun-bersama.js?v=20261228e"></script>
 <script src="font-arab.js?v=20261228b"></script>
 <script src="header-bersama.js?v=20261228l"></script>

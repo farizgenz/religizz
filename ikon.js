@@ -201,6 +201,7 @@ function pasangCss(){
   "html[data-tema=\"gelap\"] header nav a .rg-ikon{color:#e8c96a}"+
   "#menuBawah a .mb-ikon{display:inline-flex;align-items:center;justify-content:center;padding:3px 8px}"+
   "#menuBawah a .rg-ikon{width:22px;height:22px;vertical-align:middle}"+
+  "#menuBawah a .rg-emerald{stroke:currentColor}"+
   "#menuBawah a.aktif .rg-ikon{color:#fff}"+
   "button .rg-ikon,a .rg-ikon{pointer-events:none}"+
   "@media(max-width:760px){header .hdr-aksi button .rg-ikon{width:19px;height:19px}}";

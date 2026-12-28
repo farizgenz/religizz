@@ -122,6 +122,12 @@ select.status-sholat{appearance:auto;-webkit-appearance:auto;text-align:center;m
 .dd-status-btn:disabled{opacity:.55;cursor:wait}
 .dd-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:80;min-width:196px;padding:6px;border-radius:18px;border:1.5px solid #e8c96a;background:linear-gradient(160deg,#fffef9,#fff8e6);box-shadow:0 18px 42px rgba(20,83,45,.24),0 4px 14px rgba(184,134,11,.18);opacity:0;transform:translateY(-6px) scale(.97);transform-origin:top right;pointer-events:none;transition:opacity .2s ease,transform .2s ease}
 .dd-status.terbuka .dd-menu{opacity:1;transform:none;pointer-events:auto}
+.dd-kepala{display:block;padding:9px 12px 10px;margin-bottom:5px;border-bottom:1.5px solid #ecd28a;text-align:center}
+.dd-kepala .dd-hari{display:block;font-weight:900;color:#14663a;font-size:.98rem;letter-spacing:.02em}
+.dd-kepala .dd-tanggal{display:block;margin-top:2px;font-size:.8rem;font-weight:700;color:#8a6508}
+html[data-tema="gelap"] .dd-kepala{border-bottom-color:#6b5207}
+html[data-tema="gelap"] .dd-kepala .dd-hari{color:#4ade80}
+html[data-tema="gelap"] .dd-kepala .dd-tanggal{color:#e8c96a}
 .dd-opsi{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:12px;background:transparent;font:inherit;font-weight:800;color:#5c4a12;cursor:pointer;text-align:left;transition:background .15s ease,transform .15s ease}
 .dd-opsi:hover,.dd-opsi:focus-visible{background:#f6ecd0;outline:none}
 .dd-opsi:active{transform:scale(.98)}
@@ -268,10 +274,12 @@ function barisAgenda(k,nama,jam,data,bisaKlik){
  const nilai=st&&LABEL_STATUS[st]?st:"";
  const kelas=nilai||"kosong";
  const label=nilai?LABEL_STATUS[nilai]:"Belum diisi";
+ const dTgl=new Date(agendaTgl+"T00:00:00");
+ const kepala='<span class="dd-kepala"><span class="dd-hari">'+dTgl.toLocaleDateString("id-ID",{weekday:"long"})+'</span><span class="dd-tanggal">'+dTgl.toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})+(agendaTgl===tglISO(new Date())?" \u00b7 Hari ini":"")+'</span></span>';
  const opsi=[["","Belum diisi"],["berjamaah",LABEL_STATUS.berjamaah],["sendiri",LABEL_STATUS.sendiri],["tidak",LABEL_STATUS.tidak]]
   .map(([v,t])=>'<button type="button" class="dd-opsi'+(v===nilai?" terpilih":"")+'" data-nilai="'+v+'" role="option" aria-selected="'+(v===nilai)+'"><span class="dd-ikon">'+IKON_STATUS[v]+'</span>'+t+'<span class="dd-centang">'+IKON_CENTANG+'</span></button>').join("");
  const chip=bisaKlik
-  ?'<span class="dd-status"><button type="button" class="dd-status-btn '+kelas+'" data-kunci="'+k+'" aria-label="Status '+nama+': '+label+'" aria-haspopup="listbox" aria-expanded="false" title="Pilih status"'+(menyimpan?" disabled":"")+'><span class="dd-ikon">'+IKON_STATUS[nilai]+'</span>'+label+'<span class="dd-panah">'+IKON_PANAH+'</span></button><span class="dd-menu" role="listbox" aria-label="Pilih status '+nama+'">'+opsi+'</span></span>'
+  ?'<span class="dd-status"><button type="button" class="dd-status-btn '+kelas+'" data-kunci="'+k+'" aria-label="Status '+nama+': '+label+'" aria-haspopup="listbox" aria-expanded="false" title="Pilih status"'+(menyimpan?" disabled":"")+'><span class="dd-ikon">'+IKON_STATUS[nilai]+'</span>'+label+'<span class="dd-panah">'+IKON_PANAH+'</span></button><span class="dd-menu" role="listbox" aria-label="Pilih status '+nama+'">'+kepala+opsi+'</span></span>'
   :'<span class="status-sholat '+kelas+'">'+label+'</span>';
  return '<div class="agenda-item"><span class="nama">'+nama+(jam?' <span class="note">'+jam+'</span>':"")+'</span>'+chip+'</div>';
 }

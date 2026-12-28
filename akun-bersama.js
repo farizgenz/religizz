@@ -36,9 +36,7 @@ panel.innerHTML=
 +'<button type="button" id="akTutup" aria-label="Tutup akun" style="position:absolute;top:12px;right:12px;width:36px;height:36px;border:1.5px solid #c9a227;border-radius:50%;background:transparent;color:#f6d365;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer">✕</button>'
 +'<h3 style="margin:0 44px 4px 0;color:#f6d365">👤 Akun Religizz</h3>'
 +'<div id="akBelum">'
-+'<p style="margin:0 0 10px;opacity:.9;font-size:.9rem;line-height:1.55">Masuk dengan <b>Google</b> atau <b>daftar email + password</b> supaya 5 fitur ini sama di semua HP. Tiap akun datanya terpisah dan hanya bisa dibuka pemiliknya. Fitur publik tetap bisa dipakai tanpa login.</p>'
 +'<div class="ak-fitur">✅ Agenda sholat pribadi<br>⚙️ Pengaturan adzan<br>🔖 Penanda Quran — terakhir dibaca &amp; penanda ayat<br>⭐ Doa favorit<br>🕌 Lokasi &amp; masjid favorit</div>'
-+(diApk?'<p style="margin:0 0 12px;opacity:.9;font-size:.88rem;line-height:1.55">Di aplikasi ini bisa <b>langsung masuk dengan Google</b> (tombol di bawah) atau email + password — akun dan datanya sama seperti login Google di browser.</p>':"")
 +'<div class="ak-bungkus"><input class="ak-input" id="akEmail" type="email" autocomplete="email" placeholder="Email" style="padding-right:44px">'
 +'<button type="button" class="ak-ikon" id="akEmailX" aria-label="Hapus email" style="right:6px" hidden>✕</button></div>'
 +'<div class="ak-bungkus"><input class="ak-input" id="akPassword" type="password" autocomplete="current-password" placeholder="Password">'
@@ -87,7 +85,7 @@ function buka(msg){panel.hidden=false;labelTema();if(msg)pesan(msg);
   setTimeout(function(){try{if(!window.__uid)$("akEmail").focus();}catch(e){}},60);}
 function wajibLogin(fitur){
   if(window.__uid)return true;
-  buka("🔐 "+(fitur||"Fitur ini")+" memakai akun supaya tersimpan dan sama di semua HP. Masuk dengan Google atau daftar email + password dulu ya — fitur publik tetap bisa dipakai tanpa login.");
+  buka("🔐 Masuk dulu ya.");
   return false;
 }
 var btnAkun=$("btnAkun");if(btnAkun)btnAkun.onclick=function(){buka();};

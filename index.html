@@ -333,15 +333,30 @@ function kirimLokasiKeApk(){try{if(window.ReligizzAndroid&&window.ReligizzAndroi
 window.terapkanLokasiAkun=function(la,lo,nama){lat=la;lon=lo;if(nama)namaLokasi=nama;
  try{if(window.ReligizzAndroid&&window.ReligizzAndroid.simpanLokasi)window.ReligizzAndroid.simpanLokasi(lat,lon,namaLokasi);}catch(e){}
  qiblaDeg=bearing(lat,lon,21.4225,39.8262);paintKiblat();muatJadwal();};
-function ambilLokasiPresisi(berhasil,gagal){
-  if(!navigator.geolocation){if(gagal)gagal();return;}
+function ambilLokasiPresisi(berhasil,gagal,dariKlik){
+  // Klik "Pakai Lokasi Saya" di APK: langsung minta izin lokasi native,
+  // dan bila GPS mati native membuka pengaturan lokasi. Setelah siap,
+  // native memanggil __religizzLokasiSiap dan pengambilan dicoba lagi.
+  if(dariKlik&&window.ReligizzAndroid&&window.ReligizzAndroid.mintaLokasi){
+    let st="siap";try{st=window.ReligizzAndroid.mintaLokasi();}catch(e){}
+    if(st!=="siap"){
+      $("lokasiInfo").textContent=st==="gps-mati"
+        ?"📍 Nyalakan Lokasi/GPS di pengaturan, lalu kembali ke Religizz…"
+        :"📍 Meminta izin lokasi…";
+      window.__religizzLokasiSiap=()=>ambilLokasiPresisi(berhasil,gagal,false);
+      window.__religizzLokasiGagal=()=>{if(gagal)gagal({code:1});};
+      return;
+    }
+  }
+  if(!navigator.geolocation){if(gagal)gagal({code:2});return;}
+  if(dariKlik)$("lokasiInfo").textContent="📍 Meminta izin lokasi…";
   navigator.geolocation.getCurrentPosition(p=>{
     lat=p.coords.latitude;lon=p.coords.longitude;gpsAkurasi=p.coords.accuracy;
     namaLokasi="Lokasi saya ("+lat.toFixed(5)+", "+lon.toFixed(5)+")";
     kirimLokasiKeApk();
     qiblaDeg=bearing(lat,lon,21.4225,39.8262);paintKiblat();
     if(berhasil)berhasil();
-  },()=>{if(gagal)gagal();},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  },err=>{if(gagal)gagal(err);},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
 async function muatJadwal(){
   try{
@@ -409,8 +424,11 @@ setInterval(()=>{
   cekAdzan();
 },1000);
 $("btnLokasi").onclick=()=>{
-  if(!navigator.geolocation)return alert("Browser tidak mendukung lokasi.");
-  ambilLokasiPresisi(()=>muatJadwal(),()=>alert("Izin lokasi ditolak, jadwal memakai Jakarta. Kamu bisa cari kota manual."));
+  ambilLokasiPresisi(()=>muatJadwal(),err=>{
+    if(err&&err.code===2)alert("Lokasi/GPS belum nyala. Nyalakan Lokasi di HP/browser dulu, lalu ketuk Pakai Lokasi Saya lagi. Jadwal sementara memakai lokasi sebelumnya.");
+    else if(err&&err.code===3)alert("Lokasi belum ketemu (timeout). Pastikan GPS nyala, lalu coba lagi.");
+    else alert("Izin lokasi ditolak. Izinkan akses lokasi untuk Religizz, lalu ketuk Pakai Lokasi Saya lagi. Kamu juga bisa cari kota manual.");
+  },true);
 };
 $("btnKota").onclick=async()=>{
   const kota=$("kotaInput").value.trim();if(!kota)return;
@@ -1032,7 +1050,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 </div></div>
 <script>
 (function(){
-  var VERSI_APK="4.2";
+  var VERSI_APK="4.3";
   /* Panjang tiap chunk base64 APK versi ini — update bersama
      VERSI_APK dan file religizz-apk-*.txt. Chunk gagal / tak utuh
      = unduhan dibatalkan, jangan sampai APK rusak terunduh. */

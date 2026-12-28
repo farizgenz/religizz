@@ -58,9 +58,10 @@ async function bukaSurah(no,keAyat){
      +'<button type="button" id="btnStopSurat" disabled aria-label="Stop" title="Stop">⏹</button></div>' 
      +arab.ayahs.map((a,i)=>{
        const ditandai=penanda&&penanda.surah===arab.number&&penanda.ayat===a.numberInSurah;
+       const penandaTersimpan=!!(window.ReligizzAkun&&ReligizzAkun.data().quran&&ReligizzAkun.data().quran.penanda&&ReligizzAkun.data().quran.penanda[arab.number+"_"+a.numberInSurah]);
        return '<div class="ayat'+(ditandai?" ayat-penanda":"")+'" id="ayat-'+a.numberInSurah+'"><span class="nomor">'+a.numberInSurah+'</span>'
        +(ditandai?'<span class="label-penanda">🔖 Terakhir dibaca</span>':"")
-       +(window.ReligizzAkun&&ReligizzAkun.data().quran&&ReligizzAkun.data().quran.penanda&&ReligizzAkun.data().quran.penanda[arab.number+"_"+a.numberInSurah]?'<span class="label-penanda">📌 Penanda</span>':"")
+       +(penandaTersimpan?'<span class="label-penanda">📌 Penanda</span>':"")
        +'<div class="arab">'+warnaTajwid(a.text)+' '+akhirAyat(a.numberInSurah)+'</div>'
        +'<div class="latin">'+esc(latin.ayahs[i].text)+'</div><div class="arti">'+esc(arti.ayahs[i].text)+'</div>'
        +'<button type="button" class="btn-tools-ayat" data-tools-ayat="'+a.numberInSurah+'" aria-expanded="false" aria-label="Tampilkan tombol ayat '+a.numberInSurah+'"><span aria-hidden="true">⋯</span><small>Menu ayat</small><span class="panah-tools" aria-hidden="true">⌄</span></button>'
@@ -68,7 +69,7 @@ async function bukaSurah(no,keAyat){
        +'<button type="button" data-tool="audio" data-ayat="'+a.numberInSurah+'" title="Dengarkan ayat ini saja"><span class="audio-ikon">🔊</span><small>Audio</small></button>'
        +'<button type="button" data-tool="mulai" data-ayat="'+a.numberInSurah+'" title="Putar dari ayat ini sampai akhir surat"><span>▶️</span><small>Mulai</small></button>'
        +'<button type="button" data-tool="penanda" data-ayat="'+a.numberInSurah+'" title="Tandai terakhir dibaca (akun)">🔖<small>Terakhir</small></button>'
-       +'<button type="button" data-tool="tandai" data-ayat="'+a.numberInSurah+'" title="Penanda ayat (akun)">📌<small>Penanda</small></button>'
+       +'<button type="button" data-tool="tandai" data-ayat="'+a.numberInSurah+'" class="'+(penandaTersimpan?"penanda-tersimpan":"")+'" aria-pressed="'+penandaTersimpan+'" title="'+(penandaTersimpan?"Penanda tersimpan — ketuk untuk menghapus":"Penanda ayat (akun)")+'">📌<small>Penanda</small></button>'
        +'<button type="button" data-tool="copy" data-ayat="'+a.numberInSurah+'" title="Copy ayat">📋<small>Copy</small></button>'
        +'<button type="button" data-tool="share" data-ayat="'+a.numberInSurah+'" title="Bagikan ayat">📤<small>Share</small></button>'
        +'<button type="button" data-tool="mata" data-ayat="'+a.numberInSurah+'" title="Sembunyikan/tampilkan latin & terjemahan"><span class="mata-ikon">👁️</span><small>Latin</small></button>'
@@ -108,9 +109,24 @@ function paintPenandaBanner(){
   const daftar=Object.values(penanda).sort((a,b)=>a.surah-b.surah||a.ayat-b.ayat);
   let h="";
   if(p)h+='<div class="card" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>🔖 Terakhir dibaca: <b>'+esc(p.nama)+' ayat '+p.ayat+'</b>'+(window.__uid?"":" (masuk akun agar sama di HP lain)")+'</span><a class="btn" href="surat.html?no='+p.surah+'&ayat='+p.ayat+'" style="text-decoration:none">▶ Lanjutkan</a></div>';
-  if(daftar.length)h+='<div class="card" style="margin-bottom:12px"><b>📌 Penanda ayatku</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
-    +daftar.map(x=>'<a class="btn ghost" href="surat.html?no='+x.surah+'&ayat='+x.ayat+'" style="text-decoration:none">'+esc(x.nama||("Surah "+x.surah))+' : '+x.ayat+'</a>').join("")+'</div></div>';
+  if(daftar.length)h+='<div class="card penanda-ayatku" style="margin-bottom:12px"><div class="penanda-ayatku-kepala"><b>📌 Penanda ayatku</b>'
+    +'<button type="button" class="penanda-panah-kanan" aria-label="Geser daftar penanda ke kanan" title="Geser ke kanan">›</button></div>'
+    +'<div class="penanda-ayatku-geser" tabindex="0" aria-label="Daftar penanda ayat, geser ke kanan">'
+    +daftar.map(x=>'<a class="btn ghost penanda-ayatku-item" href="surat.html?no='+x.surah+'&ayat='+x.ayat+'">'+esc(x.nama||("Surah "+x.surah))+' : '+x.ayat+'</a>').join("")+'</div></div>';
   box.innerHTML=h;
+  const geser=box.querySelector(".penanda-ayatku-geser"),panah=box.querySelector(".penanda-panah-kanan");
+  if(geser&&panah){
+    const segarkanPanah=()=>{
+      const bisaGeser=geser.scrollWidth>geser.clientWidth+4;
+      const diUjung=geser.scrollLeft+geser.clientWidth>=geser.scrollWidth-4;
+      panah.classList.toggle("tampil",bisaGeser&&!diUjung);
+      panah.disabled=!bisaGeser||diUjung;
+    };
+    panah.onclick=()=>geser.scrollBy({left:Math.max(240,geser.clientWidth*.8),behavior:"smooth"});
+    geser.addEventListener("scroll",segarkanPanah,{passive:true});
+    requestAnimationFrame(segarkanPanah);
+    setTimeout(segarkanPanah,250);
+  }
 }
 function toolAyat(tool,noAyat,btn){
   if(!surahAktif)return;
@@ -412,6 +428,13 @@ function segarkanLabelPenanda(){
     if(ditandai)label+='<span class="label-penanda">🔖 Terakhir dibaca</span>';
     if(penanda[surahAktif.no+"_"+no])label+='<span class="label-penanda">📌 Penanda</span>';
     if(label)el.querySelector(".nomor").insertAdjacentHTML("afterend",label);
+    const btnPenanda=el.querySelector('[data-tool="tandai"]');
+    if(btnPenanda){
+      const tersimpan=!!penanda[surahAktif.no+"_"+no];
+      btnPenanda.classList.toggle("penanda-tersimpan",tersimpan);
+      btnPenanda.setAttribute("aria-pressed",String(tersimpan));
+      btnPenanda.title=tersimpan?"Penanda tersimpan — ketuk untuk menghapus":"Penanda ayat (akun)";
+    }
   });
 }
 function pasangClearX(){

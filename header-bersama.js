@@ -13,13 +13,13 @@
    Pengaturan (Pengaturan Adzan sebelah Agenda, bukan di popup Akun;
    tanpa Beranda; Masjid, Makkah
    & Doa hanya di tombol mengambang); di atas menu bawah kanan ada SATU
-   tombol mengambang bulat; klik mengembang Kiblat, Masjid, Makkah, Doa,
+   tombol mengambang bulat; klik mengembang Kiblat (halaman sendiri kiblat.html), Masjid, Makkah, Doa,
    klik lagi menutup (Fariz 2026-12-28). File ini juga menyediakan
    window.ReligizzBagikan (menu Share bersama semua halaman). */
 (function(){
 "use strict";
 var NAV=[["./#adzan","🕐 Jadwal Adzan",""],["agenda.html","✅ Agenda","agenda.html"],["./#artikel","📰 Artikel",""],
-["quran.html","📖 Quran","quran.html"],["sholat.html?v=20261226c","🧎 Sholat","sholat.html"],["masjid.html","🕌 Masjid","masjid.html"],
+["quran.html","📖 Quran","quran.html"],["sholat.html?v=20261226c","🧎 Sholat","sholat.html"],["kiblat.html","🧭 Kiblat","kiblat.html"],["masjid.html","🕌 Masjid","masjid.html"],
 ["makkah-madinah.html","🕋 Makkah & Madinah","makkah-madinah.html"],["doa.html","🤲 Doa","doa.html"],
 ["https://farizgenz.github.io/farizgenz/","🏠 farizgenz",""]];
 var BAWAH=[["quran.html","quran","📖","Quran"],
@@ -119,7 +119,7 @@ siap(function(){
   if(!nav){nav=document.createElement("nav");header.appendChild(nav);}
   var path=location.pathname;
   nav.innerHTML=NAV.map(function(n){
-    var aktif=n[2]&&(path.indexOf(n[2])>-1||(n[2]==="quran.html"&&path.indexOf("surat.html")>-1))?' class="aktif"':"";
+    var aktif=n[2]&&(path.indexOf(n[2])>-1||(n[2]==="quran.html"&&path.indexOf("surat.html")>-1)||(n[2]==="doa.html"&&path.indexOf("doa-detail.html")>-1))?' class="aktif"':"";
     return '<a href="'+n[0]+'"'+aktif+'>'+n[1]+"</a>";
   }).join("");
   /* Logo klik = Beranda (menu Beranda di bawah sudah dihapus) */
@@ -146,7 +146,7 @@ siap(function(){
   if(!panelMenu){panelMenu=document.createElement("nav");panelMenu.id="panelMenuDesktop";header.appendChild(panelMenu);}
   panelMenu.setAttribute("aria-label","Menu Religizz");
   panelMenu.innerHTML=NAV.map(function(n){
-    var aktif=n[2]&&(path.indexOf(n[2])>-1||(n[2]==="quran.html"&&path.indexOf("surat.html")>-1))?' class="aktif"':"";
+    var aktif=n[2]&&(path.indexOf(n[2])>-1||(n[2]==="quran.html"&&path.indexOf("surat.html")>-1)||(n[2]==="doa.html"&&path.indexOf("doa-detail.html")>-1))?' class="aktif"':"";
     return '<a href="'+n[0]+'"'+aktif+'>'+n[1]+"</a>";
   }).join("");
   function tutupMenu(){panelMenu.classList.remove("buka");btnMenu.setAttribute("aria-expanded","false");}
@@ -165,7 +165,7 @@ siap(function(){
   if(!document.getElementById("panelPengaturan"))pg.onclick=function(){ke("./?pengaturan=1");};
   var ag=document.getElementById("btnAgendaHdr"),kb=document.getElementById("btnKiblatHdr");
   ag.onclick=function(){ke("agenda.html");};
-  kb.onclick=function(){if(typeof window.bukaFitur==="function")window.bukaFitur("kiblat");else ke("./?fitur=kiblat");};
+  kb.onclick=function(){ke("kiblat.html");};
   /* Notifikasi: SATU handler di sini untuk semua halaman (audit
      2026-12-28: masjid $ tak terdefinisi & makkah tanpa handler).
      Di Beranda klik tombol hero; di luar Beranda minta izin lalu
@@ -203,13 +203,12 @@ siap(function(){
      klik mengembang Kiblat, Masjid, Makkah, Doa; klik lagi menutup. */
   if(!document.getElementById("menuApung")){
     var apung=document.createElement("nav");apung.id="menuApung";apung.setAttribute("aria-label","Menu cepat Religizz");
-    var APUNG=[["kiblat","🧭","Kiblat",null],["masjid","🕌","Masjid","masjid.html"],
+    var APUNG=[["kiblat","🧭","Kiblat","kiblat.html"],["masjid","🕌","Masjid","masjid.html"],
       ["makkah","🕋","Makkah","makkah-madinah.html"],["doa","🤲","Doa","doa.html"]];
     apung.innerHTML='<div class="ma-items">'+APUNG.map(function(n){
-      var aktif=(n[0]==="masjid"&&path.indexOf("masjid.html")>-1)||(n[0]==="makkah"&&path.indexOf("makkah-madinah.html")>-1)||(n[0]==="doa"&&path.indexOf("doa.html")>-1);
+      var aktif=(n[0]==="kiblat"&&path.indexOf("kiblat.html")>-1)||(n[0]==="masjid"&&path.indexOf("masjid.html")>-1)||(n[0]==="makkah"&&path.indexOf("makkah-madinah.html")>-1)||(n[0]==="doa"&&(path.indexOf("doa.html")>-1||path.indexOf("doa-detail.html")>-1));
       var isi='<span class="ma-ikon">'+n[1]+"</span>"+n[2];
-      return n[3]?'<a href="'+n[3]+'" data-apung="'+n[0]+'"'+(aktif?' class="aktif"':"")+" aria-label=\""+n[2]+"\">"+isi+"</a>"
-        :'<button type="button" data-apung="kiblat" aria-label="Arah Kiblat">'+isi+"</button>";
+      return '<a href="'+n[3]+'" data-apung="'+n[0]+'"'+(aktif?' class="aktif"':"")+" aria-label=\""+n[2]+"\">"+isi+"</a>";
     }).join("")+'</div><button type="button" id="btnApung" aria-expanded="false" aria-label="Buka menu cepat"><span class="ma-ikon">➕</span>Menu</button>';
     document.body.appendChild(apung);
     var btnApung=apung.querySelector("#btnApung");
@@ -221,9 +220,6 @@ siap(function(){
     };
     document.addEventListener("click",function(e){if(apung.classList.contains("buka")&&!apung.contains(e.target))tutupApung();});
     document.addEventListener("keydown",function(e){if(e.key==="Escape")tutupApung();});
-    apung.querySelector('[data-apung="kiblat"]').onclick=function(){
-      tutupApung();
-      if(typeof window.bukaFitur==="function")window.bukaFitur("kiblat");else ke("./?fitur=kiblat");};
   }
   /* Menu bawah identik */
   var bawah=document.getElementById("menuBawah");

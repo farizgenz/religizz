@@ -40,7 +40,7 @@ footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 .surah-info small{font-weight:500;opacity:.68}
 .surah-arab{flex:none;font-size:1.3rem;color:#8a6508}
 /* Pembaca surat */
-.ayat{padding:18px 4px;border-bottom:1px solid #f3e3ae;scroll-margin-top:190px;border-radius:14px;transition:background .3s ease,box-shadow .3s ease}
+.ayat{padding:18px 12px;border:2px solid transparent;border-bottom:1px solid #f3e3ae;scroll-margin-top:190px;border-radius:14px;transition:background .3s ease,border-color .3s ease,box-shadow .3s ease}
 .ayat-penanda{background:#fff8e1;border:1px solid #d4af37;border-radius:14px;padding-left:12px;padding-right:12px}
 .label-penanda{display:inline-block;margin-left:10px;background:#d4af37;color:#3f3413;font-weight:800;font-size:.78rem;padding:3px 10px;border-radius:999px;vertical-align:middle}
 .ayat-tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
@@ -48,7 +48,7 @@ footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 .ayat-tools button small{font-size:.68rem;font-weight:800}
 @media(max-width:760px){.ayat-tools{gap:6px}.ayat-tools button{min-width:46px;height:42px;padding:3px 5px;font-size:.92rem;border-radius:11px}.ayat-tools button small{font-size:.58rem}}
 .ayat.tanpa-latin-arti .latin,.ayat.tanpa-latin-arti .arti{display:none}
-.ayat-diputar{background:linear-gradient(135deg,#e7f6ec,#fff3cf);border:2px solid #1e7a46;box-shadow:0 8px 24px rgba(30,122,70,.18);padding-left:12px;padding-right:12px}
+.ayat-diputar{background:linear-gradient(135deg,#e7f6ec,#fff3cf);border-color:#1e7a46;box-shadow:0 8px 24px rgba(30,122,70,.18)}
 .ayat-diputar .nomor{background:#1e7a46}
 #pemutarSurat{position:sticky;top:76px;z-index:55;display:flex;align-items:center;gap:10px;flex-wrap:nowrap;background:rgba(255,253,245,.97);border:2px solid #1e7a46;border-radius:16px;padding:8px 10px;margin:12px 0 6px;box-shadow:0 10px 28px rgba(20,83,45,.22)}
 #pemutarSurat button{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;border:0;border-radius:999px;padding:0 16px;font-weight:800;cursor:pointer;font:inherit;white-space:nowrap}
@@ -144,7 +144,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
  if(f){var l=document.getElementById("faviconLink");if(l)l.href=f;}
 }).catch(function(){});
 </script>
-<script src="quran-bersama.js?v=20261228audit1"></script>
+<script src="quran-bersama.js?v=20261228rapih1"></script>
 <!-- menuBawahReligizz -->
 <style id="menuBawahCss">
 #menuBawah{display:none}

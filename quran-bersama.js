@@ -164,15 +164,27 @@ function paintPemutar(){
   if(stop)stop.disabled=false;
 }
 function gulirKeAyat(el){
-  // Berhenti tepat di atas angka bulat pojok kiri atas ayat (hijau saat
-  // dibaca): posisi angka itu pas di bawah header + pemutar sticky.
-  const nomor=el.querySelector(".nomor")||el;
+  // Area aman layar: di bawah header/pill kembali (atas) dan di atas
+  // pemutar mengambang bawah di HP (bawah). Ayat yang sudah tampil
+  // utuh di area aman tidak digeser sama sekali; ayat yang kepotong
+  // digeser seminimal mungkin, ayat panjang disejajarkan atasnya.
   const hdr=document.querySelector("header");
   const pemutar=$("pemutarSurat");
-  let atas=(hdr?hdr.offsetHeight:0)+10;
-  if(pemutar&&getComputedStyle(pemutar).position==="sticky")atas+=pemutar.offsetHeight+10;
-  const y=window.scrollY+nomor.getBoundingClientRect().top-atas;
-  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+  const kembali=document.querySelector(".kembali-surat");
+  let atas=12,bawah=12;
+  if(hdr&&getComputedStyle(hdr).display!=="none"&&hdr.offsetHeight)atas=hdr.offsetHeight+10;
+  else if(kembali&&getComputedStyle(kembali).position==="sticky")atas=kembali.offsetHeight+20;
+  if(pemutar){
+    const posisi=getComputedStyle(pemutar).position;
+    if(posisi==="sticky")atas+=pemutar.offsetHeight+10;
+    else if(posisi==="fixed")bawah=pemutar.offsetHeight+24;
+  }
+  const r=el.getBoundingClientRect();
+  const batasBawah=window.innerHeight-bawah;
+  let geser=0;
+  if(r.height>batasBawah-atas||r.top<atas)geser=r.top-atas;
+  else if(r.bottom>batasBawah)geser=r.bottom-batasBawah;
+  if(Math.abs(geser)>2)window.scrollTo({top:Math.max(0,window.scrollY+geser),behavior:"smooth"});
 }
 function sorotAyatDiputar(idx,scroll){
   document.querySelectorAll(".ayat-diputar").forEach(el=>el.classList.remove("ayat-diputar"));

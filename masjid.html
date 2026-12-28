@@ -424,9 +424,26 @@ function cariMasjid(lat,lon,namaLokasi){
   },function(){});
 }
 
-function pakaiLokasiSaya(){
+function pakaiLokasiSaya(dariKlik){
+  // Klik "Pakai Lokasi Saya" di APK: langsung minta izin lokasi native,
+  // dan bila GPS mati native membuka pengaturan lokasi. Setelah siap,
+  // native memanggil __religizzLokasiSiap dan pencarian dicoba lagi.
+  if(dariKlik&&window.ReligizzAndroid&&window.ReligizzAndroid.mintaLokasi){
+    var st="siap";try{st=window.ReligizzAndroid.mintaLokasi();}catch(e){}
+    if(st!=="siap"){
+      setStatus(st==="gps-mati"
+        ?"📍 Nyalakan Lokasi/GPS di pengaturan, lalu kembali ke Religizz…"
+        :'<span class="putar"></span>Meminta izin lokasi…');
+      window.__religizzLokasiSiap=function(){pakaiLokasiSaya(false);};
+      window.__religizzLokasiGagal=function(){
+        setStatus("⚠️ Izin lokasi ditolak. Izinkan akses lokasi untuk Religizz, lalu ketuk Pakai Lokasi Saya lagi.");
+        aksiUlang.style.display="block";
+      };
+      return;
+    }
+  }
   if(!navigator.geolocation){
-    if(lokasiTerakhir){cariMasjid(lokasiTerakhir.lat,lokasiTerakhir.lon,lokasiTerakhir.nama);return;}
+    if(lokasiTerakhir&&!dariKlik){cariMasjid(lokasiTerakhir.lat,lokasiTerakhir.lon,lokasiTerakhir.nama);return;}
     setStatus("⚠️ Perangkat ini tidak mendukung lokasi. Cari nama kota di atas saja ya.");
     return;
   }
@@ -434,6 +451,15 @@ function pakaiLokasiSaya(){
   navigator.geolocation.getCurrentPosition(function(pos){
     cariMasjid(pos.coords.latitude,pos.coords.longitude,"lokasi saya");
   },function(err){
+    if(dariKlik){
+      // Klik eksplisit: jangan diam-diam pakai lokasi lama, beri tahu
+      // persis yang harus dinyalakan/diizinkan.
+      if(err&&err.code===2)setStatus("📍 Lokasi/GPS belum nyala. Nyalakan Lokasi di HP/browser dulu, lalu ketuk Pakai Lokasi Saya lagi.");
+      else if(err&&err.code===3)setStatus("📍 Lokasi belum ketemu (timeout). Pastikan GPS nyala, lalu ketuk Pakai Lokasi Saya lagi.");
+      else setStatus("⚠️ Izin lokasi ditolak. Izinkan akses lokasi untuk Religizz, lalu ketuk Pakai Lokasi Saya lagi.");
+      aksiUlang.style.display="block";
+      return;
+    }
     if(lokasiTerakhir){
       setStatus("📍 Izin lokasi ditolak/tidak tersedia, memakai lokasi terakhir ("+esc(lokasiTerakhir.nama)+").");
       cariMasjid(lokasiTerakhir.lat,lokasiTerakhir.lon,lokasiTerakhir.nama);
@@ -441,7 +467,7 @@ function pakaiLokasiSaya(){
       setStatus("⚠️ Izin lokasi ditolak. Izinkan akses lokasi di browser/aplikasi, atau cari nama kota di atas.");
       aksiUlang.style.display="block";
     }
-  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
 
 function cariKota(){
@@ -545,11 +571,11 @@ $("btnPerbesarRadius").addEventListener("click",function(){
   if(i>-1&&i<urut.length-1){radiusPilih=urut[i+1];try{localStorage.setItem("religizzMasjidRadius",String(radiusPilih));}catch(e){}tandaiRadius();}
   if(lokasiTerakhir)cariMasjid(lokasiTerakhir.lat,lokasiTerakhir.lon,lokasiTerakhir.nama);
 });
-$("btnLokasiSaya").addEventListener("click",pakaiLokasiSaya);
+$("btnLokasiSaya").addEventListener("click",function(){pakaiLokasiSaya(true);});
 $("btnCariKota").addEventListener("click",cariKota);
 $("btnCobaLagi").addEventListener("click",function(){
   if(lokasiTerakhir)cariMasjid(lokasiTerakhir.lat,lokasiTerakhir.lon,lokasiTerakhir.nama);
-  else pakaiLokasiSaya();
+  else pakaiLokasiSaya(true);
 });
 var inputKota=$("cariKota"),bungkus=$("bungkusKota");
 inputKota.addEventListener("input",function(){bungkus.classList.toggle("ada-isi",!!inputKota.value);});

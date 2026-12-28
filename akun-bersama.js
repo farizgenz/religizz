@@ -46,6 +46,7 @@ panel.innerHTML=
 +'<button type="button" class="ak-tombol2" id="akDaftar">Daftar Akun Baru</button>'
 +'<button type="button" class="ak-tombol2" id="akGoogle">Masuk dengan Google</button>'
 +'<a id="akPairingSafari" target="_blank" rel="noopener" style="display:none;text-align:center;margin-top:10px;padding:12px;border:1.5px solid #c9a227;border-radius:999px;color:#f6d365;font-weight:800;text-decoration:none">Buka Safari untuk Login Google</a>'
++'<button type="button" class="ak-tombol2" id="akPairingManual" style="display:none">Login tidak terbaca di Layar Utama? Pakai cara Safari</button>'
 +'<p style="margin:12px 0 0;text-align:center;font-size:.88rem"><a href="#" id="akLupa">Lupa password / akun Google belum punya password?</a></p>'
 +'</div>'
 +'<div id="akSudah" hidden>'
@@ -55,10 +56,37 @@ panel.innerHTML=
 +'<button type="button" class="ak-tombol2" id="akKeluar" style="margin-top:0">🚪 Keluar</button>'
 +'</div>'
 +'<p id="akStatus" style="margin:14px 0 0;font-size:.88rem;line-height:1.55;color:#f6d365"></p>'
++'<p id="akDiag" style="margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(201,162,39,.35);font-size:.78rem;line-height:1.5;opacity:.85"></p>'
 +'</div>';
 document.body.appendChild(panel);
 var status=$("akStatus");
 function pesan(t){status.textContent=t||"";}
+/* Penanda versi + tahap pairing iPhone, terlihat di panel akun supaya
+   Fariz bisa melaporkan persis berhentinya di tahap mana. */
+var VERSI_LOGIN_IOS="3";
+function iosPerangkat(){
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent)||
+    (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+}
+function modeLogin(){
+  if(diApk)return "APK";
+  if(iosLayarUtama())return "Layar Utama iPhone";
+  if(iosPerangkat())return "Safari iPhone";
+  return "browser";
+}
+function tahapPairing(t){
+  var el=$("akDiag");if(!el)return;
+  el.textContent="Versi login iPhone "+VERSI_LOGIN_IOS+" \u00B7 Mode: "+modeLogin()
+    +" \u00B7 Tahap: "+t;
+  try{localStorage.setItem("religizzPairingTahap",
+    JSON.stringify({t:t,ts:Date.now()}));}catch(e){}
+}
+function tampilkanTahapTerakhir(){
+  var t="panel akun siap";
+  try{var v=JSON.parse(localStorage.getItem("religizzPairingTahap")||"null");
+    if(v&&v.t)t=v.t;}catch(e){}
+  tahapPairing(t);
+}
 function toastAkun(t){
   var el=$("toastAkun");
   if(!el){el=document.createElement("div");el.id="toastAkun";
@@ -93,6 +121,10 @@ $("akPasswordMata").onclick=function(){
   inp.type=lihat?"text":"password";this.textContent=lihat?"🙈":"👁️";inp.focus();
 };
 function buka(msg){panel.hidden=false;if(msg)pesan(msg);
+  tampilkanTahapTerakhir();
+  try{if(fbSiap&&iosLayarUtama()&&!window.__uid&&ambilPairingTertunda()
+    &&pairingKodeAktif!==ambilPairingTertunda().kode)
+    setTimeout(lanjutkanPairingTertunda,0);}catch(e){}
   try{if(fbSiap&&window.firebase&&firebase.auth){var u=auth().currentUser;
     if(u&&window.__uid!==u.uid)mulaiSinkron(u);}}catch(e){}
   setTimeout(function(){try{if(!window.__uid)$("akEmail").focus();}catch(e){}},60);}
@@ -197,14 +229,30 @@ function browserDalamAplikasi(){
   return /WhatsApp|FBAN|FBAV|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent);
 }
 function iosLayarUtama(){
-  var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
-    (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  return ios&&(navigator.standalone===true||
-     (window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches));
+  if(!iosPerangkat())return false;
+  if(navigator.standalone===true)return true;
+  if(!window.matchMedia)return false;
+  return window.matchMedia("(display-mode: standalone)").matches||
+    window.matchMedia("(display-mode: fullscreen)").matches||
+    window.matchMedia("(display-mode: minimal-ui)").matches;
 }
 var kodePairing=null;
 try{kodePairing=new URLSearchParams(location.search).get("loginPair");}catch(e){}
 if(kodePairing&&!/^[a-f0-9]{32}$/.test(kodePairing))kodePairing=null;
+if(kodePairing&&!iosLayarUtama()){
+  try{localStorage.setItem("religizzPairingSafari",
+    JSON.stringify({kode:kodePairing,ts:Date.now()}));}catch(e){}
+}else if(!kodePairing&&!iosLayarUtama()){
+  /* Cara pengalihan Google bisa kembali tanpa ?loginPair= di URL;
+     pulihkan kode dari penyimpanan Safari bila memang sedang redirect. */
+  try{
+    if(localStorage.getItem("religizzPairingRedirect")==="1"){
+      var simpanKode=JSON.parse(localStorage.getItem("religizzPairingSafari")||"null");
+      if(simpanKode&&/^[a-f0-9]{32}$/.test(simpanKode.kode)
+        &&Date.now()-simpanKode.ts<1500000)kodePairing=simpanKode.kode;
+    }
+  }catch(e){}
+}
 var DB_URL="https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app";
 var pairingTerkirim=false;
 function kirimPairing(idToken){
@@ -212,11 +260,18 @@ function kirimPairing(idToken){
   return fetch(DB_URL+"/loginPairing/"+kodePairing+".json",{method:"PUT",
     headers:{"Content-Type":"application/json"},
     body:JSON.stringify({idToken:idToken,ts:Date.now()})})
-    .then(function(r){if(r.ok)pairingTerkirim=true;return r.ok;})
-    .catch(function(){return false;});
+    .then(function(r){if(r.ok){pairingTerkirim=true;
+        tahapPairing("token Google terkirim ke Layar Utama, kembali ke aplikasi Religizz");}
+      else tahapPairing("mengirim token ke Layar Utama gagal, HTTP "+r.status);
+      return r.ok;})
+    .catch(function(){tahapPairing("mengirim token ke Layar Utama gagal jaringan");
+      return false;});
 }
-if(kodePairing&&!iosLayarUtama())
+if(kodePairing&&!iosLayarUtama()){
   $("akGoogle").textContent="Masuk Google & Kirim ke Layar Utama";
+  tahapPairing("Safari menerima kode pairing, menunggu tombol kirim diketuk");
+  buka("Ketuk \u201CMasuk Google & Kirim ke Layar Utama\u201D di bawah. Setelah berhasil, kembali ke aplikasi Religizz di Layar Utama.");
+}
 /* Kode pairing WAJIB disimpan: iOS sering me-reload/membunuh aplikasi
    Layar Utama saat pengguna pindah ke Safari, jadi polling di memori
    saja hilang dan login tidak pernah terklaim. */
@@ -225,14 +280,16 @@ function simpanPairingTertunda(kode){
     JSON.stringify({kode:kode,ts:Date.now()}));}catch(e){}}
 function ambilPairingTertunda(){
   try{var v=JSON.parse(localStorage.getItem("religizzPairingIos")||"null");
-    if(v&&/^[a-f0-9]{32}$/.test(v.kode)&&Date.now()-v.ts<540000)return v;
+    if(v&&/^[a-f0-9]{32}$/.test(v.kode)&&Date.now()-v.ts<1500000)return v;
   }catch(e){}
   return null;
 }
 function hapusPairingTertunda(){
   try{localStorage.removeItem("religizzPairingIos");}catch(e){}}
-var pairingKodeAktif=null,pairingTerakhirCek=0,pairingGagalMasuk=0;
+var pairingKodeAktif=null,pairingTerakhirCek=0,pairingGagalMasuk=0,pairingCekHitung=0,pairingSedangKlaim=false;
 function cobaKlaimPairing(kode){
+  if(pairingSedangKlaim)return Promise.resolve(false);
+  pairingSedangKlaim=true;
   pairingTerakhirCek=Date.now();
   var janji;
   try{
@@ -242,7 +299,11 @@ function cobaKlaimPairing(kode){
       ctrl?{signal:ctrl.signal}:undefined);
   }catch(e){janji=fetch(DB_URL+"/loginPairing/"+kode+".json");}
   return janji.then(function(r){return r.json();}).then(function(v){
-    if(!v||!v.idToken)return false;
+    if(!v||!v.idToken){pairingCekHitung++;
+      tahapPairing("menunggu token dari Safari (sudah dicek "
+          +pairingCekHitung+" kali, belum ada token)");
+      return false;}
+    tahapPairing("token dari Safari ditemukan, menerapkan login");
     if(!fbSiap||!window.firebase||!firebase.auth)return false;
     var kredensial=firebase.auth.GoogleAuthProvider.credential(v.idToken);
     return auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)
@@ -254,24 +315,29 @@ function cobaKlaimPairing(kode){
         hapusPairingTertunda();pairingKodeAktif=null;
         var tautan=$("akPairingSafari");if(tautan)tautan.style.display="none";
         if(k&&k.user)mulaiSinkron(k.user);
+        tahapPairing("login Google di Layar Utama berhasil");
         buka("\u2705 Berhasil masuk dengan Google di Layar Utama.");
         return true;
       })
       .catch(function(e){
+        tahapPairing("menerapkan login gagal: "+((e&&e.code)||e));
         pairingGagalMasuk++;
         if(pairingGagalMasuk>=3){hapusPairingTertunda();pairingKodeAktif=null;
           buka("Login Google dari Safari gagal diterapkan: "+galat(e)
             +" Ketuk Masuk dengan Google untuk mencoba lagi.");}
         return false;
       });
-  }).catch(function(){return false;});
+  }).catch(function(){return false;})
+    .then(function(v){pairingSedangKlaim=false;return v;});
 }
 function klaimPairing(kode,mulaiTs){
-  if(window.__uid||pairingKodeAktif===kode)return;
-  pairingKodeAktif=kode;pairingGagalMasuk=0;
+  if(window.__uid)return;
+  if(pairingKodeAktif===kode){cobaKlaimPairing(kode);return;}
+  pairingKodeAktif=kode;pairingGagalMasuk=0;pairingCekHitung=0;
   (function cek(){
     if(window.__uid||pairingKodeAktif!==kode)return;
-    if(Date.now()-mulaiTs>540000){
+    if(Date.now()-mulaiTs>1500000){
+      tahapPairing("menunggu token dari Safari kedaluwarsa setelah 25 menit");
       pairingKodeAktif=null;hapusPairingTertunda();
       var tautan=$("akPairingSafari");if(tautan)tautan.style.display="none";
       pesan("Login Google belum selesai. Ketuk Masuk dengan Google lagi untuk mencoba ulang.");
@@ -283,13 +349,21 @@ function klaimPairing(kode,mulaiTs){
     });
   })();
 }
+var pairingMelanjutkan=false;
 function lanjutkanPairingTertunda(){
+  if(pairingMelanjutkan||!iosLayarUtama()||window.__uid)return;
+  pairingMelanjutkan=true;
+  try{lanjutkanPairingDalam();}finally{pairingMelanjutkan=false;}
+}
+function lanjutkanPairingDalam(){
   if(!iosLayarUtama()||window.__uid)return;
   var p=ambilPairingTertunda();if(!p)return;
   var tautan=$("akPairingSafari");
   if(tautan){tautan.href=location.origin+location.pathname
     +"?loginPair="+p.kode;tautan.style.display="block";}
-  if(!fbSiap){fbJanji.then(function(){lanjutkanPairingTertunda();});return;}
+  if(!fbSiap){tahapPairing("kode pairing tersimpan, menunggu Firebase siap");
+    fbJanji.then(function(){lanjutkanPairingTertunda();});return;}
+  tahapPairing("menunggu token dari Safari");
   buka("\u23F3 Menunggu login Google dari Safari\u2026 Selesai login di Safari, kembali ke sini \u2014 masuknya otomatis terbaca.");
   klaimPairing(p.kode,p.ts);
 }
@@ -312,11 +386,17 @@ function mulaiPairingIos(){
       :"Login Google belum siap, cek koneksi lalu coba lagi.");});
     return;
   }
-  var arr=new Uint8Array(16);
-  (window.crypto||{}).getRandomValues?crypto.getRandomValues(arr):
-    arr.forEach(function(_,i){arr[i]=Math.floor(Math.random()*256);});
-  var kode=Array.prototype.map.call(arr,function(b){
-    return ("0"+b.toString(16)).slice(-2);}).join("");
+  /* Kode tertunda DIPAKAI ULANG: membuat kode baru tiap ketuk membatalkan
+     halaman Safari yang sudah terbuka dengan kode lama. */
+  var tertunda=ambilPairingTertunda();
+  var kode=tertunda?tertunda.kode:null;
+  if(!kode){
+    var arr=new Uint8Array(16);
+    (window.crypto||{}).getRandomValues?crypto.getRandomValues(arr):
+      arr.forEach(function(_,i){arr[i]=Math.floor(Math.random()*256);});
+    kode=Array.prototype.map.call(arr,function(b){
+      return ("0"+b.toString(16)).slice(-2);}).join("");
+  }
   var url=location.origin+location.pathname+"?loginPair="+kode;
   simpanPairingTertunda(kode);
   var tautan=$("akPairingSafari");
@@ -326,10 +406,19 @@ function mulaiPairingIos(){
      window.open bisa terhalang di standalone; tautan di atas cadangannya. */
   var jendela=null;
   try{jendela=window.open(url,"_blank");}catch(e){}
+  tahapPairing(jendela
+    ?"kode pairing "+(tertunda?"dipakai ulang":"dibuat")+", Safari dibuka"
+    :"kode pairing "+(tertunda?"dipakai ulang":"dibuat")
+      +", Safari tidak terbuka otomatis, tautan cadangan ditampilkan");
   pesan(jendela
     ?"\u23F3 Login Google dibuka di Safari. Di Safari ketuk \u201CMasuk Google & Kirim ke Layar Utama\u201D, selesai lalu kembali ke aplikasi Religizz ini \u2014 masuknya otomatis terbaca."
     :"Ketuk tombol \u201CBuka Safari untuk Login Google\u201D di atas, login di Safari, lalu kembali ke aplikasi Religizz ini.");
   klaimPairing(kode,Date.now());
+}
+if(iosPerangkat()&&!iosLayarUtama()&&!kodePairing&&!diApk){
+  var btnManual=$("akPairingManual");
+  if(btnManual){btnManual.style.display="block";
+    btnManual.onclick=function(){mulaiPairingIos();};}
 }
 function simpanTandaRedirect(v){
   try{if(v)sessionStorage.setItem("religizzGoogleRedirect","1");
@@ -337,6 +426,8 @@ function simpanTandaRedirect(v){
 }
 function googleRedirect(provider){
   simpanTandaRedirect(true);
+  try{if(kodePairing)localStorage.setItem("religizzPairingRedirect","1");}catch(e){}
+  if(kodePairing)tahapPairing("popup Google tidak jalan, memakai cara pengalihan halaman");
   pesan("⏳ Popup Google terhalang browser, mengalihkan ke halaman login Google…");
   auth().signInWithRedirect(provider).catch(function(e){
     simpanTandaRedirect(false);pesan(galat(e));});
@@ -365,6 +456,7 @@ $("akGoogle").onclick=function(){
   if(googleMenggantung){googleMenggantung=false;googleRedirect(provider);return;}
   if(googleSedang)return;
   googleSedang=true;$("akGoogle").disabled=true;
+  if(kodePairing)tahapPairing("tombol kirim diketuk, popup Google dibuka");
   pesan("⏳ Membuka login Google…");
   var selesai=false;
   var pengawas=setTimeout(function(){
@@ -395,10 +487,15 @@ $("akGoogle").onclick=function(){
       beres();
       var k=(e&&e.code)||"";
       if(k==="auth/popup-closed-by-user"||k==="auth/cancelled-popup-request"){
-        pesan("Login Google ditutup sebelum selesai. Ketuk tombolnya lagi bila ingin mencoba.");return;}
+        if(kodePairing){googleMenggantung=true;
+          tahapPairing("popup Google tertutup/gagal ("+k+"), ketuk tombol kirim sekali lagi untuk cara pengalihan");
+          pesan("Popup Google tertutup sebelum selesai. Ketuk tombol kirim sekali lagi — kali ini memakai cara pengalihan halaman.");}
+        else pesan("Login Google ditutup sebelum selesai. Ketuk tombolnya lagi bila ingin mencoba.");
+        return;}
       if(k==="auth/popup-blocked"||k==="auth/operation-not-supported-in-this-environment"
         ||k==="auth/web-storage-unsupported"||k==="auth/internal-error"){
         googleMenggantung=true;
+        if(kodePairing)tahapPairing("popup Google terhalang ("+k+"), ketuk tombol kirim sekali lagi untuk cara pengalihan");
         pesan("Popup Google terhalang browser, jadi sesi belum tersimpan. Izinkan popup untuk situs ini lalu ketuk Masuk dengan Google lagi — atau ketuk sekali lagi untuk cara pengalihan halaman.");
         return;}
       pesan(galat(e));});
@@ -634,6 +731,7 @@ fbJanji.then(function(fb){
   try{auth().getRedirectResult().then(function(hasil){
       if(hasil&&hasil.user){simpanTandaRedirect(false);mulaiSinkron(hasil.user);
         var idtR=hasil.credential&&hasil.credential.idToken;
+        try{localStorage.removeItem("religizzPairingRedirect");}catch(e){}
         if(kodePairing&&idtR)kirimPairing(idtR).then(function(ok){
           pesan(ok?"\u2705 Berhasil masuk dengan Google. Sekarang kembali ke aplikasi Religizz di Layar Utama \u2014 di sana sudah terbaca login."
             :"Login Google berhasil, tapi penyerahan ke Layar Utama gagal. Ketuk tombolnya sekali lagi ya.");});
@@ -662,6 +760,7 @@ fbJanji.then(function(fb){
       if(u&&window.__uid!==u.uid)mulaiSinkron(u);}catch(e){}});
 });
 
+tampilkanTahapTerakhir();
 window.ReligizzAkun={
   buka:buka,wajibLogin:wajibLogin,slug:slug,kunciMasjid:kunciMasjid,
   simpanTerakhirBaca:simpanTerakhirBaca,togglePenandaAyat:togglePenandaAyat,

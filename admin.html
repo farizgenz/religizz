@@ -15,7 +15,6 @@ input,textarea,select{width:100%;padding:12px 15px;border:1.5px solid #ecd28a;bo
 .btn.ghost{background:#fff;color:#8a6508;border:1.5px solid #e8c96a}
 .note{color:#7a6414;font-size:.92rem}.msg{margin-top:10px;font-weight:700}
 #artikelList{max-height:335px;overflow-y:auto;padding-right:6px}
-#agendaAdminList{max-height:335px;overflow-y:auto;padding-right:6px}
 .row-artikel{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f3e3ae}
 .row-artikel .judul{flex:1;font-weight:800}
 .icon-btn{width:42px;height:42px;border-radius:50%;border:1.5px solid #ecd28a;background:#fff;font-size:1.05rem;flex:none}
@@ -62,19 +61,6 @@ input,textarea,select{width:100%;padding:12px 15px;border:1.5px solid #ecd28a;bo
 <button class="btn ghost" id="btnFaviconHapus" type="button">🗑️ Hapus Favicon</button></div>
 <div class="msg" id="logoMsg"></div></div>
 
-<div class="card"><h2 id="agendaFormTitle" style="color:#8a6508;margin-top:0">🗓️ Agenda Religizz</h2>
-<p class="note">Agenda ini yang tampil di beranda publik Religizz.</p>
-<label>Judul agenda</label><div class="clearx-wrap"><input id="agJudul" placeholder="Mis. Kajian Ahad Pagi"></div>
-<label>Tanggal &amp; waktu</label><input id="agTanggal" type="datetime-local">
-<label>Kategori</label><div class="clearx-wrap"><input id="agKategori" placeholder="Mis. Kajian / Pengajian / Kegiatan Masjid" list="katAgenda"></div>
-<datalist id="katAgenda"><option value="Kajian"><option value="Pengajian"><option value="Kegiatan Masjid"><option value="Santunan"><option value="Lainnya"></datalist>
-<label>Keterangan</label><div class="clearx-wrap"><textarea id="agKeterangan" rows="4" placeholder="Tempat, pemateri, catatan…" style="padding-right:46px"></textarea></div>
-<div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
-<button class="btn" id="btnAgendaSimpan" type="button">💾 Simpan Agenda</button>
-<button class="btn ghost" id="btnAgendaBatal" type="button" hidden>Batal Edit</button></div>
-<div class="msg" id="agMsg"></div>
-<h3 style="color:#8a6508">📋 Daftar Agenda</h3>
-<div id="agendaAdminList">Memuat…</div></div>
 
 <div class="card"><h2 id="formTitle" style="color:#8a6508;margin-top:0">📰 Tulis Artikel</h2>
 <label>Judul artikel</label><div class="clearx-wrap"><input id="aJudul" placeholder="Judul artikel"></div>
@@ -133,7 +119,7 @@ auth.onAuthStateChanged(u=>{
   const ok=u&&u.email===ADMIN;
   $("loginCard").hidden=!!ok;$("panel").hidden=!ok;$("btnProfil").hidden=!ok;
   if(u&&!ok)$("loginMsg").textContent="Akun "+u.email+" bukan admin Religizz.";
-  if(ok){$("profilEmail").textContent=u.email;muatArtikel();muatAgendaAdmin();muatVapid();}
+  if(ok){$("profilEmail").textContent=u.email;muatArtikel();muatVapid();}
 });
 $("btnProfil").onclick=()=>$("popupProfil").style.display="flex";
 $("profilX").onclick=()=>$("popupProfil").style.display="none";
@@ -203,45 +189,6 @@ $("btnFavicon").onclick=async()=>{if(!faviconData)return $("logoMsg").textConten
   catch(e){$("logoMsg").textContent="Gagal: "+e.message;}};
 $("btnLogoHapus").onclick=async()=>{if(confirm("Hapus logo?")){await db.ref("religizzSite/settings/logo").remove();location.reload();}};
 $("btnFaviconHapus").onclick=async()=>{if(confirm("Hapus favicon?")){await db.ref("religizzSite/settings/favicon").remove();location.reload();}};
-// CRUD agenda admin -> tampil di publik
-let editAgendaId=null;
-function resetAgendaForm(){editAgendaId=null;$("agJudul").value="";$("agTanggal").value="";$("agKategori").value="";$("agKeterangan").value="";
-  $("agendaFormTitle").textContent="🗓️ Agenda Religizz";$("btnAgendaBatal").hidden=true;
-  ["agJudul","agKategori","agKeterangan"].forEach(id=>$(id).dispatchEvent(new Event("input")));}
-$("btnAgendaBatal").onclick=resetAgendaForm;
-$("btnAgendaSimpan").onclick=async()=>{
-  const judul=$("agJudul").value.trim();
-  if(!judul)return $("agMsg").textContent="Judul agenda wajib diisi.";
-  const data={judul:judul,tanggal:$("agTanggal").value||"",kategori:$("agKategori").value.trim(),
-    keterangan:$("agKeterangan").value.trim(),createdAt:Date.now()};
-  $("agMsg").textContent="⏳ Menyimpan…";
-  try{
-    if(editAgendaId){const lama=(await db.ref("religizzSite/agenda/"+editAgendaId).once("value")).val()||{};
-      data.createdAt=lama.createdAt||data.createdAt;
-      await db.ref("religizzSite/agenda/"+editAgendaId).set(data);}
-    else await db.ref("religizzSite/agenda").push(data);
-    $("agMsg").textContent="Agenda tersimpan ✓ tampil di beranda publik.";resetAgendaForm();
-  }catch(e){$("agMsg").textContent="Gagal menyimpan: "+e.message;}
-};
-function muatAgendaAdmin(){
-  db.ref("religizzSite/agenda").on("value",snap=>{
-    const v=snap.val()||{};
-    const items=Object.entries(v).sort((a,b)=>String(a[1].tanggal||"").localeCompare(String(b[1].tanggal||"")));
-    $("agendaAdminList").innerHTML=items.length?items.map(([id,a])=>'<div class="row-artikel"><span class="judul">'+esc(a.judul)
-      +(a.tanggal?' <span class="note">'+esc(a.tanggal.replace("T"," "))+'</span>':"")+'</span>'
-      +'<button class="icon-btn" data-agedit="'+id+'" title="Edit">✏️</button>'
-      +'<button class="icon-btn" data-agdel="'+id+'" title="Hapus">🗑️</button></div>').join("")
-      :'<p class="note">Belum ada agenda. Tambahkan agenda pertama di atas.</p>';
-    document.querySelectorAll("[data-agedit]").forEach(b=>b.onclick=()=>{const a=v[b.dataset.agedit];editAgendaId=b.dataset.agedit;
-      $("agJudul").value=a.judul||"";$("agTanggal").value=a.tanggal||"";$("agKategori").value=a.kategori||"";$("agKeterangan").value=a.keterangan||"";
-      $("agendaFormTitle").textContent="✏️ Edit Agenda";$("btnAgendaBatal").hidden=false;
-      ["agJudul","agKategori","agKeterangan"].forEach(id=>$(id).dispatchEvent(new Event("input")));
-      $("agendaFormTitle").scrollIntoView({behavior:"smooth"});});
-    document.querySelectorAll("[data-agdel]").forEach(b=>b.onclick=async()=>{
-      if(confirm("Hapus agenda ini?"))await db.ref("religizzSite/agenda/"+b.dataset.agdel).remove();});
-  });
-}
-
 function muatVapid(){
   db.ref("religizzSite/vapidKey").once("value").then(s=>{if(s.val())$("vapidKey").value=s.val();}).catch(()=>{});
   db.ref("religizzSite/pushTokens").on("value",snap=>{

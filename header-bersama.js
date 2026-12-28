@@ -3,7 +3,7 @@
    harus sama persis, termasuk halaman baru. Halaman baru WAJIB memuat file ini:
    <script src="ikon.js?v=20261228b"></script>,
    <script src="akun-bersama.js?v=20261228e"></script>, lalu
-   <script src="header-bersama.js?v=20261228l" defer></script> sebelum </body>,
+   <script src="header-bersama.js?v=20261228n" defer></script> sebelum </body>,
    dengan struktur <header><div class="logo"><a href="./">…</a></div><nav></nav><div class="hdr-aksi"></div></header>
    Navigasi (kesepakatan Fariz 2026-12-28): logo klik = Beranda; header HP
    🔔 🌙 👤 (tema di antara Notifikasi dan Akun; Kiblat hanya di tombol
@@ -81,7 +81,7 @@ siap(function(){
     "@media(min-width:761px){header{position:relative}header nav{display:none!important}header .hdr-aksi{margin-left:auto!important}"+
     "#btnMenuDesktop{display:inline-flex!important}"+
     "#panelMenuDesktop{position:absolute;top:calc(100% + 10px);right:14px;z-index:120;min-width:250px;background:rgba(255,253,245,.98);border:1.5px solid #e8c96a;border-radius:18px;box-shadow:0 18px 40px rgba(20,83,45,.28);padding:10px;display:none;flex-direction:column;gap:2px}"+
-    "#panelMenuDesktop.buka{display:flex}"+
+    "#panelMenuDesktop.buka{display:flex!important}"+
     "#panelMenuDesktop a{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;color:#14532d;text-decoration:none;font-weight:700;font-size:.98rem}"+
     "#panelMenuDesktop a:hover{background:rgba(30,122,70,.10)}"+
     "#panelMenuDesktop a.aktif{background:linear-gradient(135deg,#1e7a46,#14532d);color:#fff}"+

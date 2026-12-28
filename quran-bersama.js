@@ -52,11 +52,10 @@ async function bukaSurah(no,keAyat){
       ayat:arab.ayahs.map((a,i)=>({no:a.numberInSurah,global:a.number,juz:a.juz,halaman:a.page,arab:bersihArab(a.text),latin:latin.ayahs[i].text,arti:arti.ayahs[i].text}))};
     const penanda=ambilPenanda();
     $("quranIsi").innerHTML="<h3 style='color:#8a6508'>"+arab.number+". "+esc(surahAktif.nama)+" ("+esc(surahAktif.artiNama)+") — "+esc(arab.name)+"</h3>"
-     +'<div id="pemutarSurat"><button type="button" id="btnPutarSurat">▶ Putar Surat ini</button>'
-     +'<span id="infoAyatDiputar">🎧 '+arab.numberOfAyahs+' ayat · Mishary Alafasy</span>'
-     +'<span class="bar-ayat"><span id="isiBarAyat" style="display:block"></span></span>'
-     +'<button type="button" id="btnStopSurat" disabled>⏹ Stop</button>'
-     +'<span class="petunjuk">Ayat yang dibaca disorot hijau dan layar mengikuti. Mau mulai dari tengah? Ketuk ▶ Mulai di ayat mana pun.</span></div>' 
+     +'<div id="pemutarSurat"><button type="button" id="btnPutarSurat" aria-label="Putar surat ini">▶ Putar</button>'
+     +'<span class="tengah-pemutar"><span id="infoAyatDiputar">'+arab.numberOfAyahs+' ayat · Mishary Alafasy</span>'
+     +'<span class="bar-ayat"><span id="isiBarAyat" style="display:block"></span></span></span>'
+     +'<button type="button" id="btnStopSurat" disabled aria-label="Stop" title="Stop">⏹</button></div>' 
      +arab.ayahs.map((a,i)=>{
        const ditandai=penanda&&penanda.surah===arab.number&&penanda.ayat===a.numberInSurah;
        return '<div class="ayat'+(ditandai?" ayat-penanda":"")+'" id="ayat-'+a.numberInSurah+'"><span class="nomor">'+a.numberInSurah+'</span>'
@@ -145,15 +144,15 @@ function paintPemutar(){
   const btn=$("btnPutarSurat"),info=$("infoAyatDiputar"),bar=$("isiBarAyat"),stop=$("btnStopSurat");
   if(!btn||!info||!surahAktif)return;
   if(!putarSuratState){
-    btn.textContent="▶ Putar Surat ini";
-    info.textContent="🎧 "+surahAktif.jumlah+" ayat · Mishary Alafasy";
+    btn.textContent="▶ Putar";
+    info.textContent=surahAktif.jumlah+" ayat · Mishary Alafasy";
     if(bar)bar.style.width="0";
     if(stop)stop.disabled=true;
     return;
   }
   const a=surahAktif.ayat[putarSuratState.idx];
   btn.textContent=putarSuratState.jeda?"▶ Lanjut":"⏸ Pause";
-  info.textContent=(putarSuratState.jeda?"⏸ Jeda · ":"🔊 Sedang dibaca · ")+"Ayat "+a.no+" dari "+putarSuratState.total;
+  info.textContent=(putarSuratState.jeda?"Jeda · Ayat ":"Ayat ")+a.no+" dari "+putarSuratState.total;
   if(bar)bar.style.width=Math.round((putarSuratState.idx+1)/putarSuratState.total*100)+"%";
   if(stop)stop.disabled=false;
 }

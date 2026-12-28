@@ -889,7 +889,8 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 #panelPengaturan .pg-baris:last-of-type{border-bottom:0}
 #panelPengaturan .pg-label{font-weight:800;color:#f6d365}
 #panelPengaturan .pg-ket{display:block;font-weight:400;font-size:.82rem;opacity:.85;margin-top:2px;line-height:1.45}
-#panelPengaturan select{flex:none;padding:9px 10px;border-radius:12px;border:1.5px solid #c9a227;background:#06231a;color:#fff;font-weight:700}
+#panelPengaturan .pg-baris.pg-dropdown{flex-direction:column;align-items:flex-start;gap:9px}
+#panelPengaturan select{flex:none;width:fit-content;max-width:100%;padding:9px 10px;border-radius:12px;border:1.5px solid #c9a227;background:#06231a;color:#fff;font-weight:700}
 #panelPengaturan input[type=checkbox]{flex:none;width:26px;height:26px;accent-color:#c9a227;cursor:pointer}
 </style>
 <div style="background:linear-gradient(160deg,#06231a,#0b3d2e);color:#fff;border:1.5px solid #c9a227;border-radius:24px;padding:22px;max-width:400px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.5);position:relative;max-height:88vh;overflow:auto">
@@ -897,12 +898,12 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 <h3 style="margin:0 44px 4px 0;color:#f6d365">⚙️ Pengaturan Adzan</h3>
 <p id="pgStatus" style="margin:0 0 8px;opacity:.9;font-size:.9rem;line-height:1.5"></p>
 <div class="pg-baris"><span class="pg-label">📳 Getar<span class="pg-ket">Getar terus-menerus saat adzan berbunyi.</span></span><input type="checkbox" id="pgGetar"></div>
-<div class="pg-baris"><span class="pg-label">⏰ Pengingat sebelum adzan<span class="pg-ket">Notifikasi pengingat sebelum waktu sholat.</span></span>
+<div class="pg-baris pg-dropdown"><span class="pg-label">⏰ Pengingat sebelum adzan<span class="pg-ket">Notifikasi pengingat sebelum waktu sholat.</span></span>
 <select id="pgPengingat"><option value="0">Mati</option><option value="5">5 menit</option><option value="10">10 menit</option><option value="15">15 menit</option><option value="20">20 menit</option><option value="30">30 menit</option></select></div>
 <div class="pg-baris"><span class="pg-label">🔕 Senyap otomatis<span class="pg-ket">HP masuk mode Jangan Ganggu saat adzan, pulih sendiri 20 menit kemudian. Perlu izin akses Jangan Ganggu.</span></span><input type="checkbox" id="pgSenyap"></div>
-<div class="pg-baris"><span class="pg-label">🔊 Suara adzan<span class="pg-ket">Penuh, singkat 45 detik, atau tanpa suara (layar + getar saja).</span></span>
+<div class="pg-baris pg-dropdown"><span class="pg-label">🔊 Suara adzan<span class="pg-ket">Penuh, singkat 45 detik, atau tanpa suara (layar + getar saja).</span></span>
 <select id="pgSuara"><option value="penuh">Adzan penuh</option><option value="singkat">Adzan singkat</option><option value="tanpa">Tanpa suara</option></select></div>
-<div class="pg-baris"><span class="pg-label">🕌 Pilihan suara adzan<span class="pg-ket">Bawaan syahdu, Klasik, Makkah (Masjidil Haram), atau Madinah (Masjid Nabawi). Berlaku untuk alarm, tes, dan web.</span></span>
+<div class="pg-baris pg-dropdown"><span class="pg-label">🕌 Pilihan suara adzan<span class="pg-ket">Bawaan syahdu, Klasik, Makkah (Masjidil Haram), atau Madinah (Masjid Nabawi). Berlaku untuk alarm, tes, dan web.</span></span>
 <select id="pgSuaraAdzan"><option value="bawaan">Bawaan</option><option value="klasik">Klasik</option><option value="makkah">Makkah</option><option value="madinah">Madinah</option></select></div>
 <p style="margin:10px 0 0;font-size:.75rem;opacity:.75;line-height:1.5">Sumber suara: Klasik “Beautiful adhan” oleh Adam-synagda (CC0); Makkah oleh 3omar Faruq, CC BY 3.0; Madinah oleh ejaz215, CC BY 3.0 — via Wikimedia Commons, dimono-kan &amp; dinormalisasi.</p>
 <button type="button" id="pgIzinSenyap" hidden style="width:100%;margin-top:14px;padding:12px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer">Izinkan Mode Senyap (Jangan Ganggu)</button>

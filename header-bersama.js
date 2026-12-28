@@ -7,7 +7,8 @@
    dengan struktur <header><div class="logo"><a href="./">…</a></div><nav></nav><div class="hdr-aksi"></div></header>
    Navigasi (kesepakatan Fariz 2026-12-28): logo klik = Beranda; header HP
    🔔 🌙 👤 (tema di antara Notifikasi dan Akun; Kiblat hanya di tombol
-   mengambang); desktop nav + 🔔 🌙 👤 ⚙️;
+   mengambang); desktop: menu header jadi SATU hamburger paling kanan
+   sejajar 🔔 🌙 👤 ⚙️ (klik = daftar menu lengkap; Fariz 2026-12-28);
    menu bawah HP: Quran, Sholat, Agenda (halaman sendiri agenda.html),
    Pengaturan (Pengaturan Adzan sebelah Agenda, bukan di popup Akun;
    tanpa Beranda; Masjid, Makkah
@@ -77,6 +78,18 @@ siap(function(){
     "header .hdr-aksi button.aktif{background:linear-gradient(135deg,#d4a017,#b8860b);border-color:#b8860b}"+
     "#btnAgendaHdr,#btnKiblatHdr{display:none!important;background:transparent!important;box-shadow:none!important}"+
     "#btnHamburger{display:none!important}"+
+    "@media(min-width:761px){header{position:relative}header nav{display:none!important}header .hdr-aksi{margin-left:auto!important}"+
+    "#btnMenuDesktop{display:inline-flex!important}"+
+    "#panelMenuDesktop{position:absolute;top:calc(100% + 10px);right:14px;z-index:120;min-width:250px;background:rgba(255,253,245,.98);border:1.5px solid #e8c96a;border-radius:18px;box-shadow:0 18px 40px rgba(20,83,45,.28);padding:10px;display:none;flex-direction:column;gap:2px}"+
+    "#panelMenuDesktop.buka{display:flex}"+
+    "#panelMenuDesktop a{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;color:#14532d;text-decoration:none;font-weight:700;font-size:.98rem}"+
+    "#panelMenuDesktop a:hover{background:rgba(30,122,70,.10)}"+
+    "#panelMenuDesktop a.aktif{background:linear-gradient(135deg,#1e7a46,#14532d);color:#fff}"+
+    "html[data-tema=\"gelap\"] #panelMenuDesktop{background:rgba(24,21,14,.98);border-color:#8a6508}"+
+    "html[data-tema=\"gelap\"] #panelMenuDesktop a{color:#e8c96a}"+
+    "html[data-tema=\"gelap\"] #panelMenuDesktop a:hover{background:rgba(232,201,106,.12)}"+
+    "html[data-tema=\"gelap\"] #panelMenuDesktop a.aktif{color:#fff}}"+
+    "@media(max-width:760px){#btnMenuDesktop,#panelMenuDesktop{display:none!important}}"+
     "html[data-tema=\"gelap\"] header .hdr-aksi button{background:#262115;border-color:#8a6508}"+
     "@media(max-width:760px){header{flex-wrap:nowrap!important;gap:6px!important;padding:10px 10px!important}"+
     "header nav{display:none!important}header .logo{flex:none}header #logoImg{height:44px!important;max-width:104px!important}"+
@@ -122,6 +135,27 @@ siap(function(){
     aksi.appendChild(b); /* append berurutan = urutan tetap */
   });
   var ham=document.getElementById("btnHamburger");if(ham)ham.remove();
+  /* Desktop: SATU hamburger paling kanan sejajar 🔔 🌙 👤 ⚙️ */
+  var btnMenu=document.getElementById("btnMenuDesktop");
+  if(!btnMenu){btnMenu=document.createElement("button");btnMenu.id="btnMenuDesktop";btnMenu.type="button";btnMenu.textContent="☰";}
+  btnMenu.setAttribute("aria-label","Menu Religizz");btnMenu.title="Menu";
+  btnMenu.setAttribute("aria-haspopup","true");btnMenu.setAttribute("aria-expanded","false");
+  aksi.appendChild(btnMenu); /* paling kanan */
+  var panelMenu=document.getElementById("panelMenuDesktop");
+  if(!panelMenu){panelMenu=document.createElement("nav");panelMenu.id="panelMenuDesktop";header.appendChild(panelMenu);}
+  panelMenu.setAttribute("aria-label","Menu Religizz");
+  panelMenu.innerHTML=NAV.map(function(n){
+    var aktif=n[2]&&(path.indexOf(n[2])>-1||(n[2]==="quran.html"&&path.indexOf("surat.html")>-1))?' class="aktif"':"";
+    return '<a href="'+n[0]+'"'+aktif+'>'+n[1]+"</a>";
+  }).join("");
+  function tutupMenu(){panelMenu.classList.remove("buka");btnMenu.setAttribute("aria-expanded","false");}
+  btnMenu.onclick=function(e){
+    e.stopPropagation();
+    if(panelMenu.classList.contains("buka"))tutupMenu();
+    else{panelMenu.classList.add("buka");btnMenu.setAttribute("aria-expanded","true");}
+  };
+  document.addEventListener("click",function(e){if(panelMenu.classList.contains("buka")&&!panelMenu.contains(e.target))tutupMenu();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")tutupMenu();});
   /* Fungsi tombol di halaman tanpa panel: ke Beranda + buka panelnya */
   function ke(url){location.href=url;}
   var akun=document.getElementById("btnAkun"),pg=document.getElementById("btnPengaturan");

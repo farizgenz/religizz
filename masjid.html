@@ -161,6 +161,7 @@ html.wv *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 </div>
 </div>
 
+<div id="masjidFavoritBox"></div>
 <p id="statusMasjid" role="status"></p>
 <div id="daftarMasjid"></div>
 <div id="aksiUlang" style="display:none;text-align:center;margin:18px 0">
@@ -318,14 +319,17 @@ function renderHasil(){
     return;
   }
   setStatus("✅ Ditemukan "+(total>=200?"200+":total)+" "+labelJenis()+" dalam radius "+(radius/1000)+" km dari "+esc(namaLokasi)+(total>50?(urutPilih==="nama"?", menampilkan 50 pertama":", menampilkan 50 terdekat"):"")+".");
-  daftarEl.innerHTML=hasil.slice(0,50).map(function(m){
+  window.__hasilMasjidTampil=hasil.slice(0,50);
+  daftarEl.innerHTML=hasil.slice(0,50).map(function(m,idxMasjid){
     var rute="https://www.google.com/maps/dir/?api=1&origin="+lat+","+lon+"&destination="+m.lat+","+m.lon;
     var peta="https://www.google.com/maps/search/?api=1&query="+m.lat+","+m.lon;
     return '<div class="kartu masjid-item"><div class="masjid-ikon">🕌</div><div class="masjid-isi">'
       +'<h3>'+esc(m.nama)+'</h3><span class="jarak">📍 '+fmtJarak(m.jarak)+'</span>'
       +(m.alamat?'<p class="alamat">'+esc(m.alamat)+'</p>':'')
       +'<div class="masjid-aksi"><a class="btn btn-utama" target="_blank" rel="noopener" href="'+rute+'">🧭 Rute</a>'
-      +'<a class="btn btn-garis" target="_blank" rel="noopener" href="'+peta+'">🗺️ Lihat di Peta</a></div>'
+      +'<a class="btn btn-garis" target="_blank" rel="noopener" href="'+peta+'">🗺️ Lihat di Peta</a>'
+      +'<button type="button" class="btn btn-garis" data-masjid-fav="'+idxMasjid+'" title="Masjid favorit (akun)">'
+      +((window.ReligizzAkun&&ReligizzAkun.data().masjidFavorit[ReligizzAkun.kunciMasjid(m)])?"⭐ Favorit":"☆ Favorit")+'</button></div>'
       +'</div></div>';
   }).join("");
   aksiUlang.style.display="none";
@@ -397,6 +401,7 @@ function tandaiFilterLain(){
 }
 function cariMasjid(lat,lon,namaLokasi){
   lokasiTerakhir={lat:lat,lon:lon,nama:namaLokasi};
+  try{if(window.akunSimpanLokasi)window.akunSimpanLokasi(lat,lon,namaLokasi);}catch(e){}
   try{localStorage.setItem("religizzMasjidLokasi",JSON.stringify(lokasiTerakhir));}catch(e){}
   daftarEl.innerHTML="";aksiUlang.style.display="none";$("btnPerbesarRadius").style.display="none";hasilTerakhir=null;
   var radius=radiusPilih;
@@ -460,6 +465,41 @@ document.querySelectorAll(".chip-radius").forEach(function(c){
     if(lokasiTerakhir)cariMasjid(lokasiTerakhir.lat,lokasiTerakhir.lon,lokasiTerakhir.nama);
   });
 });
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-masjid-fav]");if(!b||!window.ReligizzAkun)return;
+  var m=(window.__hasilMasjidTampil||[])[Number(b.dataset.masjidFav)];if(!m)return;
+  var hasil=ReligizzAkun.toggleMasjidFavorit(m);
+  if(hasil===null)return;
+  b.textContent=hasil?"⭐ Favorit":"☆ Favorit";
+});
+function paintMasjidFavorit(){
+  var box=$("masjidFavoritBox");if(!box)return;
+  var fav=(window.ReligizzAkun&&ReligizzAkun.data().masjidFavorit)||{};
+  var daftar=Object.keys(fav).map(function(k){return fav[k];})
+    .sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);});
+  if(!window.__uid){box.innerHTML='<div class="kartu"><b>⭐ Masjid Favorit Saya</b><p class="note" style="margin:6px 0 0">🔐 Masuk akun (👤) supaya lokasi & masjid favoritmu tersimpan dan sama di semua HP.</p></div>';return;}
+  if(!daftar.length){box.innerHTML='<div class="kartu"><b>⭐ Masjid Favorit Saya</b><p class="note" style="margin:6px 0 0">Belum ada. Ketuk ☆ Favorit pada masjid di hasil pencarian.</p></div>';return;}
+  box.innerHTML='<div class="kartu"><b>⭐ Masjid Favorit Saya</b>'+daftar.map(function(m){
+    var rute="https://www.google.com/maps/dir/?api=1&destination="+m.lat+","+m.lon;
+    var peta="https://www.google.com/maps/search/?api=1&query="+m.lat+","+m.lon;
+    return '<div class="masjid-item" style="margin-top:10px"><div class="masjid-ikon">🕌</div><div class="masjid-isi"><h3>'+esc(m.nama)+'</h3>'
+      +(m.alamat?'<p class="alamat">'+esc(m.alamat)+'</p>':'')
+      +'<div class="masjid-aksi"><a class="btn btn-utama" target="_blank" rel="noopener" href="'+rute+'">🧭 Rute</a>'
+      +'<a class="btn btn-garis" target="_blank" rel="noopener" href="'+peta+'">🗺️ Lihat di Peta</a>'
+      +'<button type="button" class="btn btn-garis" data-masjid-fav-hapus="'+esc(m.nama)+'" data-lat="'+m.lat+'" data-lon="'+m.lon+'">✕ Hapus</button></div></div></div>';
+  }).join("")+'</div>';
+  box.querySelectorAll("[data-masjid-fav-hapus]").forEach(function(b){
+    b.onclick=function(){if(window.ReligizzAkun)ReligizzAkun.toggleMasjidFavorit(
+      {nama:b.dataset.masjidFavHapus,lat:Number(b.dataset.lat),lon:Number(b.dataset.lon)});};
+  });
+}
+window.terapkanLokasiAkun=function(lat,lon,nama){
+  lokasiTerakhir={lat:lat,lon:lon,nama:nama||"lokasi akun"};
+  try{localStorage.setItem("religizzMasjidLokasi",JSON.stringify(lokasiTerakhir));}catch(e){}
+  if(!hasilTerakhir)cariMasjid(lat,lon,lokasiTerakhir.nama);
+};
+document.addEventListener("religizz-akun",function(){paintMasjidFavorit();if(hasilTerakhir)renderHasil();});
+paintMasjidFavorit();
 tandaiRadius();
 tandaiJenis();
 tandaiFilterLain();
@@ -601,5 +641,6 @@ else pakaiLokasiSaya();
 </script>
 <!-- /menuBawahReligizz -->
 <!-- headerSeragam --><!-- masjidSuperLengkap --><!-- masjidSedunia --><!-- filterLengkap -->
-<script src="header-bersama.js?v=20261228"></script>
+<script src="akun-bersama.js?v=20261228b"></script>
+<script src="header-bersama.js?v=20261228b"></script>
 </body></html>

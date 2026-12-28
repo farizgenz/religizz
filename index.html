@@ -226,7 +226,7 @@ html.wv section{content-visibility:visible!important}
 <p class="note" id="agendaTanggal"></p>
 <div id="agendaList"><p class="note">⏳ Memuat agenda sholat…</p></div>
 <p class="note" id="agendaRingkas" style="font-weight:800"></p>
-<p class="note">Hasil ini diisi oleh admin Religizz. Pilih tanggal lain untuk melihat riwayat — kelihatan sholat yang berjamaah, sendiri, tidak sholat, atau belum diisi.</p>
+<p class="note">Agenda sholat pribadimu memakai akun: ketuk status (berjamaah → sendiri → tidak → kosong), tersinkron antar HP. Belum login yang tampil riwayat publik; masuk akun untuk mengisi punyamu.</p>
 </div></section>
 
 </div>
@@ -398,7 +398,7 @@ function tglISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,
 let agendaTgl=tglISO(new Date()),sholatData=null,sholatRef=null,dbSholat=null;
 function barisAgenda(k,nama,jam,data){
   const st=data&&data[k]&&data[k].status;
-  const klik=window.__uid?' data-kunci="'+k+'" title="Ketuk untuk mengubah status" style="cursor:pointer"':'';
+  const klik=' data-kunci="'+k+'" title="Ketuk untuk mengubah status" style="cursor:pointer"';
   const chip=st&&LABEL_STATUS[st]
     ?'<span class="status-sholat '+st+'"'+klik+'>'+LABEL_STATUS[st]+'</span>'
     :'<span class="status-sholat kosong"'+klik+'>— Belum diisi</span>';
@@ -422,8 +422,8 @@ function paintAgenda(){
     +'<h3 style="color:#1e7a46;margin:18px 0 6px">Sholat Sunnah</h3>'
     +SUNNAH.map(([k,nama])=>barisAgenda(k,nama,"",data)).join("");
   $("agendaRingkas").textContent="Wajib "+ringkasSholat(WAJIB,data)+" · Sunnah "+ringkasSholat(SUNNAH.map(x=>x[0]),data)
-    +(window.__uid?" · agenda pribadimu, ketuk status untuk mengubahnya."
-      :(sholatData?"":" — admin belum mengisi tanggal ini."));
+    +(window.__uid?" · agenda sholat pribadimu, ketuk status untuk mengubahnya — tersinkron antar HP."
+      :" · 🔐 ketuk status untuk masuk akun dan mengisi agenda sholat pribadimu.");
 }
 function dengarSholat(){
   if(!dbSholat)return;
@@ -443,7 +443,9 @@ $("agendaPrev").onclick=()=>geserAgenda(-1);
 $("agendaNext").onclick=()=>geserAgenda(1);
 $("agendaHariIni").onclick=()=>{agendaTgl=tglISO(new Date());dengarSholat();paintAgenda();};
 $("agendaList").addEventListener("click",e=>{
-  const el=e.target.closest("[data-kunci]");if(!el||!window.__uid||!dbSholat)return;
+  const el=e.target.closest("[data-kunci]");if(!el)return;
+  if(!window.__uid){if(window.ReligizzAkun)ReligizzAkun.wajibLogin("Agenda sholat pribadi");return;}
+  if(!dbSholat)return;
   const k=el.dataset.kunci,skrg=sholatData&&sholatData[k]&&sholatData[k].status;
   const urutan=["berjamaah","sendiri","tidak",null];
   const berikut=urutan[(urutan.indexOf(skrg||null)+1)%urutan.length];
@@ -713,12 +715,14 @@ async function bukaSurah(no,keAyat){
        const ditandai=penanda&&penanda.surah===arab.number&&penanda.ayat===a.numberInSurah;
        return '<div class="ayat'+(ditandai?" ayat-penanda":"")+'" id="ayat-'+a.numberInSurah+'"><span class="nomor">'+a.numberInSurah+'</span>'
        +(ditandai?'<span class="label-penanda">🔖 Terakhir dibaca</span>':"")
+       +(window.ReligizzAkun&&ReligizzAkun.data().quran&&ReligizzAkun.data().quran.penanda&&ReligizzAkun.data().quran.penanda[arab.number+"_"+a.numberInSurah]?'<span class="label-penanda">📌 Penanda</span>':"")
        +'<div class="arab">'+warnaTajwid(a.text)+'</div>'
        +'<div class="latin">'+esc(latin.ayahs[i].text)+'</div><div class="arti">'+esc(arti.ayahs[i].text)+'</div>'
        +'<div class="ayat-tools">'
        +'<button type="button" data-tool="audio" data-ayat="'+a.numberInSurah+'" title="Dengarkan ayat ini saja"><span class="audio-ikon">🔊</span><small>Audio</small></button>'
        +'<button type="button" data-tool="mulai" data-ayat="'+a.numberInSurah+'" title="Putar dari ayat ini sampai akhir surat"><span>▶️</span><small>Mulai</small></button>'
-       +'<button type="button" data-tool="penanda" data-ayat="'+a.numberInSurah+'" title="Tandai terakhir dibaca">🔖<small>Penanda</small></button>'
+       +'<button type="button" data-tool="penanda" data-ayat="'+a.numberInSurah+'" title="Tandai terakhir dibaca (akun)">🔖<small>Terakhir</small></button>'
+       +'<button type="button" data-tool="tandai" data-ayat="'+a.numberInSurah+'" title="Penanda ayat (akun)">📌<small>Penanda</small></button>'
        +'<button type="button" data-tool="copy" data-ayat="'+a.numberInSurah+'" title="Copy ayat">📋<small>Copy</small></button>'
        +'<button type="button" data-tool="share" data-ayat="'+a.numberInSurah+'" title="Bagikan ayat">📤<small>Share</small></button>'
        +'<button type="button" data-tool="mata" data-ayat="'+a.numberInSurah+'" title="Sembunyikan/tampilkan latin & terjemahan"><span class="mata-ikon">👁️</span><small>Latin</small></button>'
@@ -744,20 +748,35 @@ function toastQuran(pesan){
 function paintPenandaBanner(){
   const box=$("penandaBanner");if(!box)return;
   const p=ambilPenanda();
-  if(!p){box.innerHTML="";return;}
-  box.innerHTML='<button type="button" id="btnLanjutBaca" style="width:100%;padding:13px;border:1px solid #d4af37;border-radius:14px;background:#fff8e1;color:#8a6508;font-weight:800;cursor:pointer;margin-bottom:12px">🔖 Terakhir dibaca: '+esc(p.nama)+' ayat '+p.ayat+' — ketuk untuk melanjutkan</button>';
-  $("btnLanjutBaca").onclick=()=>bukaSurah(p.surah,p.ayat);
+  const penanda=(window.ReligizzAkun&&ReligizzAkun.data().quran&&ReligizzAkun.data().quran.penanda)||{};
+  const daftar=Object.values(penanda).sort((a,b)=>a.surah-b.surah||a.ayat-b.ayat);
+  let h="";
+  if(p)h+='<div class="card" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>🔖 Terakhir dibaca: <b>'+esc(p.nama)+' ayat '+p.ayat+'</b>'+(window.__uid?"":" (masuk akun agar sama di HP lain)")+'</span><button type="button" class="btn" id="btnLanjutBaca">▶ Lanjutkan</button></div>';
+  if(daftar.length)h+='<div class="card" style="margin-bottom:12px"><b>📌 Penanda ayatku</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
+    +daftar.map(x=>'<button type="button" class="btn ghost" data-penanda-surah="'+x.surah+'" data-penanda-ayat="'+x.ayat+'">'+esc(x.nama||("Surah "+x.surah))+' : '+x.ayat+'</button>').join("")+'</div></div>';
+  box.innerHTML=h;
+  const btn=$("btnLanjutBaca");
+  if(btn)btn.onclick=()=>bukaSurah(p.surah,p.ayat);
+  box.querySelectorAll("[data-penanda-surah]").forEach(b=>b.onclick=()=>bukaSurah(Number(b.dataset.penandaSurah),Number(b.dataset.penandaAyat)));
 }
 function toolAyat(tool,noAyat,btn){
   if(!surahAktif)return;
   const a=surahAktif.ayat.find(x=>x.no===noAyat);if(!a)return;
   if(tool==="penanda"){
-    localStorage.setItem("religizzPenanda",JSON.stringify({surah:surahAktif.no,nama:surahAktif.nama,ayat:noAyat}));
+    if(!window.ReligizzAkun||!ReligizzAkun.simpanTerakhirBaca(surahAktif.no,surahAktif.nama,noAyat))return;
     document.querySelectorAll(".ayat-penanda").forEach(el=>el.classList.remove("ayat-penanda"));
-    document.querySelectorAll(".label-penanda").forEach(el=>el.remove());
+    document.querySelectorAll(".label-penanda").forEach(el=>{if(el.textContent.indexOf("Terakhir")>-1)el.remove();});
     const el=$("ayat-"+noAyat);el.classList.add("ayat-penanda");
     el.querySelector(".nomor").insertAdjacentHTML("afterend",'<span class="label-penanda">🔖 Terakhir dibaca</span>');
-    paintPenandaBanner();toastQuran("🔖 Ditandai: "+surahAktif.nama+" ayat "+noAyat);
+    paintPenandaBanner();toastQuran("🔖 Terakhir dibaca: "+surahAktif.nama+" ayat "+noAyat+" — tersinkron ke akunmu");
+  }
+  else if(tool==="tandai"){
+    if(!window.ReligizzAkun)return;
+    const hasil=ReligizzAkun.togglePenandaAyat(surahAktif.no,surahAktif.nama,noAyat);
+    if(hasil===null)return;
+    toastQuran(hasil?"📌 Penanda ayat disimpan ke akunmu":"📌 Penanda ayat dihapus");
+    paintPenandaBanner();
+    if(surahAktif)bukaSurah(surahAktif.no,noAyat);
   }
   else if(tool==="mata"){
     const el=$("ayat-"+noAyat);
@@ -1140,6 +1159,7 @@ setInterval(()=>{
 },1000);
 muatRamadhan();
 muatJadwal();muatSurah();paintPenandaBanner();paintAgenda();
+document.addEventListener("religizz-akun",()=>{paintPenandaBanner();paintAgenda();});
 ambilLokasiPresisi(()=>muatJadwal(),null);
 </script><style id="hamburgerCss">
 #btnHamburger{display:none;background:none;border:none;font-size:1.7rem;cursor:pointer;color:#0b6e4f;padding:4px 6px}
@@ -1332,227 +1352,6 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
   panel.addEventListener("click",function(e){if(e.target===panel)panel.hidden=true;});
 })();
 </script>
-<!-- Akun pengguna Religizz: pengaturan, agenda sholat pribadi, dan lokasi
-     tersinkron antar HP lewat users/{uid} (hanya pemilik yang bisa akses). -->
-<div id="panelAkun" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:101;display:flex;align-items:center;justify-content:center;padding:18px">
-<style>#panelAkun[hidden]{display:none!important}
-#panelAkun .ak-input{width:100%;box-sizing:border-box;padding:12px 64px 12px 14px;border-radius:12px;border:1.5px solid #c9a227;background:#06231a;color:#fff;font-size:1rem}
-#panelAkun .ak-bungkus{position:relative;margin-bottom:12px}
-#panelAkun .ak-ikon{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#f6d365;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.95rem;padding:0}
-#panelAkun .ak-tombol{width:100%;padding:13px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer;font-size:1rem}
-#panelAkun .ak-tombol2{width:100%;padding:12px;border:1.5px solid #c9a227;border-radius:999px;background:transparent;color:#fff;font-weight:700;cursor:pointer;margin-top:10px}
-#panelAkun a{color:#f6d365}
-</style>
-<div style="background:linear-gradient(160deg,#06231a,#0b3d2e);color:#fff;border:1.5px solid #c9a227;border-radius:24px;padding:22px;max-width:400px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.5);position:relative;max-height:88vh;overflow:auto">
-<button type="button" id="akTutup" aria-label="Tutup akun" style="position:absolute;top:12px;right:12px;width:36px;height:36px;border:1.5px solid #c9a227;border-radius:50%;background:transparent;color:#f6d365;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer">✕</button>
-<h3 style="margin:0 44px 4px 0;color:#f6d365">👤 Akun Religizz</h3>
-<div id="akBelum">
-<p style="margin:0 0 14px;opacity:.9;font-size:.9rem;line-height:1.55">Masuk supaya pengaturan adzan, agenda sholat pribadi, dan lokasimu sama di semua HP. Tiap akun datanya terpisah dan hanya bisa dibuka pemiliknya.</p>
-<div class="ak-bungkus"><input class="ak-input" id="akEmail" type="email" autocomplete="email" placeholder="Email" style="padding-right:44px">
-<button type="button" class="ak-ikon" id="akEmailX" aria-label="Hapus email" style="right:6px" hidden>✕</button></div>
-<div class="ak-bungkus"><input class="ak-input" id="akPassword" type="password" autocomplete="current-password" placeholder="Password">
-<button type="button" class="ak-ikon" id="akPasswordX" aria-label="Hapus password" style="right:38px" hidden>✕</button>
-<button type="button" class="ak-ikon" id="akPasswordMata" aria-label="Lihat password" style="right:6px">👁️</button></div>
-<button type="button" class="ak-tombol" id="akMasuk">Masuk</button>
-<button type="button" class="ak-tombol2" id="akDaftar">Daftar Akun Baru</button>
-<button type="button" class="ak-tombol2" id="akGoogle">Masuk dengan Google</button>
-<p style="margin:12px 0 0;text-align:center;font-size:.88rem"><a href="#" id="akLupa">Lupa password / akun Google belum punya password?</a></p>
-</div>
-<div id="akSudah" hidden>
-<p style="margin:0 0 6px;opacity:.9;font-size:.92rem;line-height:1.55">Masuk sebagai<br><b id="akEmailSaya" style="color:#f6d365"></b></p>
-<p style="margin:0 0 14px;opacity:.88;font-size:.88rem;line-height:1.55">✅ Pengaturan adzan, agenda sholat pribadi, dan lokasi tersinkron ke akun ini. Login akun yang sama di HP lain, semuanya langsung sama.</p>
-<button type="button" class="ak-tombol2" id="akKeluar" style="margin-top:0">🚪 Keluar</button>
-</div>
-<p id="akStatus" style="margin:14px 0 0;font-size:.88rem;line-height:1.55;color:#f6d365"></p>
-</div></div>
-<script id="akunReligizzJs">
-(function(){
-  var panel=document.getElementById("panelAkun");
-  var status=document.getElementById("akStatus");
-  var diApk=/ReligizzApp\//.test(navigator.userAgent);
-  var menerapkanRemote=false;
-  function $(id){return document.getElementById(id);}
-  function pesan(t){status.textContent=t||"";}
-  function galat(e){
-    var k=(e&&e.code)||"";
-    if(k.indexOf("wrong-password")>-1||k.indexOf("invalid-credential")>-1||k.indexOf("user-not-found")>-1)return "Email atau password salah. Coba lagi, atau pakai Lupa password.";
-    if(k.indexOf("email-already-in-use")>-1)return "Email ini sudah terdaftar. Pakai tombol Masuk, atau Lupa password bila lupa.";
-    if(k.indexOf("weak-password")>-1)return "Password minimal 6 karakter.";
-    if(k.indexOf("invalid-email")>-1)return "Format email belum benar.";
-    if(k.indexOf("too-many-requests")>-1)return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
-    if(k.indexOf("network")>-1)return "Koneksi bermasalah. Cek internet lalu coba lagi.";
-    return "Gagal: "+((e&&e.message)||e);
-  }
-  // ✕ hapus isi + mata lihat password (aturan tetap Fariz)
-  [["akEmail","akEmailX"],["akPassword","akPasswordX"]].forEach(function(p){
-    var inp=$(p[0]),x=$(p[1]);
-    inp.addEventListener("input",function(){x.hidden=!inp.value;});
-    x.onclick=function(){inp.value="";x.hidden=true;inp.focus();};
-  });
-  $("akPasswordMata").onclick=function(){
-    var inp=$("akPassword"),lihat=inp.type==="password";
-    inp.type=lihat?"text":"password";this.textContent=lihat?"🙈":"👁️";inp.focus();
-  };
-  function buka(){panel.hidden=false;setTimeout(function(){try{$("akEmail").focus();}catch(e){}},60);}
-  $("btnAkun").onclick=buka;
-  $("akTutup").onclick=function(){panel.hidden=true;};
-  panel.addEventListener("click",function(e){if(e.target===panel)panel.hidden=true;});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")panel.hidden=true;});
-  $("akPassword").addEventListener("keydown",function(e){if(e.key==="Enter")$("akMasuk").click();});
-  $("akEmail").addEventListener("keydown",function(e){if(e.key==="Enter")$("akPassword").focus();});
-
-  function siap(){return window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth;}
-  function auth(){return firebase.auth();}
-  function dbUser(){return firebase.database().ref("users/"+window.__uid);}
-
-  $("akMasuk").onclick=function(){
-    var email=$("akEmail").value.trim(),pw=$("akPassword").value;
-    if(!email||!pw)return pesan("Isi email dan password dulu ya.");
-    if(!siap())return pesan("Akun belum siap, coba lagi sebentar.");
-    pesan("⏳ Masuk…");
-    auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
-      .then(function(){return auth().signInWithEmailAndPassword(email,pw);})
-      .then(function(){pesan("✅ Berhasil masuk. Data akunmu sedang disinkronkan.");})
-      .catch(function(e){pesan(galat(e));});
-  };
-  $("akDaftar").onclick=function(){
-    var email=$("akEmail").value.trim(),pw=$("akPassword").value;
-    if(!email||!pw)return pesan("Isi email dan password dulu ya.");
-    if(!siap())return pesan("Akun belum siap, coba lagi sebentar.");
-    pesan("⏳ Mendaftar…");
-    auth().createUserWithEmailAndPassword(email,pw)
-      .then(function(k){
-        try{k.user.sendEmailVerification();}catch(e){}
-        pesan("✅ Akun dibuat dan langsung masuk. Email verifikasi sudah dikirim ke "+email+".");
-      })
-      .catch(function(e){pesan(galat(e));});
-  };
-  $("akLupa").onclick=function(e){
-    e.preventDefault();
-    var email=$("akEmail").value.trim();
-    if(!email)return pesan("Isi email dulu, lalu ketuk Lupa password — link membuat password baru dikirim ke email itu.");
-    if(!siap())return pesan("Akun belum siap, coba lagi sebentar.");
-    pesan("⏳ Mengirim link…");
-    auth().sendPasswordResetEmail(email)
-      .then(function(){pesan("📧 Link dikirim ke "+email+". Buka linknya, buat password, lalu Masuk di sini dengan email + password itu.");})
-      .catch(function(err){pesan(galat(err));});
-  };
-  $("akGoogle").onclick=function(){
-    if(diApk){
-      pesan("Login Google tidak bisa di dalam aplikasi (aturan Google untuk WebView). Pakai email + password di sini — bila akunmu akun Google, ketuk “Lupa password” untuk membuat password bagi akun yang sama, datanya tetap satu. Login Google tetap bisa lewat Chrome.");
-      return;
-    }
-    if(!siap())return pesan("Akun belum siap, coba lagi sebentar.");
-    pesan("⏳ Membuka login Google…");
-    var provider=new firebase.auth.GoogleAuthProvider();
-    auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
-      .then(function(){return auth().signInWithPopup(provider);})
-      .then(function(){pesan("✅ Berhasil masuk dengan Google.");})
-      .catch(function(e){
-        if(e&&e.code==="auth/popup-closed-by-user"){pesan("Login Google ditutup sebelum selesai.");return;}
-        if(e&&e.code==="auth/popup-blocked"){
-          auth().signInWithRedirect(provider).catch(function(e2){pesan(galat(e2));});
-          return;
-        }
-        pesan(galat(e));
-      });
-  };
-  $("akKeluar").onclick=function(){
-    if(!siap())return;
-    auth().signOut().then(function(){pesan("Sudah keluar. Adzan offline di HP ini tetap jalan seperti biasa.");});
-  };
-
-  // ---- Sinkronisasi users/{uid} ----
-  window.akunSimpanPengaturan=function(pg){
-    if(!window.__uid||menerapkanRemote||!siap())return;
-    try{dbUser().child("pengaturan").set({
-      getar:!!pg.getar,pengingatMenit:pg.pengingatMenit||0,
-      senyapOtomatis:!!pg.senyapOtomatis,suara:pg.suara||"penuh",
-      suaraAdzan:pg.suaraAdzan||"bawaan",updatedAt:Date.now()});}catch(e){}
-  };
-  var lokasiTerakhir="";
-  window.akunSimpanLokasi=function(lat,lon,nama){
-    if(!window.__uid||menerapkanRemote||!siap())return;
-    var kunci=lat.toFixed(4)+","+lon.toFixed(4);
-    if(kunci===lokasiTerakhir)return;lokasiTerakhir=kunci;
-    try{dbUser().child("lokasi").set({lat:lat,lon:lon,nama:String(nama||"").slice(0,120),
-      tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"Asia/Jakarta"),updatedAt:Date.now()});}catch(e){}
-  };
-  function terapkanPengaturan(pg){
-    if(!pg)return;
-    menerapkanRemote=true;
-    try{
-      if(pg.suaraAdzan)localStorage.setItem("religizzSuaraAdzan",pg.suaraAdzan);
-      if(window.ReligizzAndroid&&window.ReligizzAndroid.simpanPengaturan){
-        try{window.ReligizzAndroid.simpanPengaturan(!!pg.getar,pg.pengingatMenit||0,
-          !!pg.senyapOtomatis,pg.suara||"penuh",pg.suaraAdzan||"bawaan");}catch(e){
-          try{window.ReligizzAndroid.simpanPengaturan(!!pg.getar,pg.pengingatMenit||0,
-            !!pg.senyapOtomatis,pg.suara||"penuh");}catch(e2){}
-        }
-      }
-      if(window.segarkanPanelPengaturan)window.segarkanPanelPengaturan(pg);
-    }catch(e){}
-    menerapkanRemote=false;
-  }
-  function terapkanLokasi(lok){
-    if(!lok||typeof lok.lat!=="number"||typeof lok.lon!=="number")return;
-    menerapkanRemote=true;
-    try{
-      lokasiTerakhir=lok.lat.toFixed(4)+","+lok.lon.toFixed(4);
-      if(window.terapkanLokasiAkun)window.terapkanLokasiAkun(lok.lat,lok.lon,lok.nama);
-    }catch(e){}
-    menerapkanRemote=false;
-  }
-  var refPengaturan=null,refLokasi=null;
-  function mulaiSinkron(user){
-    window.__uid=user.uid;
-    $("akBelum").hidden=true;$("akSudah").hidden=false;
-    $("akEmailSaya").textContent=user.email||"";
-    $("btnAkun").textContent="👤";
-    $("btnAkun").title="Akun: "+(user.email||"");
-    if(window.dengarSholat)window.dengarSholat();
-    var ref=dbUser();
-    ref.child("profil").update({email:user.email||"",nama:(user.displayName||"").slice(0,80),
-      provider:(user.providerData&&user.providerData[0]&&user.providerData[0].providerId)||"password",
-      updatedAt:Date.now()}).catch(function(){});
-    ref.once("value").then(function(snap){
-      var v=snap.val()||{};
-      if(!v.pengaturan){
-        // Login pertama: isi akun dari pengaturan HP ini.
-        var pg=null;
-        try{if(window.ReligizzAndroid&&window.ReligizzAndroid.ambilPengaturan)
-          pg=JSON.parse(window.ReligizzAndroid.ambilPengaturan());}catch(e){}
-        pg=pg||{getar:true,pengingatMenit:10,senyapOtomatis:false,suara:"penuh",
-          suaraAdzan:localStorage.getItem("religizzSuaraAdzan")||"bawaan"};
-        window.akunSimpanPengaturan(pg);
-      }
-
-    }).catch(function(){});
-    refPengaturan=ref.child("pengaturan");
-    refPengaturan.on("value",function(s){terapkanPengaturan(s.val());});
-    refLokasi=ref.child("lokasi");
-    refLokasi.on("value",function(s){terapkanLokasi(s.val());});
-  }
-  function berhentiSinkron(){
-    window.__uid=null;
-    $("akBelum").hidden=false;$("akSudah").hidden=true;
-    $("btnAkun").title="Akun Religizz";
-    if(refPengaturan)refPengaturan.off();
-    if(refLokasi)refLokasi.off();
-    refPengaturan=refLokasi=null;lokasiTerakhir="";
-    if(window.dengarSholat)window.dengarSholat();
-    if(window.segarkanPanelPengaturan)window.segarkanPanelPengaturan(null);
-  }
-  function pasang(){
-    if(!siap()){setTimeout(pasang,800);return;}
-    try{auth().getRedirectResult().catch(function(){});}catch(e){}
-    auth().onAuthStateChanged(function(user){
-      if(user)mulaiSinkron(user);else berhentiSinkron();
-    });
-  }
-  pasang();
-})();
-</script>
 <div id="popupUnduhApk" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:98;display:flex;align-items:center;justify-content:center;padding:18px">
 <style>#popupUnduhApk[hidden]{display:none!important}</style>
 <div style="background:linear-gradient(160deg,#06231a,#0b3d2e);color:#fff;border:1.5px solid #c9a227;border-radius:24px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)">
@@ -1675,5 +1474,6 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 })();
 </script>
 <!-- headerSeragam -->
-<script src="header-bersama.js?v=20261228"></script>
+<script src="akun-bersama.js?v=20261228b"></script>
+<script src="header-bersama.js?v=20261228b"></script>
 </body></html>

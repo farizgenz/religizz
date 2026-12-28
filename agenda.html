@@ -96,7 +96,8 @@ html.wv section{content-visibility:visible!important}
 .agenda-item{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid #f3e3ae;flex-wrap:wrap}
 .agenda-item .nama{flex:1;font-weight:800;min-width:110px}
 .status-sholat{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:999px;font-weight:800;border:1.5px solid #ecd28a;background:#fff8e6;color:#8a6508;font:inherit}
-button.status-sholat{cursor:pointer}
+button.status-sholat,select.status-sholat{cursor:pointer}
+select.status-sholat{appearance:auto;-webkit-appearance:auto;text-align:center;max-width:100%}
 .status-sholat.berjamaah{background:#eaf6ec;color:#1e7a46;border-color:#1e7a46}
 .status-sholat.sendiri{background:#fff3d6;color:#8a6508;border-color:#d4a017}
 .status-sholat.tidak{background:#fdecec;color:#b42318;border-color:#f0a8a0}
@@ -218,11 +219,13 @@ function toastAgenda(pesan){const t=$("agendaToast");t.textContent=pesan;t.class
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("tampil"),2600);}
 function barisAgenda(k,nama,jam,data,bisaKlik){
  const st=data&&data[k]&&data[k].status;
- const isi=st&&LABEL_STATUS[st]?LABEL_STATUS[st]:"— Belum diisi";
- const kelas="status-sholat "+(st&&LABEL_STATUS[st]?st:"kosong");
+ const nilai=st&&LABEL_STATUS[st]?st:"";
+ const kelas="status-sholat "+(nilai||"kosong");
+ const opsi=[["","— Belum diisi"],["berjamaah",LABEL_STATUS.berjamaah],["sendiri",LABEL_STATUS.sendiri],["tidak",LABEL_STATUS.tidak]]
+  .map(([v,t])=>'<option value="'+v+'"'+(v===nilai?" selected":"")+'>'+t+'</option>').join("");
  const chip=bisaKlik
-  ?'<button type="button" class="'+kelas+'" data-kunci="'+k+'" title="Ketuk untuk mengubah status"'+(menyimpan?" disabled":"")+'>'+isi+'</button>'
-  :'<span class="'+kelas+'">'+isi+'</span>';
+  ?'<select class="'+kelas+'" data-kunci="'+k+'" aria-label="Status '+nama+'" title="Pilih status"'+(menyimpan?" disabled":"")+'>'+opsi+'</select>'
+  :'<span class="'+kelas+'">'+(nilai?LABEL_STATUS[nilai]:"— Belum diisi")+'</span>';
  return '<div class="agenda-item"><span class="nama">'+nama+(jam?' <span class="note">'+jam+'</span>':"")+'</span>'+chip+'</div>';
 }
 function ringkasSholat(keys,data){
@@ -247,7 +250,7 @@ function paintAgenda(){
   $("agendaList").innerHTML='<p class="note">⏳ Memuat agenda sholat…</p>';
   $("agendaRingkas").textContent="";
  }else if(window.__uid){
-  $("agendaStatusAkun").textContent="Agenda sholat pribadimu — ketuk status untuk mengubahnya, tersinkron antar HP.";
+  $("agendaStatusAkun").textContent="Agenda sholat pribadimu — pilih statusnya, tersinkron antar HP.";
   if(memuatPribadi&&dataPribadi===null){
    $("agendaList").innerHTML='<p class="note">⏳ Memuat agenda sholatmu…</p>';$("agendaRingkas").textContent="";
   }else{
@@ -258,7 +261,7 @@ function paintAgenda(){
  }else{
   $("agendaStatusAkun").textContent="🔐 Masuk akun untuk mengisi agenda sholat pribadimu.";
   $("agendaList").innerHTML=daftarHtml({},true);
-  $("agendaRingkas").textContent="Ketuk status untuk masuk akun.";
+  $("agendaRingkas").textContent="Pilih status untuk masuk akun.";
  }
 }
 async function muatJam(){
@@ -300,13 +303,15 @@ $("agendaTanggalX").onclick=()=>gantiTanggal(tglISO(new Date()));
 $("agendaPrev").onclick=()=>geserAgenda(-1);
 $("agendaNext").onclick=()=>geserAgenda(1);
 $("agendaHariIni").onclick=()=>gantiTanggal(tglISO(new Date()));
-$("agendaList").addEventListener("click",async e=>{
- const el=e.target.closest("[data-kunci]");if(!el||menyimpan)return;
- if(!window.__uid){if(window.ReligizzAkun)ReligizzAkun.wajibLogin("Agenda sholat pribadi");return;}
- if(!db){toastAgenda("Koneksi belum siap, coba lagi sebentar.");return;}
- const k=el.dataset.kunci,skrg=dataPribadi&&dataPribadi[k]&&dataPribadi[k].status;
- const urutan=["berjamaah","sendiri","tidak",null];
- const berikut=urutan[(urutan.indexOf(skrg||null)+1)%urutan.length];
+$("agendaList").addEventListener("pointerdown",e=>{
+ const el=e.target.closest("select[data-kunci]");if(!el)return;
+ if(!window.__uid){e.preventDefault();el.blur();if(window.ReligizzAkun)ReligizzAkun.wajibLogin("Agenda sholat pribadi");}
+});
+$("agendaList").addEventListener("change",async e=>{
+ const el=e.target.closest("select[data-kunci]");if(!el||menyimpan)return;
+ if(!window.__uid){el.value="";if(window.ReligizzAkun)ReligizzAkun.wajibLogin("Agenda sholat pribadi");return;}
+ if(!db){toastAgenda("Koneksi belum siap, coba lagi sebentar.");paintAgenda();return;}
+ const k=el.dataset.kunci,berikut=el.value||null;
  menyimpan=true;paintAgenda();
  try{
   const ref=db.ref("users/"+window.__uid+"/sholat/"+agendaTgl+"/"+k);

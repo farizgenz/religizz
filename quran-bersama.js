@@ -29,6 +29,9 @@ function paintSurah(q){
   const list=daftarSurah.filter(s=>!nq||normSurah(s.englishName).includes(nq)||normSurah(s.namaIndo).includes(nq)||normSurah(s.artiIndo).includes(nq)||normSurah(s.englishNameTranslation).includes(nq)||(ALIAS_SURAH[s.number]||"").split(" ").some(a=>a.includes(nq))||String(s.number)===nq);
   $("surahList").innerHTML=list.map(s=>'<a class="surah-item" href="surat.html?no='+s.number+'"><span class="surah-no">'+s.number+'</span><span class="surah-info"><b>'+esc(s.namaIndo||s.englishName)+'</b><small>'+esc(s.artiIndo||s.englishNameTranslation)+' · '+s.numberOfAyahs+' ayat · '+(s.revelationType==="Meccan"?"Makkiyah":"Madaniyah")+'</small></span><span class="surah-arab">'+esc(s.name)+'</span></a>').join("")||'<p class="note">Surah tidak ditemukan.</p>';
 }
+const ANGKA_ARAB="٠١٢٣٤٥٦٧٨٩";
+const angkaArab=n=>String(n).split("").map(d=>ANGKA_ARAB[Number(d)]).join("");
+const akhirAyat=n=>'<span class="akhir-ayat" aria-label="Akhir ayat '+n+'">'+angkaArab(n)+'</span>';
 function warnaTajwid(teks){
   // Format API AlQuran Cloud: [h:1[ٱ] atau [l[ل] — kode, nomor opsional, lalu huruf di dalam kurung
   const WARNA={h:"#9333ea",s:"#9333ea",l:"#9333ea",f:"#9333ea",c:"#9333ea",
@@ -59,7 +62,7 @@ async function bukaSurah(no,keAyat){
        return '<div class="ayat'+(ditandai?" ayat-penanda":"")+'" id="ayat-'+a.numberInSurah+'"><span class="nomor">'+a.numberInSurah+'</span>'
        +(ditandai?'<span class="label-penanda">🔖 Terakhir dibaca</span>':"")
        +(window.ReligizzAkun&&ReligizzAkun.data().quran&&ReligizzAkun.data().quran.penanda&&ReligizzAkun.data().quran.penanda[arab.number+"_"+a.numberInSurah]?'<span class="label-penanda">📌 Penanda</span>':"")
-       +'<div class="arab">'+warnaTajwid(a.text)+'</div>'
+       +'<div class="arab">'+warnaTajwid(a.text)+' '+akhirAyat(a.numberInSurah)+'</div>'
        +'<div class="latin">'+esc(latin.ayahs[i].text)+'</div><div class="arti">'+esc(arti.ayahs[i].text)+'</div>'
        +'<div class="ayat-tools">'
        +'<button type="button" data-tool="audio" data-ayat="'+a.numberInSurah+'" title="Dengarkan ayat ini saja"><span class="audio-ikon">🔊</span><small>Audio</small></button>'
@@ -79,7 +82,7 @@ async function bukaSurah(no,keAyat){
     const judul=$("judulSurat");if(judul)judul.textContent="📖 "+arab.number+". "+surahAktif.nama;
     const info=$("infoSurat");if(info)info.textContent=surahAktif.artiNama+" · "+arab.numberOfAyahs+" ayat · "+(arab.revelationType==="Meccan"?"Makkiyah":"Madaniyah")+" · "+arab.name;
     paintNavSurat(arab.number);
-    if(keAyat){const el=$("ayat-"+keAyat);if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"center"}),150);}
+    if(keAyat){const el=$("ayat-"+keAyat);if(el)setTimeout(()=>gulirKeAyat(el),150);}
     else window.scrollTo({top:0});
   }catch(e){$("quranIsi").innerHTML='<p class="note">Gagal memuat surah, coba lagi.</p>';}
 }
@@ -154,13 +157,24 @@ function paintPemutar(){
   if(bar)bar.style.width=Math.round((putarSuratState.idx+1)/putarSuratState.total*100)+"%";
   if(stop)stop.disabled=false;
 }
+function gulirKeAyat(el){
+  // Berhenti tepat di atas angka bulat pojok kiri atas ayat (hijau saat
+  // dibaca): posisi angka itu pas di bawah header + pemutar sticky.
+  const nomor=el.querySelector(".nomor")||el;
+  const hdr=document.querySelector("header");
+  const pemutar=$("pemutarSurat");
+  let atas=(hdr?hdr.offsetHeight:0)+10;
+  if(pemutar&&getComputedStyle(pemutar).position==="sticky")atas+=pemutar.offsetHeight+10;
+  const y=window.scrollY+nomor.getBoundingClientRect().top-atas;
+  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+}
 function sorotAyatDiputar(idx,scroll){
   document.querySelectorAll(".ayat-diputar").forEach(el=>el.classList.remove("ayat-diputar"));
   if(idx==null||!surahAktif)return;
   const el=$("ayat-"+surahAktif.ayat[idx].no);
   if(!el)return;
   el.classList.add("ayat-diputar");
-  if(scroll)el.scrollIntoView({behavior:"smooth",block:"center"});
+  if(scroll)gulirKeAyat(el);
 }
 function hentikanPutarSurat(){
   if(audioAyat){audioAyat.onended=null;audioAyat.onerror=null;audioAyat.pause();}
@@ -236,8 +250,10 @@ function putarAudioAyat(a,btn){
   if(audioAyat){audioAyat.onended=null;audioAyat.onerror=null;audioAyat.pause();resetAudioBtn();}
   audioAyat=new Audio(urlAudioAyat(a));
   audioBtn=btn;btn.querySelector(".audio-ikon").textContent="⏸";
-  audioAyat.onended=resetAudioBtn;
-  audioAyat.onerror=()=>{resetAudioBtn();toastQuran("⚠️ Audio ayat gagal dimuat, coba lagi");};
+  const elAyat=$("ayat-"+a.no);
+  if(elAyat){document.querySelectorAll(".ayat-diputar").forEach(x=>x.classList.remove("ayat-diputar"));elAyat.classList.add("ayat-diputar");gulirKeAyat(elAyat);}
+  audioAyat.onended=()=>{resetAudioBtn();sorotAyatDiputar(null,false);};
+  audioAyat.onerror=()=>{resetAudioBtn();sorotAyatDiputar(null,false);toastQuran("⚠️ Audio ayat gagal dimuat, coba lagi");};
   audioAyat.play().catch(()=>{resetAudioBtn();toastQuran("⚠️ Audio ayat gagal diputar");});
 }
 /* pemutarSuratSelesai */

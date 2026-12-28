@@ -50,6 +50,8 @@ footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 .ayat.tanpa-latin-arti .latin,.ayat.tanpa-latin-arti .arti{display:none}
 .ayat-diputar{background:linear-gradient(135deg,#e7f6ec,#fff3cf);border:2px solid #1e7a46;box-shadow:0 8px 24px rgba(30,122,70,.18);padding-left:12px;padding-right:12px}
 .ayat-diputar .nomor{background:#1e7a46}
+.akhir-ayat{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:1.55em;height:1.55em;padding:0 .18em;margin:0 .12em;border:2px solid #b8860b;outline:1.5px solid #1e7a46;outline-offset:2px;border-radius:50%;background:radial-gradient(circle,#fff8e1 55%,#f3e3ae);color:#14532d;font-size:.52em;font-weight:800;line-height:1;direction:rtl}
+html[data-tema="gelap"] .akhir-ayat{background:radial-gradient(circle,#2e2712 55%,#14301f);color:#f3e3ae;border-color:#d4af37}
 #pemutarSurat{position:sticky;top:76px;z-index:55;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,253,245,.97);border:2px solid #1e7a46;border-radius:16px;padding:10px 12px;margin:12px 0 6px;box-shadow:0 10px 28px rgba(20,83,45,.22)}
 #pemutarSurat button{border:0;border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;font:inherit}
 #btnPutarSurat{background:#1e7a46;color:#fff}
@@ -171,7 +173,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
  statusBell();
 })();
 </script>
-<script src="quran-bersama.js?v=20261228b"></script>
+<script src="quran-bersama.js?v=20261228c"></script>
 <!-- menuBawahReligizz -->
 <style id="menuBawahCss">
 #menuBawah{display:none}

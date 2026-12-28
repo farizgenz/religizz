@@ -1,7 +1,8 @@
 /* HEADER BERSAMA RELIGIZZ — SATU SUMBER, SEMUA HALAMAN SAMA.
    Perintah permanen Fariz 2026-12-28: header + tombol semua halaman Religizz
    harus sama persis, termasuk halaman baru. Halaman baru WAJIB memuat file ini:
-   <script src="header-bersama.js?v=20261228" defer></script> sebelum </body>,
+   <script src="ikon.js?v=20261228a"></script> lalu
+   <script src="header-bersama.js?v=20261228d" defer></script> sebelum </body>,
    dengan struktur <header><div class="logo">…</div><nav></nav><div class="hdr-aksi"></div></header>
    File ini menormalkan nav, urutan tombol 🔔 🌙 👤 ⚙️ ✅ 🧭, dan menu bawah. */
 (function(){

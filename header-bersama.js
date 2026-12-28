@@ -1,9 +1,9 @@
 /* HEADER BERSAMA RELIGIZZ — SATU SUMBER, SEMUA HALAMAN SAMA.
    Perintah permanen Fariz 2026-12-28: header + tombol semua halaman Religizz
    harus sama persis, termasuk halaman baru. Halaman baru WAJIB memuat file ini:
-   <script src="ikon.js?v=20261228b"></script>,
-   <script src="akun-bersama.js?v=20261228e"></script>, lalu
-   <script src="header-bersama.js?v=20261228n" defer></script> sebelum </body>,
+   <script src="ikon.js?v=20261228audit1"></script>,
+   <script src="akun-bersama.js?v=20261228audit1"></script>, lalu
+   <script src="header-bersama.js?v=20261228audit1" defer></script> sebelum </body>,
    dengan struktur <header><div class="logo"><a href="./">…</a></div><nav></nav><div class="hdr-aksi"></div></header>
    Navigasi (kesepakatan Fariz 2026-12-28): logo klik = Beranda; header HP
    🔔 🌙 👤 (tema di antara Notifikasi dan Akun; Kiblat hanya di tombol
@@ -73,12 +73,13 @@ siap(function(){
     "body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}"+
     "input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}"+
     "img{-webkit-user-drag:none}"+
+    "header{position:sticky;top:0;z-index:60}"+
     "header .hdr-aksi{display:flex;gap:8px;align-items:center;margin-left:6px;flex:none}"+
     "header .hdr-aksi button{width:44px;height:44px;border-radius:50%;border:1.5px solid #e8c96a;background:#fff;font-size:1.25rem;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}"+
     "header .hdr-aksi button.aktif{background:linear-gradient(135deg,#d4a017,#b8860b);border-color:#b8860b}"+
     "#btnAgendaHdr,#btnKiblatHdr{display:none!important;background:transparent!important;box-shadow:none!important}"+
     "#btnHamburger{display:none!important}"+
-    "@media(min-width:761px){header{position:relative}header nav{display:none!important}header .hdr-aksi{margin-left:auto!important}"+
+    "@media(min-width:761px){header{position:sticky;top:0;z-index:60}header nav{display:none!important}header .hdr-aksi{margin-left:auto!important}"+
     "#btnMenuDesktop{display:inline-flex!important}"+
     "#panelMenuDesktop{position:absolute;top:calc(100% + 10px);right:14px;z-index:120;min-width:250px;background:rgba(255,253,245,.98);border:1.5px solid #e8c96a;border-radius:18px;box-shadow:0 18px 40px rgba(20,83,45,.28);padding:10px;display:none;flex-direction:column;gap:2px}"+
     "#panelMenuDesktop.buka{display:flex!important}"+
@@ -155,6 +156,7 @@ siap(function(){
     else{panelMenu.classList.add("buka");btnMenu.setAttribute("aria-expanded","true");}
   };
   document.addEventListener("click",function(e){if(panelMenu.classList.contains("buka")&&!panelMenu.contains(e.target))tutupMenu();});
+  panelMenu.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("a"))tutupMenu();});
   document.addEventListener("keydown",function(e){if(e.key==="Escape")tutupMenu();});
   /* Fungsi tombol di halaman tanpa panel: ke Beranda + buka panelnya */
   function ke(url){location.href=url;}
@@ -164,6 +166,29 @@ siap(function(){
   var ag=document.getElementById("btnAgendaHdr"),kb=document.getElementById("btnKiblatHdr");
   ag.onclick=function(){ke("agenda.html");};
   kb.onclick=function(){if(typeof window.bukaFitur==="function")window.bukaFitur("kiblat");else ke("./?fitur=kiblat");};
+  /* Notifikasi: SATU handler di sini untuk semua halaman (audit
+     2026-12-28: masjid $ tak terdefinisi & makkah tanpa handler).
+     Di Beranda klik tombol hero; di luar Beranda minta izin lalu
+     redirect ./?notif=1 supaya push didaftarkan di Beranda. */
+  var bell=document.getElementById("btnNotifHdr");
+  function statusBell(){
+    var on=("Notification" in window)&&Notification.permission==="granted";
+    bell.classList.toggle("aktif",on);
+    bell.title=on?"Notifikasi adzan & artikel baru: AKTIF \u2713":"Klik untuk mengaktifkan notifikasi adzan & artikel baru";
+  }
+  bell.onclick=function(){
+    var hero=document.getElementById("btnNotif");
+    if(hero){hero.click();setTimeout(statusBell,600);setTimeout(statusBell,2000);return;}
+    if(!("Notification" in window)){alert("Browser ini tidak mendukung notifikasi. Buka Religizz di Chrome Android atau dari ikon Layar Utama, lalu ketuk tombol notifikasi di beranda.");return;}
+    if(Notification.permission==="granted"){location.href="./?notif=1";return;}
+    if(Notification.permission==="denied"){alert("Izin notifikasi ditolak browser. Aktifkan manual: ketuk ikon gembok/info di address bar \u2192 Izin situs \u2192 Notifikasi \u2192 Izinkan, lalu ketuk tombol notifikasi lagi.");return;}
+    Notification.requestPermission().then(function(p){
+      statusBell();
+      if(p==="granted")location.href="./?notif=1";
+      else alert("Izin notifikasi belum diberikan. Ketuk tombol notifikasi lagi lalu pilih Izinkan.");
+    }).catch(function(){alert("Izin notifikasi belum bisa diminta di browser ini. Buka Religizz di Chrome lalu ketuk tombol notifikasi di beranda.");});
+  };
+  statusBell();
   /* Tema: di header semua halaman, di antara Notifikasi dan Akun */
   var tm=document.getElementById("btnTema");
   function ikonTema(){tm.textContent=document.documentElement.dataset.tema==="gelap"?"☀️":"🌙";}
@@ -235,6 +260,8 @@ siap(function(){
 window.ReligizzBagikan=function(opsi){
   opsi=opsi||{};
   var judul=opsi.judul||"Religizz",teks=opsi.teks||"",url=opsi.url||location.href;
+  function escBagikan(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
   var toast=typeof opsi.toast==="function"?opsi.toast:function(){};
   var lama=document.getElementById("menuBagikan");if(lama)lama.remove();
   var ov=document.createElement("div");ov.id="menuBagikan";
@@ -243,7 +270,7 @@ window.ReligizzBagikan=function(opsi){
   ov.innerHTML='<div style="background:#fffaf0;color:#3f3413;border-radius:22px;max-width:440px;width:100%;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.4)">'
     +'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h3 style="margin:0;color:#8a6508">📤 Bagikan</h3>'
     +'<button type="button" id="mbX" aria-label="Tutup" style="width:36px;height:36px;flex:none;border:0;border-radius:50%;background:#dc2626;color:#fff;font-weight:800;cursor:pointer">✕</button></div>'
-    +'<p style="margin:8px 0 2px;font-weight:700">'+judul.replace(/</g,"&lt;")+'</p>'
+    +'<p style="margin:8px 0 2px;font-weight:700">'+escBagikan(judul)+'</p>'
     +'<div id="mbIsi">'
     +'<button type="button" id="mbTeks" style="'+btn+'">📤 Bagikan teks</button>'
     +'<button type="button" id="mbWa" style="'+btn+'">💬 WhatsApp</button>'
@@ -257,7 +284,8 @@ window.ReligizzBagikan=function(opsi){
   function salin(selesai){
     function cadangan(){
       var ta=document.createElement("textarea");ta.value=teks+"\n"+url;document.body.appendChild(ta);ta.select();
-      try{document.execCommand("copy");selesai();}catch(e){toast("Gagal menyalin, coba lagi");}
+      var ok=false;try{ok=document.execCommand("copy");}catch(e){}
+      if(ok)selesai();else toast("Gagal menyalin, coba lagi");
       ta.remove();
     }
     if(navigator.clipboard&&navigator.clipboard.writeText)
@@ -275,8 +303,9 @@ window.ReligizzBagikan=function(opsi){
     }
   };
   ov.querySelector("#mbWa").onclick=function(){
-    window.open("https://wa.me/?text="+encodeURIComponent(teks+"\n"+url),"_blank");
-    tutup();
+    var urlWa="https://wa.me/?text="+encodeURIComponent(teks+"\n"+url);
+    var jendela=window.open(urlWa,"_blank");
+    if(jendela)tutup();else location.href=urlWa;
   };
   ov.querySelector("#mbSalin").onclick=function(){
     salin(function(){tutup();toast("📋 Teks tersalin ✓");});

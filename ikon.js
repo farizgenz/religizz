@@ -4,7 +4,7 @@
    (emerald/gold), ukuran seragam, sejajar simetris. File ini mengganti
    emoji ikon di teks halaman (termasuk konten dinamis/panel) menjadi SVG.
    Halaman baru WAJIB memuat file ini sebelum akun-bersama.js/header-bersama.js:
-   <script src="ikon.js?v=20261228b"></script>
+   <script src="ikon.js?v=20261228audit1"></script>
    Emoji yang memang isi konten dan ingin dipertahankan: beri atribut
    data-ikon-emoji pada elemen pembungkusnya. */
 (function(){
@@ -100,6 +100,7 @@ type:'<path d="M5 6V4.5h14V6M12 4.5v15M9.5 19.5h5"/>',
 road:'<path d="M6 21 10 3M18 21 14 3M12 18.5v-2.5M12 13v-2.5M12 7.5V5"/>',
 bag:'<path d="M5.5 8h13l-1 12.5h-11Z"/><path d="M9 10.5V6.5a3 3 0 0 1 6 0v4"/>',
 wind:'<path d="M3.5 8.5h9a2.8 2.8 0 1 0-2.8-2.8M2.5 12.5h13.5a2.8 2.8 0 1 1-2.8 2.8M4 16.5h6"/>',
+whatsapp:'<path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z"/><path d="M9.2 8.4c.1-.5.4-.7.8-.7h.6c.2 0 .5.1.6.5l.3 1.2c0 .3 0 .5-.2.7l-.5.6a6.9 6.9 0 0 0 2.9 2.9l.6-.5c.2-.2.4-.2.7-.2l1.2.3c.4.1.6.4.6.6v.6c0 .4-.3.7-.8.8-2.9.8-7.4-3.6-6.8-6.8Z"/>',
 message:'<path d="M20 4.5H4v11h4.5V20L13 15.5h7Z"/><path d="M8 9h8M8 12h5"/>',
 megaphone:'<path d="m3.5 11 14-5.5v13L3.5 13Z"/><path d="M7 13.2V18a2 2 0 0 0 4 0v-3.6"/>',
 mirror:'<rect x="6" y="3" width="12" height="15" rx="6"/><path d="M12 18v3M9 21h6M9.5 9.5 13 6"/>',
@@ -132,7 +133,7 @@ var MAP={
 "🎧":"headphones","🧎":"kneeling","🧍":"standing","🚶":"walking","📳":"vibrate","📱":"phone","🥛":"cup","🚿":"shower","🚗":"car",
 "📣":"megaphone","🪞":"mirror","👕":"shirt","⚡":"zap","🤒":"thermo","💐":"flower","💰":"wallet","🧾":"receipt","💛":"heart",
 "❤️":"heart","❤":"heart","✨":"sparkles","🎉":"sparkles","🌍":"globe","🌿":"leaf","🔥":"flame","🛣️":"road","🛍️":"bag","🛍":"bag",
-"🤧":"wind","🥱":"moon","💭":"message","💍":"ring","🐄":"leaf","⚰️":"moon","✂️":"scissors","✂":"scissors","🔤":"type",
+"🤧":"wind","🥱":"moon","💭":"message","💬":"whatsapp","💍":"ring","🐄":"leaf","⚰️":"moon","✂️":"scissors","✂":"scissors","🔤":"type",
 "🔄":"refresh","📺":"tv","🏛️":"landmark","🏛":"landmark","🖼️":"image","🖼":"image","📧":"mail","😔":"frown","→":"arrowR",
 "←":"arrowL","⌄":"chevron","⎋":"logout","↕️":"refresh","＋":"plus","➕":"plus","ℹ️":"info","📥":"download"
 };

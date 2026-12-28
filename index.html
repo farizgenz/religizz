@@ -1066,10 +1066,9 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 <nav id="menuBawah" aria-label="Menu bawah Religizz">
 <a href="quran.html" data-bawah="quran"><span class="mb-ikon">📖</span>Quran</a>
 <a href="sholat.html?v=20261226c" data-bawah="sholat"><span class="mb-ikon">🧎</span>Sholat</a>
-<a href="masjid.html" data-bawah="masjid"><span class="mb-ikon">🕌</span>Masjid</a>
-<a href="makkah-madinah.html" data-bawah="makkah"><span class="mb-ikon">🕋</span>Makkah</a>
 <a href="doa.html" data-bawah="doa"><span class="mb-ikon">🤲</span>Doa</a>
 <a href="./?fitur=agenda" data-bawah="agenda"><span class="mb-ikon">✅</span>Agenda</a>
+<a href="./?pengaturan=1" data-bawah="pengaturan"><span class="mb-ikon">⚙️</span>Pengaturan</a>
 </nav>
 <script id="menuBawahJs">
 (function(){
@@ -1089,6 +1088,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
       var k=a.dataset.bawah;
       if(k==="sholat"||k==="doa"||k==="masjid"||k==="makkah"||k==="quran")return;
       e.preventDefault();
+      if(k==="pengaturan"){var bp=document.getElementById("btnPengaturan");if(bp)bp.click();return;}
       bukaFitur(k);
     });
   });
@@ -1100,7 +1100,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 </script>
 <!-- headerSeragam -->
 <script src="ikon.js?v=20261228b"></script>
-<script src="akun-bersama.js?v=20261228d"></script>
+<script src="akun-bersama.js?v=20261228e"></script>
 <script src="font-arab.js?v=20261228b"></script>
-<script src="header-bersama.js?v=20261228h"></script>
+<script src="header-bersama.js?v=20261228i"></script>
 </body></html>

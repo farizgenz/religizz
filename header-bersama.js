@@ -2,13 +2,14 @@
    Perintah permanen Fariz 2026-12-28: header + tombol semua halaman Religizz
    harus sama persis, termasuk halaman baru. Halaman baru WAJIB memuat file ini:
    <script src="ikon.js?v=20261228b"></script>,
-   <script src="akun-bersama.js?v=20261228c"></script>, lalu
-   <script src="header-bersama.js?v=20261228h" defer></script> sebelum </body>,
+   <script src="akun-bersama.js?v=20261228e"></script>, lalu
+   <script src="header-bersama.js?v=20261228i" defer></script> sebelum </body>,
    dengan struktur <header><div class="logo"><a href="./">…</a></div><nav></nav><div class="hdr-aksi"></div></header>
    Navigasi (kesepakatan Fariz 2026-12-28): logo klik = Beranda; header HP
-   🔔 🌙 👤 (tema di antara Notifikasi dan Akun, Pengaturan di panel
-   Akun; Kiblat hanya di tombol mengambang); desktop nav + 🔔 🌙 👤 ⚙️;
-   menu bawah HP: Quran, Sholat, Doa, Agenda (tanpa Beranda; Masjid &
+   🔔 🌙 👤 (tema di antara Notifikasi dan Akun; Kiblat hanya di tombol
+   mengambang); desktop nav + 🔔 🌙 👤 ⚙️;
+   menu bawah HP: Quran, Sholat, Doa, Agenda, Pengaturan (Pengaturan Adzan
+   sebelah Agenda, bukan di popup Akun; tanpa Beranda; Masjid &
    Makkah hanya di tombol mengambang); di atas menu bawah kanan ada SATU
    tombol mengambang bulat; klik mengembang Kiblat, Masjid, Makkah, Doa,
    klik lagi menutup (Fariz 2026-12-28). File ini juga menyediakan
@@ -21,7 +22,8 @@ var NAV=[["./#adzan","🕐 Jadwal Adzan",""],["./#agendaAdmin","🗓️ Agenda",
 ["https://farizgenz.github.io/farizgenz/","🏠 farizgenz",""]];
 var BAWAH=[["quran.html","quran","📖","Quran"],
 ["sholat.html?v=20261226c","sholat","🧎","Sholat"],["doa.html","doa","🤲","Doa"],
-["./?fitur=agenda","agenda","✅","Agenda"]];
+["./?fitur=agenda","agenda","✅","Agenda"],
+["./?pengaturan=1","pengaturan","⚙️","Pengaturan"]];
 var TOMBOL=[["btnNotifHdr","🔔","Notifikasi adzan dan artikel baru","Notifikasi adzan & artikel baru"],
 ["btnTema","🌙","Mode gelap / terang","Mode gelap / terang"],
 ["btnAkun","👤","Akun Religizz","Akun Religizz"],
@@ -140,8 +142,13 @@ siap(function(){
     var aktif=path.indexOf("makkah-madinah.html")>-1?"makkah":path.indexOf("masjid.html")>-1?"masjid":
       path.indexOf("sholat.html")>-1?"sholat":path.indexOf("doa.html")>-1?"doa":
       (path.indexOf("quran.html")>-1||path.indexOf("surat.html")>-1)?"quran":
-      (new URLSearchParams(location.search).get("fitur")==="agenda"?"agenda":"");
+      (new URLSearchParams(location.search).get("pengaturan")==="1"?"pengaturan":
+      new URLSearchParams(location.search).get("fitur")==="agenda"?"agenda":"");
     bawah.querySelectorAll("a").forEach(function(a){a.classList.toggle("aktif",a.dataset.bawah===aktif);});
+    var bpBawah=bawah.querySelector('[data-bawah="pengaturan"]');
+    if(bpBawah)bpBawah.onclick=function(e){
+      if(document.getElementById("panelPengaturan")){e.preventDefault();pg.click();}
+    };
   }
   /* Tiba dari halaman lain: buka panel Akun/Pengaturan */
   var q=new URLSearchParams(location.search);

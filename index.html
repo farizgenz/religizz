@@ -860,7 +860,8 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
         +(pg.terakhirAlarmMasuk?(" · alarm terakhir masuk "+pg.terakhirAlarmMasuk):"")
         +(pg.terakhirKlaim?(" · klaim terakhir "+pg.terakhirKlaim):"")
         +(pg.terakhirKlaimDitolak?(" · klaim ditolak "+pg.terakhirKlaimDitolak):"")
-        +(pg.terakhirSuaraMulai?(" · suara terakhir mulai "+pg.terakhirSuaraMulai):"");
+        +(pg.terakhirSuaraMulai?(" · suara terakhir mulai "+pg.terakhirSuaraMulai):"")
+        +(pg.terakhirJalurAdzan?(" · jalur bunyi terakhir "+pg.terakhirJalurAdzan):"");
       document.getElementById("pgIzinAlarm").hidden=!!pg.alarmTepat;
       document.getElementById("pgIzinBaterai").hidden=!!pg.bebasBaterai;
       document.getElementById("pgIzinNotif").hidden=pg.izinNotif!==false;
@@ -958,7 +959,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 </div></div>
 <script>
 (function(){
-  var VERSI_APK="4.3";
+  var VERSI_APK="4.4";
   /* Panjang tiap chunk base64 APK versi ini — update bersama
      VERSI_APK dan file religizz-apk-*.txt. Chunk gagal / tak utuh
      = unduhan dibatalkan, jangan sampai APK rusak terunduh. */

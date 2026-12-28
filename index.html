@@ -152,6 +152,7 @@ html.wv section{content-visibility:visible!important}
 <div class="hdr-aksi">
 <button id="btnNotifHdr" type="button" aria-label="Notifikasi adzan dan artikel baru" title="Notifikasi adzan &amp; artikel baru">🔔</button>
 <button id="btnTema" type="button" aria-label="Mode gelap / terang" title="Mode gelap / terang">🌙</button>
+<button id="btnAkun" type="button" aria-label="Akun Religizz" title="Akun Religizz">👤</button>
 <button id="btnPengaturan" type="button" aria-label="Pengaturan adzan" title="Pengaturan adzan">⚙️</button>
 </div></header>
 <div class="hero">
@@ -263,6 +264,7 @@ html.wv section{content-visibility:visible!important}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -296,7 +298,11 @@ function paintKiblat(){
   }
   if(detail)detail.textContent=teks.join(" · ");
 }
-function kirimLokasiKeApk(){try{if(window.ReligizzAndroid&&window.ReligizzAndroid.simpanLokasi)window.ReligizzAndroid.simpanLokasi(lat,lon,namaLokasi);}catch(e){}}
+function kirimLokasiKeApk(){try{if(window.ReligizzAndroid&&window.ReligizzAndroid.simpanLokasi)window.ReligizzAndroid.simpanLokasi(lat,lon,namaLokasi);}catch(e){}
+ try{if(window.akunSimpanLokasi)window.akunSimpanLokasi(lat,lon,namaLokasi);}catch(e){}}
+window.terapkanLokasiAkun=function(la,lo,nama){lat=la;lon=lo;if(nama)namaLokasi=nama;
+ try{if(window.ReligizzAndroid&&window.ReligizzAndroid.simpanLokasi)window.ReligizzAndroid.simpanLokasi(lat,lon,namaLokasi);}catch(e){}
+ qiblaDeg=bearing(lat,lon,21.4225,39.8262);paintKiblat();muatJadwal();};
 function ambilLokasiPresisi(berhasil,gagal){
   if(!navigator.geolocation){if(gagal)gagal();return;}
   navigator.geolocation.getCurrentPosition(p=>{
@@ -392,9 +398,10 @@ function tglISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,
 let agendaTgl=tglISO(new Date()),sholatData=null,sholatRef=null,dbSholat=null;
 function barisAgenda(k,nama,jam,data){
   const st=data&&data[k]&&data[k].status;
+  const klik=window.__uid?' data-kunci="'+k+'" title="Ketuk untuk mengubah status" style="cursor:pointer"':'';
   const chip=st&&LABEL_STATUS[st]
-    ?'<span class="status-sholat '+st+'">'+LABEL_STATUS[st]+'</span>'
-    :'<span class="status-sholat kosong">— Belum diisi</span>';
+    ?'<span class="status-sholat '+st+'"'+klik+'>'+LABEL_STATUS[st]+'</span>'
+    :'<span class="status-sholat kosong"'+klik+'>— Belum diisi</span>';
   return '<div class="agenda-item"><span class="nama">'+nama+(jam?' <span class="note">'+jam+'</span>':"")+'</span>'+chip+'</div>';
 }
 function ringkasSholat(keys,data){
@@ -415,13 +422,15 @@ function paintAgenda(){
     +'<h3 style="color:#1e7a46;margin:18px 0 6px">Sholat Sunnah</h3>'
     +SUNNAH.map(([k,nama])=>barisAgenda(k,nama,"",data)).join("");
   $("agendaRingkas").textContent="Wajib "+ringkasSholat(WAJIB,data)+" · Sunnah "+ringkasSholat(SUNNAH.map(x=>x[0]),data)
-    +(sholatData?"":" — admin belum mengisi tanggal ini.");
+    +(window.__uid?" · agenda pribadimu, ketuk status untuk mengubahnya."
+      :(sholatData?"":" — admin belum mengisi tanggal ini."));
 }
 function dengarSholat(){
   if(!dbSholat)return;
   if(sholatRef)sholatRef.off();
   sholatData=null;paintAgenda();
-  sholatRef=dbSholat.ref("religizzSite/sholat/"+agendaTgl);
+  sholatRef=dbSholat.ref(window.__uid?("users/"+window.__uid+"/sholat/"+agendaTgl)
+    :("religizzSite/sholat/"+agendaTgl));
   sholatRef.on("value",snap=>{sholatData=snap.val();paintAgenda();},
     ()=>{$("agendaList").innerHTML='<p class="note">Agenda sholat belum bisa dimuat.</p>';});
 }
@@ -433,6 +442,14 @@ $("agendaTanggalPilih").onchange=e=>{if(e.target.value){agendaTgl=e.target.value
 $("agendaPrev").onclick=()=>geserAgenda(-1);
 $("agendaNext").onclick=()=>geserAgenda(1);
 $("agendaHariIni").onclick=()=>{agendaTgl=tglISO(new Date());dengarSholat();paintAgenda();};
+$("agendaList").addEventListener("click",e=>{
+  const el=e.target.closest("[data-kunci]");if(!el||!window.__uid||!dbSholat)return;
+  const k=el.dataset.kunci,skrg=sholatData&&sholatData[k]&&sholatData[k].status;
+  const urutan=["berjamaah","sendiri","tidak",null];
+  const berikut=urutan[(urutan.indexOf(skrg||null)+1)%urutan.length];
+  const ref=dbSholat.ref("users/"+window.__uid+"/sholat/"+agendaTgl+"/"+k);
+  if(berikut)ref.set({status:berikut,updatedAt:Date.now()});else ref.remove();
+});
 // Suara + getar adzan
 let audioCtx=null,getarTimer=null,suaraTimer=null,adzanTerakhir="";
 function bunyiSekali(){
@@ -457,17 +474,26 @@ function notifSistem(judul,isi){
   else{try{new Notification("🕌 Religizz",{body:isi||judul});}catch(e){}}
 }
 window.notifSistem=notifSistem;
-let audioAdzan=null,audioAdzanSiap=null,alarmGenerasi=0;
+let audioAdzan=null,audioAdzanSiap=null,alarmGenerasi=0,audioAdzanVarian="";
+function pilihanSuaraAdzan(){
+  try{const v=localStorage.getItem("religizzSuaraAdzan");
+    if(v==="klasik"||v==="makkah"||v==="madinah")return v;}catch(e){}
+  return "bawaan";
+}
 // File adzan BERSIH yang sama persis dengan APK v2.7. Rekaman asal a9.mp3
 // kanal kiri-kanannya terbalik fase (korelasi -0,93): di speaker HP suara
 // utama saling meniadakan dan tinggal gemanya. Versi ini sudah diperbaiki
 // fasenya + mono, disimpan base64 3 bagian di repo Religizz sendiri.
 function siapkanAudioAdzan(){
-  if(audioAdzanSiap)return audioAdzanSiap;
+  const varian=pilihanSuaraAdzan();
+  if(audioAdzanSiap&&audioAdzanVarian===varian)return audioAdzanSiap;
+  audioAdzanVarian=varian;
+  const berkas=varian==="bawaan"?["adzan-bersih-00","adzan-bersih-01","adzan-bersih-02"]
+    :[0,1,2,3].map(i=>"adzan-"+varian+"-0"+i);
   audioAdzanSiap=(async()=>{
     let b64="";
-    for(let i=0;i<3;i++){
-      const r=await fetch("adzan-bersih-0"+i+".txt?v=2.7",{cache:"force-cache"});
+    for(const nama of berkas){
+      const r=await fetch(nama+".txt?v=3.3",{cache:"force-cache"});
       if(!r.ok)throw new Error("adzan "+r.status);
       b64+=(await r.text()).trim();
     }
@@ -1231,6 +1257,9 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 <div class="pg-baris"><span class="pg-label">🔕 Senyap otomatis<span class="pg-ket">HP masuk mode Jangan Ganggu saat adzan, pulih sendiri 20 menit kemudian. Perlu izin akses Jangan Ganggu.</span></span><input type="checkbox" id="pgSenyap"></div>
 <div class="pg-baris"><span class="pg-label">🔊 Suara adzan<span class="pg-ket">Penuh, singkat 45 detik, atau tanpa suara (layar + getar saja).</span></span>
 <select id="pgSuara"><option value="penuh">Adzan penuh</option><option value="singkat">Adzan singkat</option><option value="tanpa">Tanpa suara</option></select></div>
+<div class="pg-baris"><span class="pg-label">🕌 Pilihan suara adzan<span class="pg-ket">Bawaan syahdu, Klasik, Makkah (Masjidil Haram), atau Madinah (Masjid Nabawi). Berlaku untuk alarm, tes, dan web.</span></span>
+<select id="pgSuaraAdzan"><option value="bawaan">Bawaan</option><option value="klasik">Klasik</option><option value="makkah">Makkah</option><option value="madinah">Madinah</option></select></div>
+<p style="margin:10px 0 0;font-size:.75rem;opacity:.75;line-height:1.5">Sumber suara: Klasik “Beautiful adhan” oleh Adam-synagda (CC0); Makkah oleh 3omar Faruq, CC BY 3.0; Madinah oleh ejaz215, CC BY 3.0 — via Wikimedia Commons, dimono-kan &amp; dinormalisasi.</p>
 <button type="button" id="pgIzinSenyap" hidden style="width:100%;margin-top:14px;padding:12px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer">Izinkan Mode Senyap (Jangan Ganggu)</button>
 <p style="margin:16px 0 0;font-size:.85rem;opacity:.88;line-height:1.55">📱 <b>Widget layar utama:</b> tekan lama layar utama HP → Widget → Religizz. Isinya sholat berikutnya, jam, dan hitung mundurnya.</p>
 <p style="margin:8px 0 0;font-size:.85rem;opacity:.88;line-height:1.55">⬆️ Update aplikasi sekarang terunduh otomatis di latar — kamu hanya diminta memasang sekali saat siap, tanpa pop-up tiap masuk.</p>
@@ -1239,46 +1268,289 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 (function(){
   var panel=document.getElementById("panelPengaturan");
   var diApk=!!(window.ReligizzAndroid&&window.ReligizzAndroid.ambilPengaturan);
-  function baca(){
+  var pgAkun=null;
+  function bacaNative(){
     if(!diApk)return null;
     try{return JSON.parse(window.ReligizzAndroid.ambilPengaturan());}catch(e){return null;}
   }
   function tampil(pg){
     var status=document.getElementById("pgStatus");
     var kontrol=["pgGetar","pgPengingat","pgSenyap","pgSuara"];
-    if(!pg){
-      status.textContent="Pengaturan ini berlaku di aplikasi Religizz (APK). Buka Religizz dari aplikasinya untuk mengubahnya.";
-      kontrol.forEach(function(id){document.getElementById(id).disabled=true;});
-      return;
-    }
-    status.textContent="Tersimpan di HP ini dan berlaku untuk adzan offline maupun notifikasi server.";
-    kontrol.forEach(function(id){document.getElementById(id).disabled=false;});
+    var bisa=diApk||!!window.__uid;
+    if(!pg)pg=bacaNative()||pgAkun;
+    if(!pg)pg={getar:true,pengingatMenit:10,senyapOtomatis:false,suara:"penuh",
+      suaraAdzan:localStorage.getItem("religizzSuaraAdzan")||"bawaan"};
+    status.textContent=diApk
+      ?(window.__uid?"Tersimpan di HP ini dan tersinkron ke akunmu — HP lain dengan akun yang sama ikut sama."
+        :"Tersimpan di HP ini. Masuk akun (👤) supaya pengaturan ini sama di semua HP.")
+      :(window.__uid?"Tersimpan ke akunmu dan berlaku saat kamu membuka aplikasi Religizz."
+        :"Pilihan suara berlaku di web ini. Masuk akun (👤) supaya semua pengaturan tersinkron antar HP.");
+    kontrol.forEach(function(id){document.getElementById(id).disabled=!bisa;});
+    document.getElementById("pgSuaraAdzan").disabled=false;
     document.getElementById("pgGetar").checked=!!pg.getar;
     document.getElementById("pgPengingat").value=String(pg.pengingatMenit||0);
     document.getElementById("pgSenyap").checked=!!pg.senyapOtomatis;
     document.getElementById("pgSuara").value=pg.suara||"penuh";
-    document.getElementById("pgIzinSenyap").hidden=!(pg.senyapOtomatis&&!pg.izinSenyap);
+    document.getElementById("pgSuaraAdzan").value=pg.suaraAdzan||
+      localStorage.getItem("religizzSuaraAdzan")||"bawaan";
+    document.getElementById("pgIzinSenyap").hidden=!(diApk&&pg.senyapOtomatis&&pg.izinSenyap===false);
   }
+  window.segarkanPanelPengaturan=function(pg){
+    if(pg)pgAkun=pg;
+    if(!panel.hidden)tampil(pg);
+  };
   function simpan(){
-    if(!diApk)return;
-    try{
-      var hasil=window.ReligizzAndroid.simpanPengaturan(
-        document.getElementById("pgGetar").checked,
-        parseInt(document.getElementById("pgPengingat").value,10)||0,
-        document.getElementById("pgSenyap").checked,
-        document.getElementById("pgSuara").value);
-      tampil(JSON.parse(hasil));
-    }catch(e){}
+    var pg={
+      getar:document.getElementById("pgGetar").checked,
+      pengingatMenit:parseInt(document.getElementById("pgPengingat").value,10)||0,
+      senyapOtomatis:document.getElementById("pgSenyap").checked,
+      suara:document.getElementById("pgSuara").value,
+      suaraAdzan:document.getElementById("pgSuaraAdzan").value};
+    try{localStorage.setItem("religizzSuaraAdzan",pg.suaraAdzan);}catch(e){}
+    if(diApk){
+      try{
+        var hasil=window.ReligizzAndroid.simpanPengaturan(
+          pg.getar,pg.pengingatMenit,pg.senyapOtomatis,pg.suara,pg.suaraAdzan);
+        pg=JSON.parse(hasil);
+      }catch(e){
+        try{window.ReligizzAndroid.simpanPengaturan(
+          pg.getar,pg.pengingatMenit,pg.senyapOtomatis,pg.suara);}catch(e2){}
+      }
+    }
+    pgAkun=pg;
+    if(window.akunSimpanPengaturan)window.akunSimpanPengaturan(pg);
+    tampil(pg);
   }
-  ["pgGetar","pgPengingat","pgSenyap","pgSuara"].forEach(function(id){
+  ["pgGetar","pgPengingat","pgSenyap","pgSuara","pgSuaraAdzan"].forEach(function(id){
     document.getElementById(id).addEventListener("change",simpan);
   });
   document.getElementById("pgIzinSenyap").onclick=function(){
     try{window.ReligizzAndroid.mintaIzinSenyap();}catch(e){}
   };
-  document.getElementById("btnPengaturan").onclick=function(){tampil(baca());panel.hidden=false;};
+  document.getElementById("btnPengaturan").onclick=function(){tampil(null);panel.hidden=false;};
   document.getElementById("pgTutup").onclick=function(){panel.hidden=true;};
   panel.addEventListener("click",function(e){if(e.target===panel)panel.hidden=true;});
+})();
+</script>
+<!-- Akun pengguna Religizz: pengaturan, agenda sholat pribadi, dan lokasi
+     tersinkron antar HP lewat users/{uid} (hanya pemilik yang bisa akses). -->
+<div id="panelAkun" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:101;display:flex;align-items:center;justify-content:center;padding:18px">
+<style>#panelAkun[hidden]{display:none!important}
+#panelAkun .ak-input{width:100%;box-sizing:border-box;padding:12px 64px 12px 14px;border-radius:12px;border:1.5px solid #c9a227;background:#06231a;color:#fff;font-size:1rem}
+#panelAkun .ak-bungkus{position:relative;margin-bottom:12px}
+#panelAkun .ak-ikon{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#f6d365;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.95rem;padding:0}
+#panelAkun .ak-tombol{width:100%;padding:13px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;cursor:pointer;font-size:1rem}
+#panelAkun .ak-tombol2{width:100%;padding:12px;border:1.5px solid #c9a227;border-radius:999px;background:transparent;color:#fff;font-weight:700;cursor:pointer;margin-top:10px}
+#panelAkun a{color:#f6d365}
+</style>
+<div style="background:linear-gradient(160deg,#06231a,#0b3d2e);color:#fff;border:1.5px solid #c9a227;border-radius:24px;padding:22px;max-width:400px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.5);position:relative;max-height:88vh;overflow:auto">
+<button type="button" id="akTutup" aria-label="Tutup akun" style="position:absolute;top:12px;right:12px;width:36px;height:36px;border:1.5px solid #c9a227;border-radius:50%;background:transparent;color:#f6d365;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer">✕</button>
+<h3 style="margin:0 44px 4px 0;color:#f6d365">👤 Akun Religizz</h3>
+<div id="akBelum">
+<p style="margin:0 0 14px;opacity:.9;font-size:.9rem;line-height:1.55">Masuk supaya pengaturan adzan, agenda sholat pribadi, dan lokasimu sama di semua HP. Tiap akun datanya terpisah dan hanya bisa dibuka pemiliknya.</p>
+<div class="ak-bungkus"><input class="ak-input" id="akEmail" type="email" autocomplete="email" placeholder="Email" style="padding-right:44px">
+<button type="button" class="ak-ikon" id="akEmailX" aria-label="Hapus email" style="right:6px" hidden>✕</button></div>
+<div class="ak-bungkus"><input class="ak-input" id="akPassword" type="password" autocomplete="current-password" placeholder="Password">
+<button type="button" class="ak-ikon" id="akPasswordX" aria-label="Hapus password" style="right:38px" hidden>✕</button>
+<button type="button" class="ak-ikon" id="akPasswordMata" aria-label="Lihat password" style="right:6px">👁️</button></div>
+<button type="button" class="ak-tombol" id="akMasuk">Masuk</button>
+<button type="button" class="ak-tombol2" id="akDaftar">Daftar Akun Baru</button>
+<button type="button" class="ak-tombol2" id="akGoogle">Masuk dengan Google</button>
+<p style="margin:12px 0 0;text-align:center;font-size:.88rem"><a href="#" id="akLupa">Lupa password / akun Google belum punya password?</a></p>
+</div>
+<div id="akSudah" hidden>
+<p style="margin:0 0 6px;opacity:.9;font-size:.92rem;line-height:1.55">Masuk sebagai<br><b id="akEmailSaya" style="color:#f6d365"></b></p>
+<p style="margin:0 0 14px;opacity:.88;font-size:.88rem;line-height:1.55">✅ Pengaturan adzan, agenda sholat pribadi, dan lokasi tersinkron ke akun ini. Login akun yang sama di HP lain, semuanya langsung sama.</p>
+<button type="button" class="ak-tombol2" id="akKeluar" style="margin-top:0">🚪 Keluar</button>
+</div>
+<p id="akStatus" style="margin:14px 0 0;font-size:.88rem;line-height:1.55;color:#f6d365"></p>
+</div></div>
+<script id="akunReligizzJs">
+(function(){
+  var panel=document.getElementById("panelAkun");
+  var status=document.getElementById("akStatus");
+  var diApk=/ReligizzApp\//.test(navigator.userAgent);
+  var menerapkanRemote=false;
+  function $(id){return document.getElementById(id);}
+  function pesan(t){status.textContent=t||"";}
+  function galat(e){
+    var k=(e&&e.code)||"";
+    if(k.indexOf("wrong-password")>-1||k.indexOf("invalid-credential")>-1||k.indexOf("user-not-found")>-1)return "Email atau password salah. Coba lagi, atau pakai Lupa password.";
+    if(k.indexOf("email-already-in-use")>-1)return "Email ini sudah terdaftar. Pakai tombol Masuk, atau Lupa password bila lupa.";
+    if(k.indexOf("weak-password")>-1)return "Password minimal 6 karakter.";
+    if(k.indexOf("invalid-email")>-1)return "Format email belum benar.";
+    if(k.indexOf("too-many-requests")>-1)return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
+    if(k.indexOf("network")>-1)return "Koneksi bermasalah. Cek internet lalu coba lagi.";
+    return "Gagal: "+((e&&e.message)||e);
+  }
+  // ✕ hapus isi + mata lihat password (aturan tetap Fariz)
+  [["akEmail","akEmailX"],["akPassword","akPasswordX"]].forEach(function(p){
+    var inp=$(p[0]),x=$(p[1]);
+    inp.addEventListener("input",function(){x.hidden=!inp.value;});
+    x.onclick=function(){inp.value="";x.hidden=true;inp.focus();};
+  });
+  $("akPasswordMata").onclick=function(){
+    var inp=$("akPassword"),lihat=inp.type==="password";
+    inp.type=lihat?"text":"password";this.textContent=lihat?"🙈":"👁️";inp.focus();
+  };
+  function buka(){panel.hidden=false;setTimeout(function(){try{$("akEmail").focus();}catch(e){}},60);}
+  $("btnAkun").onclick=buka;
+  $("akTutup").onclick=function(){panel.hidden=true;};
+  panel.addEventListener("click",function(e){if(e.target===panel)panel.hidden=true;});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")panel.hidden=true;});
+  $("akPassword").addEventListener("keydown",function(e){if(e.key==="Enter")$("akMasuk").click();});
+  $("akEmail").addEventListener("keydown",function(e){if(e.key==="Enter")$("akPassword").focus();});
+
+  function siap(){return window.firebase&&firebase.apps&&firebase.apps.length&&firebase.auth;}
+  function auth(){return firebase.auth();}
+  function dbUser(){return firebase.database().ref("users/"+window.__uid);}
+
+  $("akMasuk").onclick=function(){
+    var email=$("akEmail").value.trim(),pw=$("akPassword").value;
+    if(!email||!pw)return pesan("Isi email dan password dulu ya.");
+    if(!siap())return pesan("Akun belum siap, coba lagi sebentar.");
+    pesan("⏳ Masuk…");
+    auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
+      .then(function(){return auth().signInWithEmailAndPassword(email,pw);})
+      .then(function(){pesan("✅ Berhasil masuk. Data akunmu sedang disinkronkan.");})
+      .catch(function(e){pesan(galat(e));});
+  };
+  $("akDaftar").onclick=function(){
+    var email=$("akEmail").value.trim(),pw=$("akPassword").value;
+    if(!email||!pw)return pesan("Isi email dan password dulu ya.");
+    if(!siap())return pesan("Akun belum siap, coba lagi sebentar.");
+    pesan("⏳ Mendaftar…");
+    auth().createUserWithEmailAndPassword(email,pw)
+      .then(function(k){
+        try{k.user.sendEmailVerification();}catch(e){}
+        pesan("✅ Akun dibuat dan langsung masuk. Email verifikasi sudah dikirim ke "+email+".");
+      })
+      .catch(function(e){pesan(galat(e));});
+  };
+  $("akLupa").onclick=function(e){
+    e.preventDefault();
+    var email=$("akEmail").value.trim();
+    if(!email)return pesan("Isi email dulu, lalu ketuk Lupa password — link membuat password baru dikirim ke email itu.");
+    if(!siap())return pesan("Akun belum siap, coba lagi sebentar.");
+    pesan("⏳ Mengirim link…");
+    auth().sendPasswordResetEmail(email)
+      .then(function(){pesan("📧 Link dikirim ke "+email+". Buka linknya, buat password, lalu Masuk di sini dengan email + password itu.");})
+      .catch(function(err){pesan(galat(err));});
+  };
+  $("akGoogle").onclick=function(){
+    if(diApk){
+      pesan("Login Google tidak bisa di dalam aplikasi (aturan Google untuk WebView). Pakai email + password di sini — bila akunmu akun Google, ketuk “Lupa password” untuk membuat password bagi akun yang sama, datanya tetap satu. Login Google tetap bisa lewat Chrome.");
+      return;
+    }
+    if(!siap())return pesan("Akun belum siap, coba lagi sebentar.");
+    pesan("⏳ Membuka login Google…");
+    var provider=new firebase.auth.GoogleAuthProvider();
+    auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
+      .then(function(){return auth().signInWithPopup(provider);})
+      .then(function(){pesan("✅ Berhasil masuk dengan Google.");})
+      .catch(function(e){
+        if(e&&e.code==="auth/popup-closed-by-user"){pesan("Login Google ditutup sebelum selesai.");return;}
+        if(e&&e.code==="auth/popup-blocked"){
+          auth().signInWithRedirect(provider).catch(function(e2){pesan(galat(e2));});
+          return;
+        }
+        pesan(galat(e));
+      });
+  };
+  $("akKeluar").onclick=function(){
+    if(!siap())return;
+    auth().signOut().then(function(){pesan("Sudah keluar. Adzan offline di HP ini tetap jalan seperti biasa.");});
+  };
+
+  // ---- Sinkronisasi users/{uid} ----
+  window.akunSimpanPengaturan=function(pg){
+    if(!window.__uid||menerapkanRemote||!siap())return;
+    try{dbUser().child("pengaturan").set({
+      getar:!!pg.getar,pengingatMenit:pg.pengingatMenit||0,
+      senyapOtomatis:!!pg.senyapOtomatis,suara:pg.suara||"penuh",
+      suaraAdzan:pg.suaraAdzan||"bawaan",updatedAt:Date.now()});}catch(e){}
+  };
+  var lokasiTerakhir="";
+  window.akunSimpanLokasi=function(lat,lon,nama){
+    if(!window.__uid||menerapkanRemote||!siap())return;
+    var kunci=lat.toFixed(4)+","+lon.toFixed(4);
+    if(kunci===lokasiTerakhir)return;lokasiTerakhir=kunci;
+    try{dbUser().child("lokasi").set({lat:lat,lon:lon,nama:String(nama||"").slice(0,120),
+      tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"Asia/Jakarta"),updatedAt:Date.now()});}catch(e){}
+  };
+  function terapkanPengaturan(pg){
+    if(!pg)return;
+    menerapkanRemote=true;
+    try{
+      if(pg.suaraAdzan)localStorage.setItem("religizzSuaraAdzan",pg.suaraAdzan);
+      if(window.ReligizzAndroid&&window.ReligizzAndroid.simpanPengaturan){
+        try{window.ReligizzAndroid.simpanPengaturan(!!pg.getar,pg.pengingatMenit||0,
+          !!pg.senyapOtomatis,pg.suara||"penuh",pg.suaraAdzan||"bawaan");}catch(e){
+          try{window.ReligizzAndroid.simpanPengaturan(!!pg.getar,pg.pengingatMenit||0,
+            !!pg.senyapOtomatis,pg.suara||"penuh");}catch(e2){}
+        }
+      }
+      if(window.segarkanPanelPengaturan)window.segarkanPanelPengaturan(pg);
+    }catch(e){}
+    menerapkanRemote=false;
+  }
+  function terapkanLokasi(lok){
+    if(!lok||typeof lok.lat!=="number"||typeof lok.lon!=="number")return;
+    menerapkanRemote=true;
+    try{
+      lokasiTerakhir=lok.lat.toFixed(4)+","+lok.lon.toFixed(4);
+      if(window.terapkanLokasiAkun)window.terapkanLokasiAkun(lok.lat,lok.lon,lok.nama);
+    }catch(e){}
+    menerapkanRemote=false;
+  }
+  var refPengaturan=null,refLokasi=null;
+  function mulaiSinkron(user){
+    window.__uid=user.uid;
+    $("akBelum").hidden=true;$("akSudah").hidden=false;
+    $("akEmailSaya").textContent=user.email||"";
+    $("btnAkun").textContent="👤";
+    $("btnAkun").title="Akun: "+(user.email||"");
+    if(window.dengarSholat)window.dengarSholat();
+    var ref=dbUser();
+    ref.child("profil").update({email:user.email||"",nama:(user.displayName||"").slice(0,80),
+      provider:(user.providerData&&user.providerData[0]&&user.providerData[0].providerId)||"password",
+      updatedAt:Date.now()}).catch(function(){});
+    ref.once("value").then(function(snap){
+      var v=snap.val()||{};
+      if(!v.pengaturan){
+        // Login pertama: isi akun dari pengaturan HP ini.
+        var pg=null;
+        try{if(window.ReligizzAndroid&&window.ReligizzAndroid.ambilPengaturan)
+          pg=JSON.parse(window.ReligizzAndroid.ambilPengaturan());}catch(e){}
+        pg=pg||{getar:true,pengingatMenit:10,senyapOtomatis:false,suara:"penuh",
+          suaraAdzan:localStorage.getItem("religizzSuaraAdzan")||"bawaan"};
+        window.akunSimpanPengaturan(pg);
+      }
+
+    }).catch(function(){});
+    refPengaturan=ref.child("pengaturan");
+    refPengaturan.on("value",function(s){terapkanPengaturan(s.val());});
+    refLokasi=ref.child("lokasi");
+    refLokasi.on("value",function(s){terapkanLokasi(s.val());});
+  }
+  function berhentiSinkron(){
+    window.__uid=null;
+    $("akBelum").hidden=false;$("akSudah").hidden=true;
+    $("btnAkun").title="Akun Religizz";
+    if(refPengaturan)refPengaturan.off();
+    if(refLokasi)refLokasi.off();
+    refPengaturan=refLokasi=null;lokasiTerakhir="";
+    if(window.dengarSholat)window.dengarSholat();
+    if(window.segarkanPanelPengaturan)window.segarkanPanelPengaturan(null);
+  }
+  function pasang(){
+    if(!siap()){setTimeout(pasang,800);return;}
+    try{auth().getRedirectResult().catch(function(){});}catch(e){}
+    auth().onAuthStateChanged(function(user){
+      if(user)mulaiSinkron(user);else berhentiSinkron();
+    });
+  }
+  pasang();
 })();
 </script>
 <div id="popupUnduhApk" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:98;display:flex;align-items:center;justify-content:center;padding:18px">
@@ -1286,13 +1558,13 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 <div style="background:linear-gradient(160deg,#06231a,#0b3d2e);color:#fff;border:1.5px solid #c9a227;border-radius:24px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.5)">
 <img id="popupApkLogo" alt="Religizz" style="width:220px;height:auto;max-width:80%;object-fit:contain;display:block;margin:0 auto">
 <h3 style="margin:8px 0 6px;color:#f6d365">Aplikasi Religizz</h3>
-<p id="popupApkTeks" style="margin:0 0 18px;opacity:.92;line-height:1.55">Unduh aplikasi Religizz versi terbaru 3.2.</p>
+<p id="popupApkTeks" style="margin:0 0 18px;opacity:.92;line-height:1.55">Unduh aplikasi Religizz versi terbaru 3.3.</p>
 <button id="btnUnduhApk" type="button" style="width:100%;padding:14px;border:0;border-radius:999px;background:linear-gradient(180deg,#f6d365,#c9a227);color:#06231a;font-weight:800;font-size:1rem;cursor:pointer">⬇️ Unduh Aplikasi Terbaru</button>
 <button id="btnTutupPopupApk" type="button" style="width:100%;margin-top:10px;padding:12px;border:1.5px solid #c9a227;border-radius:999px;background:transparent;color:#fff;font-weight:700;cursor:pointer">Nanti Saja</button>
 </div></div>
 <script>
 (function(){
-  var VERSI_APK="3.2";
+  var VERSI_APK="3.3";
   var dilihat=localStorage.getItem("religizzApkVersiDilihat");
   if(dilihat&&dilihat!==VERSI_APK){
     document.getElementById("popupApkTeks").textContent="Ada update aplikasi Religizz versi terbaru "+VERSI_APK+"! Update sekarang supaya adzan, getar, dan tampilannya makin bagus.";

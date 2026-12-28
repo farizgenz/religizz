@@ -1,0 +1,123 @@
+{
+  "rules": {
+    "religizzSite": {
+      ".write": "auth != null && auth.token.email === 'farizzen11@gmail.com' && auth.token.email_verified == true",
+      "settings": {
+        ".read": true
+      },
+      "agenda": {
+        ".read": true
+      },
+      "articles": {
+        ".read": true
+      },
+      "sholat": {
+        ".read": true
+      },
+      "vapidKey": {
+        ".read": true
+      },
+      "pushTokens": {
+        ".read": "auth != null && auth.token.email === 'farizzen11@gmail.com' && auth.token.email_verified == true",
+        "$k": {
+          ".write": true
+        }
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "profil": {
+          "nama": {
+            ".validate": "newData.isString() && newData.val().length <= 80"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val() === auth.token.email"
+          },
+          "photoURL": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "provider": {
+            ".validate": "newData.isString() && newData.val().length <= 30"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "pengaturan": {
+          "getar": {
+            ".validate": "newData.isBoolean()"
+          },
+          "pengingatMenit": {
+            ".validate": "newData.isNumber() && (newData.val() == 0 || newData.val() == 5 || newData.val() == 10 || newData.val() == 15 || newData.val() == 20 || newData.val() == 30)"
+          },
+          "senyapOtomatis": {
+            ".validate": "newData.isBoolean()"
+          },
+          "suara": {
+            ".validate": "newData.val() == 'penuh' || newData.val() == 'singkat' || newData.val() == 'tanpa'"
+          },
+          "suaraAdzan": {
+            ".validate": "newData.val() == 'bawaan' || newData.val() == 'klasik' || newData.val() == 'makkah' || newData.val() == 'madinah'"
+          },
+          "tema": {
+            ".validate": "newData.val() == 'terang' || newData.val() == 'gelap'"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "lokasi": {
+          "lat": {
+            ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+          },
+          "lon": {
+            ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+          },
+          "nama": {
+            ".validate": "newData.isString() && newData.val().length <= 120"
+          },
+          "tz": {
+            ".validate": "newData.isString() && newData.val().length <= 64"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "sholat": {
+          "$tgl": {
+            ".validate": "$tgl.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
+            "$kunci": {
+              ".validate": "$kunci.matches(/^(Fajr|Dhuhr|Asr|Maghrib|Isha|tahajud|witir|qabliyahSubuh|dhuha|qabliyahDzuhur|badiyahDzuhur|qabliyahAshar|qabliyahMaghrib|badiyahMaghrib|qabliyahIsya|badiyahIsya|tahiyatulMasjid|istikharah|hajat|taubat|tasbih)$/) && newData.hasChildren(['status'])",
+              "status": {
+                ".validate": "newData.val() == 'berjamaah' || newData.val() == 'sendiri' || newData.val() == 'tidak'"
+              },
+              "updatedAt": {
+                ".validate": "newData.isNumber()"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

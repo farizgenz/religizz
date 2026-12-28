@@ -3,13 +3,14 @@
    harus sama persis, termasuk halaman baru. Halaman baru WAJIB memuat file ini:
    <script src="ikon.js?v=20261228b"></script>,
    <script src="akun-bersama.js?v=20261228c"></script>, lalu
-   <script src="header-bersama.js?v=20261228e" defer></script> sebelum </body>,
+   <script src="header-bersama.js?v=20261228g" defer></script> sebelum </body>,
    dengan struktur <header><div class="logo"><a href="./">…</a></div><nav></nav><div class="hdr-aksi"></div></header>
    Navigasi (kesepakatan Fariz 2026-12-28): logo klik = Beranda; header HP
    🔔 🌙 👤 🧭 (tema di antara Notifikasi dan Akun, Pengaturan di panel
    Akun); desktop nav + 🔔 🌙 👤 ⚙️; menu bawah HP: Quran, Sholat, Masjid,
-   Makkah, Doa, Agenda (tanpa Beranda); di atas menu bawah ada menu
-   mengambang bulat: Kiblat, Masjid, Makkah, Doa. File ini juga menyediakan
+   Makkah, Doa, Agenda (tanpa Beranda); di atas menu bawah kanan ada SATU
+   tombol mengambang bulat; klik mengembang Kiblat, Masjid, Makkah, Doa,
+   klik lagi menutup (Fariz 2026-12-28). File ini juga menyediakan
    window.ReligizzBagikan (menu Share bersama semua halaman). */
 (function(){
 "use strict";
@@ -46,13 +47,20 @@ siap(function(){
     "header .hdr-aksi button{width:38px!important;height:38px!important;font-size:1rem!important}"+
     "#btnPengaturan,#btnAgendaHdr{display:none!important}"+
     "#btnKiblatHdr{display:inline-flex!important}"+
-    "body{padding-bottom:calc(196px + env(safe-area-inset-bottom))!important}}"+
+    "body{padding-bottom:calc(168px + env(safe-area-inset-bottom))!important}}"+
     "#menuApung{display:none}"+
-    "@media(max-width:760px){#menuApung{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:98;gap:14px;-webkit-tap-highlight-color:transparent}"+
-    "#menuApung a,#menuApung button{width:56px;height:56px;border-radius:50%;border:1.5px solid #e8c96a;background:rgba(255,253,245,.97);box-shadow:0 10px 24px rgba(138,101,8,.30);color:#8a6508;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:.52rem;font-weight:800;line-height:1;cursor:pointer;padding:0;font-family:inherit}"+
+    "@media(max-width:760px){#menuApung{display:flex;flex-direction:column;align-items:center;position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:98;-webkit-tap-highlight-color:transparent}"+
+    "#menuApung .ma-items{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:10px;visibility:hidden;pointer-events:none}"+
+    "#menuApung.buka .ma-items{visibility:visible;pointer-events:auto}"+
+    "#menuApung a,#menuApung .ma-items button{width:56px;height:56px;border-radius:50%;border:1.5px solid #e8c96a;background:rgba(255,253,245,.97);box-shadow:0 10px 24px rgba(138,101,8,.30);color:#8a6508;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:.52rem;font-weight:800;line-height:1;cursor:pointer;padding:0;font-family:inherit;opacity:0;transform:translateY(14px) scale(.75);transition:opacity .22s ease,transform .22s ease}"+
+    "#menuApung.buka a,#menuApung.buka .ma-items button{opacity:1;transform:none}"+
+    "#menuApung.buka .ma-items>*:nth-child(4){transition-delay:0s}#menuApung.buka .ma-items>*:nth-child(3){transition-delay:.04s}#menuApung.buka .ma-items>*:nth-child(2){transition-delay:.08s}#menuApung.buka .ma-items>*:nth-child(1){transition-delay:.12s}"+
+    "#btnApung{width:58px;height:58px;border-radius:50%;border:1.5px solid #e8c96a;background:linear-gradient(145deg,#1e7a46,#14532d);box-shadow:0 12px 26px rgba(20,83,45,.42);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:.52rem;font-weight:800;line-height:1;cursor:pointer;padding:0;font-family:inherit}"+
+    "#btnApung .ma-ikon{transition:transform .25s ease}"+
+    "#menuApung.buka #btnApung .ma-ikon{transform:rotate(45deg)}"+
     "#menuApung .ma-ikon{font-size:1.15rem;line-height:1;display:inline-flex}"+
-    "#menuApung a.aktif,#menuApung button.aktif{background:#1e7a46;border-color:#1e7a46;color:#fff}"+
-    "html[data-tema=\"gelap\"] #menuApung a,html[data-tema=\"gelap\"] #menuApung button{background:rgba(24,21,14,.97);border-color:#8a6508;color:#e8c96a}"+
+    "#menuApung a.aktif,#menuApung .ma-items button.aktif{background:#1e7a46;border-color:#1e7a46;color:#fff}"+
+    "html[data-tema=\"gelap\"] #menuApung a,html[data-tema=\"gelap\"] #menuApung .ma-items button{background:rgba(24,21,14,.97);border-color:#8a6508;color:#e8c96a}"+
     "html[data-tema=\"gelap\"] #menuApung a.aktif{background:#1e7a46;color:#fff}}";
     document.head.appendChild(st);
   }
@@ -96,19 +104,30 @@ siap(function(){
     ikonTema();
   };
   ikonTema();
-  /* Menu mengambang bulat di atas menu bawah (HP): Kiblat, Masjid, Makkah, Doa */
+  /* SATU tombol mengambang bulat di atas menu bawah kanan (HP):
+     klik mengembang Kiblat, Masjid, Makkah, Doa; klik lagi menutup. */
   if(!document.getElementById("menuApung")){
-    var apung=document.createElement("nav");apung.id="menuApung";apung.setAttribute("aria-label","Menu mengambang Religizz");
+    var apung=document.createElement("nav");apung.id="menuApung";apung.setAttribute("aria-label","Menu cepat Religizz");
     var APUNG=[["kiblat","🧭","Kiblat",null],["masjid","🕌","Masjid","masjid.html"],
       ["makkah","🕋","Makkah","makkah-madinah.html"],["doa","🤲","Doa","doa.html"]];
-    apung.innerHTML=APUNG.map(function(n){
+    apung.innerHTML='<div class="ma-items">'+APUNG.map(function(n){
       var aktif=(n[0]==="masjid"&&path.indexOf("masjid.html")>-1)||(n[0]==="makkah"&&path.indexOf("makkah-madinah.html")>-1)||(n[0]==="doa"&&path.indexOf("doa.html")>-1);
       var isi='<span class="ma-ikon">'+n[1]+"</span>"+n[2];
       return n[3]?'<a href="'+n[3]+'" data-apung="'+n[0]+'"'+(aktif?' class="aktif"':"")+" aria-label=\""+n[2]+"\">"+isi+"</a>"
         :'<button type="button" data-apung="kiblat" aria-label="Arah Kiblat">'+isi+"</button>";
-    }).join("");
+    }).join("")+'</div><button type="button" id="btnApung" aria-expanded="false" aria-label="Buka menu cepat"><span class="ma-ikon">➕</span>Menu</button>';
     document.body.appendChild(apung);
+    var btnApung=apung.querySelector("#btnApung");
+    function tutupApung(){apung.classList.remove("buka");btnApung.setAttribute("aria-expanded","false");btnApung.setAttribute("aria-label","Buka menu cepat");}
+    btnApung.onclick=function(e){
+      e.stopPropagation();
+      if(apung.classList.contains("buka"))tutupApung();
+      else{apung.classList.add("buka");btnApung.setAttribute("aria-expanded","true");btnApung.setAttribute("aria-label","Tutup menu cepat");}
+    };
+    document.addEventListener("click",function(e){if(apung.classList.contains("buka")&&!apung.contains(e.target))tutupApung();});
+    document.addEventListener("keydown",function(e){if(e.key==="Escape")tutupApung();});
     apung.querySelector('[data-apung="kiblat"]').onclick=function(){
+      tutupApung();
       if(typeof window.bukaFitur==="function")window.bukaFitur("kiblat");else ke("./?fitur=kiblat");};
   }
   /* Menu bawah identik */

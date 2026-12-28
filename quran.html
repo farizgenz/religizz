@@ -39,6 +39,16 @@ footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 .surah-info{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
 .surah-info small{font-weight:500;opacity:.68}
 .surah-arab{flex:none;font-size:1.3rem;color:#8a6508}
+/* Penanda ayatku: HP geser ke kanan; desktop ada panah kanan */
+.penanda-ayatku{overflow:hidden}
+.penanda-ayatku-kepala{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.penanda-panah-kanan{display:none;width:42px;height:42px;flex:none;border:1.5px solid #1e7a46;border-radius:50%;background:#1e7a46;color:#fff;font-size:2rem;font-weight:800;line-height:1;padding:0 0 4px;box-shadow:0 7px 18px rgba(20,83,45,.28)}
+.penanda-panah-kanan:disabled{opacity:.35;cursor:default;box-shadow:none}
+.penanda-ayatku-geser{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin-top:10px;padding:2px 2px 8px;scroll-behavior:smooth;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain;scrollbar-width:thin}
+.penanda-ayatku-item{flex:0 0 auto;scroll-snap-align:start;text-decoration:none;white-space:nowrap}
+@media(min-width:761px){.penanda-panah-kanan.tampil{display:inline-flex}}
+@media(max-width:760px){.penanda-panah-kanan{display:none!important}.penanda-ayatku-geser{scrollbar-width:none}.penanda-ayatku-geser::-webkit-scrollbar{display:none}}
+html[data-tema="gelap"] .penanda-panah-kanan{background:#1e7a46;color:#fff;border-color:#4ade80}
 /* Pembaca surat */
 .ayat{padding:18px 12px;border:2px solid transparent;border-bottom:1px solid #f3e3ae;scroll-margin-top:190px;border-radius:14px;transition:background .3s ease,border-color .3s ease,box-shadow .3s ease}
 .ayat-penanda{background:#fff8e1;border:1px solid #d4af37;border-radius:14px;padding-left:12px;padding-right:12px}
@@ -46,6 +56,8 @@ footer{text-align:center;padding:26px;color:#8a6508;font-weight:700}
 .ayat-tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .ayat-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:58px;height:52px;padding:4px 8px;border:1px solid #d4af37;border-radius:14px;background:#fff8e1;font-size:1.1rem;cursor:pointer;color:#3f3413}
 .ayat-tools button small{font-size:.68rem;font-weight:800}
+.ayat-tools button.penanda-tersimpan{background:linear-gradient(135deg,#1e7a46,#14532d)!important;color:#fff!important;border-color:#14532d!important;box-shadow:0 7px 18px rgba(20,83,45,.34)}
+.ayat-tools button.penanda-tersimpan small{color:#fff!important}
 @media(max-width:760px){.ayat-tools{gap:6px}.ayat-tools button{min-width:46px;height:42px;padding:3px 5px;font-size:.92rem;border-radius:11px}.ayat-tools button small{font-size:.58rem}}
 .ayat.tanpa-latin-arti .latin,.ayat.tanpa-latin-arti .arti{display:none}
 .ayat-diputar{background:linear-gradient(135deg,#e7f6ec,#fff3cf);border-color:#1e7a46;box-shadow:0 8px 24px rgba(30,122,70,.18)}
@@ -144,7 +156,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
  if(f){var l=document.getElementById("faviconLink");if(l)l.href=f;}
 }).catch(function(){});
 </script>
-<script src="quran-bersama.js?v=20261228rapih1"></script>
+<script src="quran-bersama.js?v=20261228penanda1"></script>
 <!-- menuBawahReligizz -->
 <style id="menuBawahCss">
 #menuBawah{display:none}

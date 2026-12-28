@@ -2,8 +2,8 @@
    5 fitur akun (perintah Fariz 2026-12-28), tersimpan per users/{uid}:
    1 agenda sholat pribadi, 2 pengaturan adzan, 3 penanda Quran
    (terakhir dibaca + penanda ayat), 4 doa favorit, 5 lokasi & masjid favorit.
-   Login: Google di browser / daftar email+password; di APK email+password
-   (akun Google membuat password via Lupa password). Header tetap satu sama
+   Login: Google langsung di browser DAN di APK (native, v3.4+) /
+   daftar email+password. Header tetap satu sama
    semua halaman (header-bersama.js). Halaman baru cukup memuat file ini
    sebelum header-bersama.js. */
 (function(){
@@ -38,7 +38,7 @@ panel.innerHTML=
 +'<div id="akBelum">'
 +'<p style="margin:0 0 10px;opacity:.9;font-size:.9rem;line-height:1.55">Masuk dengan <b>Google</b> atau <b>daftar email + password</b> supaya 5 fitur ini sama di semua HP. Tiap akun datanya terpisah dan hanya bisa dibuka pemiliknya. Fitur publik tetap bisa dipakai tanpa login.</p>'
 +'<div class="ak-fitur">✅ Agenda sholat pribadi<br>⚙️ Pengaturan adzan<br>🔖 Penanda Quran — terakhir dibaca &amp; penanda ayat<br>⭐ Doa favorit<br>🕌 Lokasi &amp; masjid favorit</div>'
-+(diApk?'<p style="margin:0 0 12px;opacity:.9;font-size:.88rem;line-height:1.55">Di aplikasi ini masuknya pakai <b>email + password</b> (login Google tidak bisa di dalam aplikasi, aturan Google). Akun Google? Ketuk “Lupa password” untuk membuat password bagi akun yang sama — datanya tetap satu. Login Google tetap bisa lewat Chrome.</p>':"")
++(diApk?'<p style="margin:0 0 12px;opacity:.9;font-size:.88rem;line-height:1.55">Di aplikasi ini bisa <b>langsung masuk dengan Google</b> (tombol di bawah) atau email + password — akun dan datanya sama seperti login Google di browser.</p>':"")
 +'<div class="ak-bungkus"><input class="ak-input" id="akEmail" type="email" autocomplete="email" placeholder="Email" style="padding-right:44px">'
 +'<button type="button" class="ak-ikon" id="akEmailX" aria-label="Hapus email" style="right:6px" hidden>✕</button></div>'
 +'<div class="ak-bungkus"><input class="ak-input" id="akPassword" type="password" autocomplete="current-password" placeholder="Password">'
@@ -159,8 +159,23 @@ $("akLupa").onclick=function(e){
       .then(function(){pesan("📧 Link dikirim ke "+email+". Buka linknya, buat password, lalu Masuk di sini dengan email + password itu.");})
       .catch(function(err){pesan(galat(err));});});
 };
+window.__religizzGoogleToken=function(idToken){
+  denganAuth(function(){pesan("⏳ Masuk dengan Google…");
+    var kredensial=firebase.auth.GoogleAuthProvider.credential(idToken);
+    auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
+      .then(function(){return auth().signInWithCredential(kredensial);})
+      .then(function(){pesan("✅ Berhasil masuk dengan Google. Kelima fitur akunmu sedang disinkronkan.");})
+      .catch(function(e){pesan(galat(e));});});
+};
+window.__religizzGoogleGagal=function(msg){pesan(msg||"Login Google gagal, coba lagi ya.");};
 $("akGoogle").onclick=function(){
-  if(diApk){pesan("Login Google tidak bisa di dalam aplikasi (aturan Google untuk WebView). Pakai email + password di sini — bila akunmu akun Google, ketuk “Lupa password” untuk membuat password bagi akun yang sama, datanya tetap satu. Login Google tetap bisa lewat Chrome.");return;}
+  if(diApk){
+    if(window.ReligizzAndroid&&window.ReligizzAndroid.masukGoogle){
+      pesan("⏳ Membuka pemilih akun Google…");
+      try{window.ReligizzAndroid.masukGoogle();}catch(e){pesan("Login Google gagal dibuka: "+e.message);}
+    }else pesan("Login Google langsung butuh aplikasi Religizz versi 3.4. Update dulu ya, atau masuk pakai email + password.");
+    return;
+  }
   denganAuth(function(){pesan("⏳ Membuka login Google…");
     var provider=new firebase.auth.GoogleAuthProvider();
     auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})

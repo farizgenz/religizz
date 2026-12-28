@@ -3,14 +3,14 @@
    harus sama persis, termasuk halaman baru. Halaman baru WAJIB memuat file ini:
    <script src="ikon.js?v=20261228b"></script>,
    <script src="akun-bersama.js?v=20261228e"></script>, lalu
-   <script src="header-bersama.js?v=20261228i" defer></script> sebelum </body>,
+   <script src="header-bersama.js?v=20261228j" defer></script> sebelum </body>,
    dengan struktur <header><div class="logo"><a href="./">…</a></div><nav></nav><div class="hdr-aksi"></div></header>
    Navigasi (kesepakatan Fariz 2026-12-28): logo klik = Beranda; header HP
    🔔 🌙 👤 (tema di antara Notifikasi dan Akun; Kiblat hanya di tombol
    mengambang); desktop nav + 🔔 🌙 👤 ⚙️;
-   menu bawah HP: Quran, Sholat, Doa, Agenda, Pengaturan (Pengaturan Adzan
-   sebelah Agenda, bukan di popup Akun; tanpa Beranda; Masjid &
-   Makkah hanya di tombol mengambang); di atas menu bawah kanan ada SATU
+   menu bawah HP: Quran, Sholat, Agenda, Pengaturan (Pengaturan Adzan
+   sebelah Agenda, bukan di popup Akun; tanpa Beranda; Masjid, Makkah
+   & Doa hanya di tombol mengambang); di atas menu bawah kanan ada SATU
    tombol mengambang bulat; klik mengembang Kiblat, Masjid, Makkah, Doa,
    klik lagi menutup (Fariz 2026-12-28). File ini juga menyediakan
    window.ReligizzBagikan (menu Share bersama semua halaman). */
@@ -21,7 +21,7 @@ var NAV=[["./#adzan","🕐 Jadwal Adzan",""],["./#agendaAdmin","🗓️ Agenda",
 ["makkah-madinah.html","🕋 Makkah & Madinah","makkah-madinah.html"],["doa.html","🤲 Doa","doa.html"],
 ["https://farizgenz.github.io/farizgenz/","🏠 farizgenz",""]];
 var BAWAH=[["quran.html","quran","📖","Quran"],
-["sholat.html?v=20261226c","sholat","🧎","Sholat"],["doa.html","doa","🤲","Doa"],
+["sholat.html?v=20261226c","sholat","🧎","Sholat"],
 ["./?fitur=agenda","agenda","✅","Agenda"],
 ["./?pengaturan=1","pengaturan","⚙️","Pengaturan"]];
 var TOMBOL=[["btnNotifHdr","🔔","Notifikasi adzan dan artikel baru","Notifikasi adzan & artikel baru"],
@@ -37,6 +37,9 @@ siap(function(){
   if(!document.getElementById("headerBersamaCss")){
     var st=document.createElement("style");st.id="headerBersamaCss";
     st.textContent=
+    "body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}"+
+    "input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}"+
+    "img{-webkit-user-drag:none}"+
     "header .hdr-aksi{display:flex;gap:8px;align-items:center;margin-left:6px;flex:none}"+
     "header .hdr-aksi button{width:44px;height:44px;border-radius:50%;border:1.5px solid #e8c96a;background:#fff;font-size:1.25rem;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}"+
     "header .hdr-aksi button.aktif{background:linear-gradient(135deg,#d4a017,#b8860b);border-color:#b8860b}"+

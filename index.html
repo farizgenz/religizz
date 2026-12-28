@@ -42,42 +42,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:#1e7a46;flex:none}
 #tabelBulanan th{background:#14532d;color:#fff;padding:9px 6px;text-align:center}
 #tabelBulanan td{padding:8px 6px;text-align:center;border-bottom:1px solid #f3e3ae;font-variant-numeric:tabular-nums}
 #tabelBulanan tr.hari-ini td{background:#fff3d6;font-weight:800;color:#8a6508}
-.surah-list{max-height:340px;overflow-y:auto;padding-right:6px}
-.surah-list button{display:flex;width:100%;min-height:58px;padding:8px 14px;border:0;border-bottom:1px solid #f3e3ae;background:#fff;align-items:center;gap:12px;font-weight:700;color:#3f3413;text-align:left;cursor:pointer}
-.surah-no{display:inline-flex;flex:none;width:34px;height:34px;border-radius:50%;background:#d4a017;color:#fff;font-weight:800;align-items:center;justify-content:center}
-.surah-info{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
-.surah-info small{font-weight:500;opacity:.68}
-.surah-arab{flex:none;font-size:1.25rem;color:#8a6508}
-.ayat{padding:18px 4px;border-bottom:1px solid #f3e3ae}
-.ayat-penanda{background:#fff8e1;border:1px solid #d4af37;border-radius:14px;padding-left:12px;padding-right:12px}
-.label-penanda{display:inline-block;margin-left:10px;background:#d4af37;color:#3f3413;font-weight:800;font-size:.78rem;padding:3px 10px;border-radius:999px;vertical-align:middle}
-.ayat-tools{display:flex;gap:8px;margin-top:12px}
-.ayat-tools{flex-wrap:wrap}
-.ayat-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:58px;height:52px;padding:4px 8px;border:1px solid #d4af37;border-radius:14px;background:#fff8e1;font-size:1.1rem;cursor:pointer;color:#3f3413}
-.ayat-tools button small{font-size:.68rem;font-weight:800}
-@media(max-width:760px){.ayat-tools{gap:6px}.ayat-tools button{min-width:46px;height:42px;padding:3px 5px;font-size:.92rem;border-radius:11px}.ayat-tools button small{font-size:.58rem}}
-.ayat.tanpa-latin-arti .latin,.ayat.tanpa-latin-arti .arti{display:none}
-html[data-tema="gelap"] .ayat-penanda{background:#2e2712}
-.ayat{scroll-margin-top:190px;border-radius:14px;transition:background .3s ease,box-shadow .3s ease}
-.ayat-diputar{background:linear-gradient(135deg,#e7f6ec,#fff3cf);border:2px solid #1e7a46;box-shadow:0 8px 24px rgba(30,122,70,.18);padding-left:12px;padding-right:12px}
-.ayat-diputar .nomor{background:#1e7a46}
-html[data-tema="gelap"] .ayat-diputar{background:linear-gradient(135deg,#14301f,#2e2712)}
-#pemutarSurat{position:sticky;top:76px;z-index:55;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,253,245,.97);border:2px solid #1e7a46;border-radius:16px;padding:10px 12px;margin:12px 0 6px;box-shadow:0 10px 28px rgba(20,83,45,.22)}
-html[data-tema="gelap"] #pemutarSurat{background:rgba(24,32,22,.97)}
-#pemutarSurat button{border:0;border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer;font:inherit}
-#btnPutarSurat{background:#1e7a46;color:#fff}
-#btnStopSurat{background:#f3e3ae;color:#5c4a12}
-#btnStopSurat:disabled{opacity:.45;cursor:default}
-#infoAyatDiputar{font-weight:800;color:#14532d}
-html[data-tema="gelap"] #infoAyatDiputar{color:#9fe8bb}
-#pemutarSurat .bar-ayat{flex:1 1 120px;height:8px;border-radius:99px;background:#eadfae;overflow:hidden;min-width:90px}
-#isiBarAyat{height:100%;width:0;background:#1e7a46;border-radius:99px;transition:width .3s ease}
-#pemutarSurat .petunjuk{flex:1 1 100%;font-size:.8rem;color:#8a6508}
-@media(max-width:760px){#pemutarSurat{gap:8px;padding:9px 10px}#pemutarSurat button{padding:9px 13px}}
-html[data-tema="gelap"] .ayat-tools button{background:#262115}
 .arab{font-size:1.9rem;line-height:2.1;text-align:right;direction:rtl;font-family:'Traditional Arabic','Amiri',serif;color:#2c2408}
 .latin{color:#1e7a46;font-style:italic;margin-top:6px}.arti{color:#5c4a12;margin-top:4px}
-.nomor{display:inline-flex;width:30px;height:30px;border-radius:50%;background:#d4a017;color:#fff;font-weight:800;align-items:center;justify-content:center}
 #kompas{width:min(300px,80vw);aspect-ratio:1;margin:0 auto;border-radius:50%;border:3px solid #d4a017;background:radial-gradient(circle,#fffdf5,#ffefc2);position:relative}
 #jarum{position:absolute;inset:0;transition:transform .15s linear}
 #jarum::before{content:"🕋";position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:2rem}
@@ -146,7 +112,7 @@ html.wv section{content-visibility:visible!important}
 <header>
 <div class="logo"><a href="./" aria-label="Beranda Religizz"><img id="logoImg" alt="Logo Religizz" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 80'%3E%3Cpath d='M40 8c4 10 18 14 18 28H22C22 22 36 18 40 8z' fill='%23d4a017'/%3E%3Crect x='18' y='38' width='44' height='30' rx='4' fill='%231e7a46'/%3E%3Crect x='34' y='48' width='12' height='20' rx='6' fill='%23fff7e0'/%3E%3Crect x='12' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Crect x='62' y='30' width='6' height='38' fill='%23b8860b'/%3E%3Ctext x='80' y='52' font-family='Georgia,serif' font-size='34' font-weight='bold' fill='%238a6508'%3EReligi%3Ctspan fill='%231e7a46'%3Ezz%3C/tspan%3E%3C/text%3E%3C/svg%3E" style="display:inline-block;height:64px;width:auto;max-width:250px;object-fit:contain;vertical-align:middle"></a></div>
 <nav>
-<a href="#adzan">🕐 Jadwal Adzan</a><a href="#agendaAdmin">🗓️ Agenda</a><a href="#artikel">📰 Artikel</a><a href="sholat.html?v=20261226c">🕌 Sholat</a><a href="masjid.html">🕌 Masjid</a><a href="makkah-madinah.html">🕋 Makkah & Madinah</a><a href="doa.html">🤲 Doa</a>
+<a href="#adzan">🕐 Jadwal Adzan</a><a href="#agendaAdmin">🗓️ Agenda</a><a href="#artikel">📰 Artikel</a><a href="quran.html">📖 Quran</a><a href="sholat.html?v=20261226c">🕌 Sholat</a><a href="masjid.html">🕌 Masjid</a><a href="makkah-madinah.html">🕋 Makkah & Madinah</a><a href="doa.html">🤲 Doa</a>
 <a href="https://farizgenz.github.io/farizgenz/">🏠 farizgenz</a>
 </nav>
 <div class="hdr-aksi">
@@ -202,6 +168,17 @@ html.wv section{content-visibility:visible!important}
 <section id="agendaAdmin"><h2>🗓️ Agenda Religizz</h2>
 <div class="card" id="agendaAdminList"><p class="note">⏳ Memuat agenda…</p></div></section>
 
+<section id="quran"><h2>📖 Quran Digital</h2>
+<div class="card" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+<div style="font-size:2.6rem;line-height:1">📖</div>
+<div style="flex:1;min-width:220px"><b style="color:#8a6508;font-size:1.1rem">114 surat lengkap</b>
+<p class="note" style="margin:4px 0 0">Teks Arab bertajwid berwarna, latin, terjemahan, audio per ayat &amp; full surat. Tiap surat punya halamannya sendiri.</p>
+<p class="note" id="quranTerakhirInfo" style="margin:6px 0 0;font-weight:800"></p></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<a class="btn ghost" id="btnLanjutQuran" href="quran.html" hidden style="text-decoration:none">▶ Lanjutkan Terakhir Dibaca</a>
+<a class="btn" href="quran.html" style="text-decoration:none">📖 Buka Quran</a>
+</div></div></section>
+
 <section id="artikel"><h2>📰 Artikel</h2>
 <div id="artikelList"><p class="note">⏳ Memuat artikel…</p></div></section>
 </main>
@@ -209,7 +186,7 @@ html.wv section{content-visibility:visible!important}
 
 <div id="fabPilihan">
 <button type="button" data-fitur="agenda">✅ Agenda Sholat</button>
-<button type="button" data-fitur="quran">📖 Quran Digital</button>
+<button type="button" id="fabQuran">📖 Quran Digital</button>
 <button type="button" data-fitur="kiblat">🧭 Arah Kiblat</button>
 </div>
 <div class="fab-menu"><button id="fabMenuBtn" type="button" aria-label="Menu Religizz">🕌</button></div>
@@ -227,16 +204,6 @@ html.wv section{content-visibility:visible!important}
 <div id="agendaList"><p class="note">⏳ Memuat agenda sholat…</p></div>
 <p class="note" id="agendaRingkas" style="font-weight:800"></p>
 <p class="note">Agenda sholat pribadimu memakai akun: ketuk status (berjamaah → sendiri → tidak → kosong), tersinkron antar HP. Belum login yang tampil riwayat publik; masuk akun untuk mengisi punyamu.</p>
-</div></section>
-
-</div>
-<div id="view-quran" hidden><section id="quran"><h2>📖 Quran Digital</h2>
-<div class="card">
-<div class="clearx-wrap" style="margin-bottom:12px"><input id="cariSurah" placeholder="🔍 Cari nama surah…"></div>
-<div id="penandaBanner"></div>
-<div class="surah-list" id="surahList"><p class="note">⏳ Memuat daftar surah…</p></div>
-<div id="quranIsi" style="margin-top:18px"></div>
-<p class="note">Teks Arab, latin, terjemahan Indonesia &amp; tajwid berwarna dari API AlQuran Cloud. Warna tajwid: <span style="color:#c0392b;font-weight:800">merah = mad</span>, <span style="color:#1e7a46;font-weight:800">hijau = ghunnah/idgham</span>, <span style="color:#2563eb;font-weight:800">biru = qalqalah</span>, <span style="color:#9333ea;font-weight:800">ungu = ikhfa</span>.</p>
 </div></section>
 
 </div>
@@ -664,366 +631,17 @@ $("btnKompas").onclick=async()=>{
     alert("Kompas aktif — pegang HP mendatar, putar badan sampai muncul ✅ Tepat menghadap kiblat. Bila meleset, jauhkan dari logam/magnet dan gerakkan HP membentuk angka 8 untuk kalibrasi.");
   }catch(e){alert("Kompas tidak tersedia di perangkat ini, panah tetap menunjuk derajat kiblat.");}
 };
-// Quran
-let daftarSurah=[];
-async function muatSurah(){
-  try{
-    const r=await fetch("https://api.alquran.cloud/v1/surah");const j=await r.json();daftarSurah=j.data;
-    try{
-      const r2=await fetch("https://equran.id/api/v2/surat");const j2=await r2.json();
-      const peta={};(j2.data||[]).forEach(x=>peta[x.nomor]=x);
-      daftarSurah.forEach(x=>{const e=peta[x.number];if(e){x.namaIndo=e.namaLatin;x.artiIndo=e.arti;}});
-    }catch(e){}
-    paintSurah("");
-  }catch(e){$("surahList").innerHTML='<p class="note">Gagal memuat daftar surah.</p>';}
+// Kartu Quran di Beranda (daftar & pembaca surat pindah ke quran.html / surat.html)
+function paintKartuQuran(){
+  const info=$("quranTerakhirInfo"),btn=$("btnLanjutQuran");if(!info||!btn)return;
+  let p=null;
+  try{p=window.ReligizzAkun&&ReligizzAkun.data().quran&&ReligizzAkun.data().quran.terakhir;}catch(e){}
+  if(!p){try{p=JSON.parse(localStorage.getItem("religizzPenanda")||"null");}catch(e){}}
+  if(p&&p.surah&&p.ayat){
+    info.textContent="🔖 Terakhir dibaca: "+(p.nama||("Surat "+p.surah))+" ayat "+p.ayat;
+    btn.href="surat.html?no="+p.surah+"&ayat="+p.ayat;btn.hidden=false;
+  }else{info.textContent="";btn.hidden=true;}
 }
-const ALIAS_SURAH={1:"alfatihah fatihah",2:"albaqarah baqarah",3:"aliimran imran",18:"alkahfi kahfi",19:"maryam",36:"yasin yasiin",55:"arrahman rahman",56:"alwaqiah waqiah",67:"almulk mulk",78:"annaba naba",97:"alqadr qadr lailatulqadar",105:"alfil fil",108:"alkautsar kautsar",112:"alikhlas ikhlas",113:"alfalaq falaq",114:"annas nas"};
-const normSurah=x=>String(x||"").toLowerCase().replace(/[^a-z0-9]/g,"");
-function paintSurah(q){
-  const nq=normSurah(q);
-  const list=daftarSurah.filter(s=>!nq||normSurah(s.englishName).includes(nq)||normSurah(s.englishNameTranslation).includes(nq)||(ALIAS_SURAH[s.number]||"").split(" ").some(a=>a.includes(nq))||String(s.number)===nq);
-  $("surahList").innerHTML=list.map(s=>'<button type="button" data-surah="'+s.number+'"><span class="surah-no">'+s.number+'</span><span class="surah-info"><b>'+esc(s.namaIndo||s.englishName)+'</b><small>'+esc(s.artiIndo||s.englishNameTranslation)+' · '+s.numberOfAyahs+' ayat · '+(s.revelationType==="Meccan"?"Makkiyah":"Madaniyah")+'</small></span><span class="surah-arab">'+esc(s.name)+'</span></button>').join("")||'<p class="note">Surah tidak ditemukan.</p>';
-  document.querySelectorAll("[data-surah]").forEach(b=>b.onclick=()=>bukaSurah(b.dataset.surah));
-}
-$("cariSurah").oninput=e=>paintSurah(e.target.value.trim().toLowerCase());
-function warnaTajwid(teks){
-  // Format API AlQuran Cloud: [h:1[ٱ] atau [l[ل] — kode, nomor opsional, lalu huruf di dalam kurung
-  const WARNA={h:"#9333ea",s:"#9333ea",l:"#9333ea",f:"#9333ea",c:"#9333ea",
-    n:"#c0392b",p:"#c0392b",m:"#c0392b",o:"#c0392b",q:"#2563eb",
-    g:"#1e7a46",a:"#1e7a46",u:"#1e7a46",w:"#1e7a46",d:"#1e7a46",b:"#1e7a46",i:"#1e7a46"};
-  return esc(teks).replace(/\[([a-z])(?::\d+)?\[([^\]]*)\]/g,
-    (m,k,isi)=>'<span style="color:'+(WARNA[k]||"#9333ea")+'">'+isi+'</span>');
-}
-async function bukaSurah(no,keAyat){
-  hentikanPutarSurat();if(audioAyat){audioAyat.pause();resetAudioBtn();}
-  $("quranIsi").innerHTML='<p class="note">⏳ Memuat surah…</p>';
-  try{
-    const r=await fetch("https://api.alquran.cloud/v1/surah/"+no+"/editions/quran-tajweed,en.transliteration,id.indonesian");
-    const j=await r.json();const[arab,latin,arti]=j.data;
-    const infoIndo=daftarSurah.find(x=>x.number===arab.number)||{};
-    surahAktif={no:arab.number,nama:infoIndo.namaIndo||arab.englishName,namaArab:arab.name,artiNama:infoIndo.artiIndo||arab.englishNameTranslation,turun:arab.revelationType,jumlah:arab.numberOfAyahs,
-      halaman:(arab.ayahs[arab.ayahs.length-1].page-arab.ayahs[0].page+1),
-      ayat:arab.ayahs.map((a,i)=>({no:a.numberInSurah,global:a.number,juz:a.juz,halaman:a.page,arab:bersihArab(a.text),latin:latin.ayahs[i].text,arti:arti.ayahs[i].text}))};
-    const penanda=ambilPenanda();
-    $("quranIsi").innerHTML="<h3 style='color:#8a6508'>"+arab.number+". "+esc(surahAktif.nama)+" ("+esc(surahAktif.artiNama)+") — "+esc(arab.name)+"</h3>"
-     +'<div id="pemutarSurat"><button type="button" id="btnPutarSurat">▶ Putar Surat ini</button>'
-     +'<span id="infoAyatDiputar">🎧 '+arab.numberOfAyahs+' ayat · Mishary Alafasy</span>'
-     +'<span class="bar-ayat"><span id="isiBarAyat" style="display:block"></span></span>'
-     +'<button type="button" id="btnStopSurat" disabled>⏹ Stop</button>'
-     +'<span class="petunjuk">Ayat yang dibaca disorot hijau dan layar mengikuti. Mau mulai dari tengah? Ketuk ▶ Mulai di ayat mana pun.</span></div>' 
-     +arab.ayahs.map((a,i)=>{
-       const ditandai=penanda&&penanda.surah===arab.number&&penanda.ayat===a.numberInSurah;
-       return '<div class="ayat'+(ditandai?" ayat-penanda":"")+'" id="ayat-'+a.numberInSurah+'"><span class="nomor">'+a.numberInSurah+'</span>'
-       +(ditandai?'<span class="label-penanda">🔖 Terakhir dibaca</span>':"")
-       +(window.ReligizzAkun&&ReligizzAkun.data().quran&&ReligizzAkun.data().quran.penanda&&ReligizzAkun.data().quran.penanda[arab.number+"_"+a.numberInSurah]?'<span class="label-penanda">📌 Penanda</span>':"")
-       +'<div class="arab">'+warnaTajwid(a.text)+'</div>'
-       +'<div class="latin">'+esc(latin.ayahs[i].text)+'</div><div class="arti">'+esc(arti.ayahs[i].text)+'</div>'
-       +'<div class="ayat-tools">'
-       +'<button type="button" data-tool="audio" data-ayat="'+a.numberInSurah+'" title="Dengarkan ayat ini saja"><span class="audio-ikon">🔊</span><small>Audio</small></button>'
-       +'<button type="button" data-tool="mulai" data-ayat="'+a.numberInSurah+'" title="Putar dari ayat ini sampai akhir surat"><span>▶️</span><small>Mulai</small></button>'
-       +'<button type="button" data-tool="penanda" data-ayat="'+a.numberInSurah+'" title="Tandai terakhir dibaca (akun)">🔖<small>Terakhir</small></button>'
-       +'<button type="button" data-tool="tandai" data-ayat="'+a.numberInSurah+'" title="Penanda ayat (akun)">📌<small>Penanda</small></button>'
-       +'<button type="button" data-tool="copy" data-ayat="'+a.numberInSurah+'" title="Copy ayat">📋<small>Copy</small></button>'
-       +'<button type="button" data-tool="share" data-ayat="'+a.numberInSurah+'" title="Bagikan ayat">📤<small>Share</small></button>'
-       +'<button type="button" data-tool="mata" data-ayat="'+a.numberInSurah+'" title="Sembunyikan/tampilkan latin & terjemahan"><span class="mata-ikon">👁️</span><small>Latin</small></button>'
-       +'<button type="button" data-tool="info" data-ayat="'+a.numberInSurah+'" title="Rincian ayat & surah">ℹ️<small>Rincian</small></button>'
-       +'</div></div>';}).join("");
-    document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>toolAyat(b.dataset.tool,Number(b.dataset.ayat),b));
-    $("btnPutarSurat").onclick=togglePutarSurat;
-    $("btnStopSurat").onclick=()=>{hentikanPutarSurat();toastQuran("⏹ Pemutaran surat dihentikan");};
-    const hdr=document.querySelector("header");if(hdr)$("pemutarSurat").style.top=(hdr.offsetHeight+8)+"px";
-    if(keAyat){const el=$("ayat-"+keAyat);if(el)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"center"}),150);}
-    else $("quranIsi").scrollIntoView({behavior:"smooth"});
-  }catch(e){$("quranIsi").innerHTML='<p class="note">Gagal memuat surah, coba lagi.</p>';}
-}
-let surahAktif=null;
-const URUTAN_WAHYU=[96,68,73,74,1,111,81,87,92,89,93,94,103,100,108,102,107,109,105,113,114,112,53,80,97,91,85,95,106,101,75,104,77,50,90,86,54,38,7,72,36,25,35,19,20,56,26,27,28,17,10,11,12,15,6,37,31,34,39,40,41,42,43,44,45,46,51,88,18,16,71,14,21,23,32,52,67,69,70,78,79,82,84,30,29,83,2,8,3,33,60,4,99,57,47,13,55,76,65,98,59,24,22,63,58,49,66,64,61,62,48,5,9,110];
-function bersihArab(t){return String(t||"").replace(/\[[a-z](?::\d+)?\[([^\]]*)\]/g,"$1").trim();}
-function ambilPenanda(){try{return JSON.parse(localStorage.getItem("religizzPenanda")||"null");}catch(e){return null;}}
-function toastQuran(pesan){
-  let t=$("toastQuran");
-  if(!t){t=document.createElement("div");t.id="toastQuran";t.style.cssText="position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#14532d;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw;text-align:center";document.body.appendChild(t);}
-  t.textContent=pesan;t.style.display="block";clearTimeout(t._timer);t._timer=setTimeout(()=>t.style.display="none",2600);
-}
-function paintPenandaBanner(){
-  const box=$("penandaBanner");if(!box)return;
-  const p=ambilPenanda();
-  const penanda=(window.ReligizzAkun&&ReligizzAkun.data().quran&&ReligizzAkun.data().quran.penanda)||{};
-  const daftar=Object.values(penanda).sort((a,b)=>a.surah-b.surah||a.ayat-b.ayat);
-  let h="";
-  if(p)h+='<div class="card" style="margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>🔖 Terakhir dibaca: <b>'+esc(p.nama)+' ayat '+p.ayat+'</b>'+(window.__uid?"":" (masuk akun agar sama di HP lain)")+'</span><button type="button" class="btn" id="btnLanjutBaca">▶ Lanjutkan</button></div>';
-  if(daftar.length)h+='<div class="card" style="margin-bottom:12px"><b>📌 Penanda ayatku</b><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'
-    +daftar.map(x=>'<button type="button" class="btn ghost" data-penanda-surah="'+x.surah+'" data-penanda-ayat="'+x.ayat+'">'+esc(x.nama||("Surah "+x.surah))+' : '+x.ayat+'</button>').join("")+'</div></div>';
-  box.innerHTML=h;
-  const btn=$("btnLanjutBaca");
-  if(btn)btn.onclick=()=>bukaSurah(p.surah,p.ayat);
-  box.querySelectorAll("[data-penanda-surah]").forEach(b=>b.onclick=()=>bukaSurah(Number(b.dataset.penandaSurah),Number(b.dataset.penandaAyat)));
-}
-function toolAyat(tool,noAyat,btn){
-  if(!surahAktif)return;
-  const a=surahAktif.ayat.find(x=>x.no===noAyat);if(!a)return;
-  if(tool==="penanda"){
-    if(!window.ReligizzAkun||!ReligizzAkun.simpanTerakhirBaca(surahAktif.no,surahAktif.nama,noAyat))return;
-    document.querySelectorAll(".ayat-penanda").forEach(el=>el.classList.remove("ayat-penanda"));
-    document.querySelectorAll(".label-penanda").forEach(el=>{if(el.textContent.indexOf("Terakhir")>-1)el.remove();});
-    const el=$("ayat-"+noAyat);el.classList.add("ayat-penanda");
-    el.querySelector(".nomor").insertAdjacentHTML("afterend",'<span class="label-penanda">🔖 Terakhir dibaca</span>');
-    paintPenandaBanner();toastQuran("🔖 Terakhir dibaca: "+surahAktif.nama+" ayat "+noAyat+" — tersinkron ke akunmu");
-  }
-  else if(tool==="tandai"){
-    if(!window.ReligizzAkun)return;
-    const hasil=ReligizzAkun.togglePenandaAyat(surahAktif.no,surahAktif.nama,noAyat);
-    if(hasil===null)return;
-    toastQuran(hasil?"📌 Penanda ayat disimpan ke akunmu":"📌 Penanda ayat dihapus");
-    paintPenandaBanner();
-    if(surahAktif)bukaSurah(surahAktif.no,noAyat);
-  }
-  else if(tool==="mata"){
-    const el=$("ayat-"+noAyat);
-    const sembunyi=el.classList.toggle("tanpa-latin-arti");
-    btn.querySelector(".mata-ikon").textContent=sembunyi?"🙈":"👁️";
-  }
-  else if(tool==="audio"){putarAudioAyat(a,btn);}
-  else if(tool==="mulai"){mulaiPutarSurat(noAyat-1);}
-  else if(tool==="copy"){menuCopy(a,btn);}
-  else if(tool==="share"){shareAyat(a);}
-  else if(tool==="info"){rincianAyat(a);}
-}
-
-/* pemutarSuratMulai */
-let audioAyat=null,audioBtn=null,audioBerikutnya=null;
-let putarSuratState=null; // {idx,total,jeda,gagal}
-function resetAudioBtn(){if(audioBtn){const i=audioBtn.querySelector(".audio-ikon");if(i)i.textContent="🔊";}audioBtn=null;}
-function urlAudioAyat(a){return "https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+a.global+".mp3";}
-function paintPemutar(){
-  const btn=$("btnPutarSurat"),info=$("infoAyatDiputar"),bar=$("isiBarAyat"),stop=$("btnStopSurat");
-  if(!btn||!info||!surahAktif)return;
-  if(!putarSuratState){
-    btn.textContent="▶ Putar Surat ini";
-    info.textContent="🎧 "+surahAktif.jumlah+" ayat · Mishary Alafasy";
-    if(bar)bar.style.width="0";
-    if(stop)stop.disabled=true;
-    return;
-  }
-  const a=surahAktif.ayat[putarSuratState.idx];
-  btn.textContent=putarSuratState.jeda?"▶ Lanjut":"⏸ Pause";
-  info.textContent=(putarSuratState.jeda?"⏸ Jeda · ":"🔊 Sedang dibaca · ")+"Ayat "+a.no+" dari "+putarSuratState.total;
-  if(bar)bar.style.width=Math.round((putarSuratState.idx+1)/putarSuratState.total*100)+"%";
-  if(stop)stop.disabled=false;
-}
-function sorotAyatDiputar(idx,scroll){
-  document.querySelectorAll(".ayat-diputar").forEach(el=>el.classList.remove("ayat-diputar"));
-  if(idx==null||!surahAktif)return;
-  const el=$("ayat-"+surahAktif.ayat[idx].no);
-  if(!el)return;
-  el.classList.add("ayat-diputar");
-  if(scroll)el.scrollIntoView({behavior:"smooth",block:"center"});
-}
-function hentikanPutarSurat(){
-  if(audioAyat){audioAyat.onended=null;audioAyat.onerror=null;audioAyat.pause();}
-  putarSuratState=null;audioBerikutnya=null;
-  resetAudioBtn();sorotAyatDiputar(null,false);paintPemutar();
-}
-function mulaiPutarSurat(dariIdx){
-  if(!surahAktif||!surahAktif.ayat.length)return;
-  const idx=Math.max(0,Math.min(dariIdx||0,surahAktif.ayat.length-1));
-  putarSuratState={idx:idx,total:surahAktif.ayat.length,jeda:false,gagal:0};
-  mainkanAyatSurat(idx,true);
-}
-function mainkanAyatSurat(idx,scroll){
-  if(!putarSuratState||!surahAktif)return;
-  const a=surahAktif.ayat[idx];
-  if(!a){const nama=surahAktif.nama;hentikanPutarSurat();toastQuran("✅ Selesai memutar surat "+nama);return;}
-  putarSuratState.idx=idx;putarSuratState.jeda=false;
-  if(audioAyat){audioAyat.onended=null;audioAyat.onerror=null;audioAyat.pause();}
-  resetAudioBtn();
-  audioAyat=new Audio(urlAudioAyat(a));
-  const btnAyat=document.querySelector('[data-tool="audio"][data-ayat="'+a.no+'"]');
-  if(btnAyat){audioBtn=btnAyat;const i=btnAyat.querySelector(".audio-ikon");if(i)i.textContent="⏸";}
-  sorotAyatDiputar(idx,scroll);
-  paintPemutar();
-  const berikut=surahAktif.ayat[idx+1];
-  audioBerikutnya=berikut?new Audio(urlAudioAyat(berikut)):null;
-  if(audioBerikutnya)audioBerikutnya.preload="auto";
-  try{
-    if("mediaSession" in navigator){
-      navigator.mediaSession.metadata=new MediaMetadata({title:surahAktif.nama+" ayat "+a.no+" dari "+putarSuratState.total,artist:"Mishary Alafasy",album:"Religizz Quran"});
-      navigator.mediaSession.setActionHandler("pause",togglePutarSurat);
-      navigator.mediaSession.setActionHandler("play",togglePutarSurat);
-      navigator.mediaSession.setActionHandler("stop",hentikanPutarSurat);
-      navigator.mediaSession.setActionHandler("nexttrack",()=>{if(putarSuratState)mainkanAyatSurat(putarSuratState.idx+1,true);});
-      navigator.mediaSession.setActionHandler("previoustrack",()=>{if(putarSuratState)mainkanAyatSurat(Math.max(0,putarSuratState.idx-1),true);});
-    }
-  }catch(e){}
-  audioAyat.onended=()=>{if(putarSuratState){putarSuratState.gagal=0;mainkanAyatSurat(idx+1,true);}};
-  audioAyat.onerror=()=>{
-    if(!putarSuratState)return;
-    putarSuratState.gagal++;
-    if(putarSuratState.gagal>=3){hentikanPutarSurat();toastQuran("⚠️ Audio gagal dimuat, periksa koneksi lalu coba lagi");return;}
-    toastQuran("⚠️ Ayat "+a.no+" gagal dimuat, lanjut ayat berikutnya");
-    mainkanAyatSurat(idx+1,true);
-  };
-  audioAyat.play().catch(()=>{
-    if(!putarSuratState)return;
-    putarSuratState.jeda=true;resetAudioBtn();paintPemutar();
-    toastQuran("⚠️ Audio belum bisa diputar, ketuk ▶ Lanjut");
-  });
-}
-function togglePutarSurat(){
-  if(!putarSuratState){mulaiPutarSurat(0);return;}
-  if(putarSuratState.jeda){
-    putarSuratState.jeda=false;paintPemutar();
-    const a=surahAktif.ayat[putarSuratState.idx];
-    const btnAyat=document.querySelector('[data-tool="audio"][data-ayat="'+a.no+'"]');
-    if(btnAyat){audioBtn=btnAyat;const i=btnAyat.querySelector(".audio-ikon");if(i)i.textContent="⏸";}
-    if(audioAyat)audioAyat.play().catch(()=>{putarSuratState.jeda=true;resetAudioBtn();paintPemutar();});
-  }else{
-    putarSuratState.jeda=true;
-    if(audioAyat)audioAyat.pause();
-    resetAudioBtn();paintPemutar();
-  }
-}
-function putarAudioAyat(a,btn){
-  if(putarSuratState){
-    const idxAktif=putarSuratState.idx;
-    if(surahAktif&&surahAktif.ayat[idxAktif]&&surahAktif.ayat[idxAktif].no===a.no){togglePutarSurat();return;}
-    hentikanPutarSurat();
-  }
-  if(audioAyat&&audioBtn===btn&&!audioAyat.paused){audioAyat.pause();resetAudioBtn();return;}
-  if(audioAyat){audioAyat.onended=null;audioAyat.onerror=null;audioAyat.pause();resetAudioBtn();}
-  audioAyat=new Audio(urlAudioAyat(a));
-  audioBtn=btn;btn.querySelector(".audio-ikon").textContent="⏸";
-  audioAyat.onended=resetAudioBtn;
-  audioAyat.onerror=()=>{resetAudioBtn();toastQuran("⚠️ Audio ayat gagal dimuat, coba lagi");};
-  audioAyat.play().catch(()=>{resetAudioBtn();toastQuran("⚠️ Audio ayat gagal diputar");});
-}
-/* pemutarSuratSelesai */
-function menuCopy(a,btn){
-  tutupMenuCopy();
-  const m=document.createElement("div");m.id="menuCopy";
-  m.style.cssText="position:absolute;z-index:9998;background:#fff;border:1px solid #d4af37;border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.25);padding:8px;display:flex;flex-direction:column;gap:4px;min-width:210px";
-  const pilihan=[["arab","📋 Copy teks Arab"],["latin","📋 Copy latin"],["arti","📋 Copy terjemahan"],["semua","📋 Copy semuanya"]];
-  m.innerHTML=pilihan.map(p=>'<button type="button" data-copy="'+p[0]+'" style="padding:10px 14px;border:0;border-radius:10px;background:#fff8e1;color:#3f3413;font-weight:700;text-align:left;cursor:pointer">'+p[1]+'</button>').join("");
-  document.body.appendChild(m);
-  const r=btn.getBoundingClientRect();
-  m.style.top=(window.scrollY+r.bottom+6)+"px";
-  m.style.left=Math.max(8,Math.min(window.scrollX+r.left,window.innerWidth-226))+"px";
-  m.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
-    const jenis=b.dataset.copy;
-    const teks=jenis==="arab"?a.arab:jenis==="latin"?a.latin:jenis==="arti"?a.arti
-      :a.arab+"\n\n"+a.latin+"\n\n"+a.arti+"\n\n(QS. "+surahAktif.nama+" : "+a.no+")";
-    try{await navigator.clipboard.writeText(teks);toastQuran("📋 Ayat tersalin ✓");}
-    catch(e){
-      const ta=document.createElement("textarea");ta.value=teks;document.body.appendChild(ta);ta.select();
-      try{document.execCommand("copy");toastQuran("📋 Ayat tersalin ✓");}catch(e2){toastQuran("Gagal menyalin, coba lagi");}
-      ta.remove();
-    }
-    tutupMenuCopy();
-  });
-  setTimeout(()=>document.addEventListener("click",tutupMenuCopyLuar),50);
-}
-function tutupMenuCopy(){const m=$("menuCopy");if(m)m.remove();document.removeEventListener("click",tutupMenuCopyLuar);}
-function tutupMenuCopyLuar(e){const m=$("menuCopy");if(m&&!m.contains(e.target))tutupMenuCopy();}
-async function shareAyat(a){
-  toastQuran("⏳ Membuat gambar ayat…");
-  try{
-    const blob=await gambarAyat(a);
-    const file=new File([blob],"religizz-"+surahAktif.nama.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-ayat-"+a.no+".png",{type:"image/png"});
-    // otomatis terunduh juga, supaya bisa dibagikan manual ke semua sosmed termasuk WA
-    const urlUnduh=URL.createObjectURL(blob);const linkUnduh=document.createElement("a");
-    linkUnduh.href=urlUnduh;linkUnduh.download=file.name;document.body.appendChild(linkUnduh);linkUnduh.click();linkUnduh.remove();
-    setTimeout(()=>URL.revokeObjectURL(urlUnduh),4000);
-    const teks=a.arab+"\n\n"+a.arti+"\n\n(QS. "+surahAktif.nama+" : "+a.no+") — Religizz";
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:"QS. "+surahAktif.nama+" : "+a.no,text:teks});
-    }else if(navigator.share){
-      await navigator.share({title:"QS. "+surahAktif.nama+" : "+a.no,text:teks,url:"https://farizgenz.github.io/religizz/"});
-    }else{
-      const url=URL.createObjectURL(blob);const link=document.createElement("a");
-      link.href=url;link.download=file.name;document.body.appendChild(link);link.click();link.remove();
-      toastQuran("📤 Gambar ayat terunduh, siap dibagikan");
-    }
-  }catch(e){if(e&&e.name!=="AbortError")toastQuran("Gagal membagikan, coba lagi");}
-}
-function bungkusTeks(ctx,teks,x,y,maxLebar,tinggiBaris){
-  const kata=String(teks).split(/\s+/);let baris="";
-  for(const k of kata){
-    const coba=baris?baris+" "+k:k;
-    if(ctx.measureText(coba).width>maxLebar&&baris){ctx.fillText(baris,x,y);y+=tinggiBaris;baris=k;}
-    else baris=coba;
-  }
-  if(baris){ctx.fillText(baris,x,y);y+=tinggiBaris;}
-  return y;
-}
-async function gambarAyat(a){
-  const c=document.createElement("canvas");c.width=1080;c.height=1080;
-  const ctx=c.getContext("2d");
-  const grad=ctx.createLinearGradient(0,0,0,1080);grad.addColorStop(0,"#fffaf0");grad.addColorStop(1,"#f3e3ae");
-  ctx.fillStyle=grad;ctx.fillRect(0,0,1080,1080);
-  ctx.strokeStyle="#d4af37";ctx.lineWidth=10;ctx.strokeRect(36,36,1008,1008);
-  ctx.textAlign="center";ctx.fillStyle="#8a6508";
-  ctx.font="800 44px Georgia,serif";
-  ctx.fillText("QS. "+surahAktif.nama+" : "+a.no,540,130);
-  ctx.fillStyle="#14532d";ctx.direction="rtl";
-  ctx.font="64px 'Traditional Arabic','Amiri',serif";
-  let y=bungkusTeks(ctx,a.arab,540,270,880,104);
-  ctx.direction="ltr";ctx.fillStyle="#3f3413";
-  ctx.font="italic 36px Georgia,serif";
-  y=bungkusTeks(ctx,a.latin,540,y+36,860,52);
-  ctx.font="38px Georgia,serif";ctx.fillStyle="#5c4a12";
-  bungkusTeks(ctx,"“"+a.arti+"”",540,y+30,860,56);
-  // watermark logo Religizz
-  try{
-    const r=await fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings.json");
-    const s=await r.json();const src=s&&(s.logo||s.favicon);
-    if(src){
-      const img=new Image();
-      await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=src;});
-      ctx.save();ctx.globalAlpha=.98;
-      const ukuran=230;ctx.drawImage(img,540-ukuran/2,1080-ukuran-56,ukuran,ukuran);
-      ctx.restore();
-    }
-  }catch(e){}
-  return new Promise(res=>c.toBlob(res,"image/png"));
-}
-const tafsirCache={};
-async function rincianAyat(a){
-  tutupRincian();
-  const urutan=URUTAN_WAHYU.indexOf(surahAktif.no)+1;
-  const ov=document.createElement("div");ov.id="rincianOv";
-  ov.style.cssText="position:fixed;inset:0;background:rgba(20,16,4,.62);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px";
-  const baris=(label,nilai)=>'<div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid #f3e3ae"><span style="opacity:.75">'+label+'</span><b style="text-align:right">'+nilai+'</b></div>';
-  ov.innerHTML='<div style="background:#fffaf0;color:#3f3413;border-radius:20px;max-width:520px;width:100%;max-height:86dvh;overflow-y:auto;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.4)">'
-    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="margin:0;color:#8a6508">ℹ️ Rincian Surah & Ayat</h3>'
-    +'<button type="button" id="rincianX" style="width:36px;height:36px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-weight:800;cursor:pointer">✕</button></div>'
-    +baris("Surah",surahAktif.no+". "+esc(surahAktif.nama)+" "+esc(surahAktif.namaArab))
-    +baris("Arti nama",esc(surahAktif.artiNama))
-    +baris("Golongan",surahAktif.turun==="Meccan"?"Makkiyah":"Madaniyah")
-    +baris("Jumlah ayat",surahAktif.jumlah+" ayat")
-    +baris("Urutan wahyu","ke-"+urutan)
-    +baris("Ayat terpilih","Ayat "+a.no)
-    +baris("Juz","Juz "+a.juz)
-    +baris("Halaman mushaf","Halaman "+a.halaman+" (surah ini "+surahAktif.halaman+" halaman)")
-    +'<h4 style="color:#8a6508;margin:16px 0 6px">📚 Tafsir ayat '+a.no+'</h4>'
-    +'<div id="rincianTafsir" style="line-height:1.65;font-size:.95rem">⏳ Memuat tafsir…</div>'
-    +'</div>';
-  document.body.appendChild(ov);
-  ov.onclick=e=>{if(e.target===ov)tutupRincian();};
-  $("rincianX").onclick=tutupRincian;
-  try{
-    if(!tafsirCache[surahAktif.no]){
-      const r=await fetch("https://equran.id/api/v2/tafsir/"+surahAktif.no);const j=await r.json();
-      tafsirCache[surahAktif.no]=j.data;
-    }
-    const d=tafsirCache[surahAktif.no];
-    const t=(d.tafsir||[]).find(x=>x.ayat===a.no);
-    const box=$("rincianTafsir");if(!box)return;
-    box.innerHTML=(t?esc(t.teks).replace(/\n/g,"<br>"):"Tafsir ayat ini belum tersedia.")
-      +(d.deskripsi?'<h4 style="color:#8a6508;margin:16px 0 6px">Tentang surah ini</h4>'+d.deskripsi:"")
-      +'<p class="note" style="margin-top:12px">Tafsir & keterangan dari equran.id (Kemenag).</p>';
-  }catch(e){const box=$("rincianTafsir");if(box)box.textContent="Gagal memuat tafsir, coba lagi.";}
-}
-function tutupRincian(){const ov=$("rincianOv");if(ov)ov.remove();}
 
 // Artikel dari Firebase religizz node religizzSite
 try{
@@ -1121,10 +739,12 @@ document.querySelectorAll("input").forEach(inp=>{
 // Tombol melayang seperti farizgenz
 $("fabMenuBtn").onclick=()=>{const f=$("fabPilihan");f.style.display=f.style.display==="flex"?"none":"flex";};
 document.querySelectorAll("[data-fitur]").forEach(b=>b.onclick=()=>bukaFitur(b.dataset.fitur));
+$("fabQuran").onclick=()=>{location.href="quran.html";};
 function tutupPanel(){$("panelFitur").style.display="none";document.body.style.overflow="";if(window.setAktifBawah)setAktifBawah("beranda");}
 function bukaFitur(nama){
+  if(nama==="quran"){location.href="quran.html";return;}
   $("fabPilihan").style.display="none";
-  ["agenda","quran","kiblat"].forEach(v=>$("view-"+v).hidden=v!==nama);
+  ["agenda","kiblat"].forEach(v=>$("view-"+v).hidden=v!==nama);
   $("panelFitur").style.display="block";document.body.style.overflow="hidden";
   if(nama==="agenda")paintAgenda();
   if(window.setAktifBawah)setAktifBawah(nama);
@@ -1158,8 +778,8 @@ setInterval(()=>{
   $("ramadhanCountdown").textContent=hari+" hari "+String(jam).padStart(2,"0")+":"+String(menit).padStart(2,"0")+":"+String(detik).padStart(2,"0");
 },1000);
 muatRamadhan();
-muatJadwal();muatSurah();paintPenandaBanner();paintAgenda();
-document.addEventListener("religizz-akun",()=>{paintPenandaBanner();paintAgenda();});
+muatJadwal();paintKartuQuran();paintAgenda();
+document.addEventListener("religizz-akun",()=>{paintKartuQuran();paintAgenda();});
 ambilLokasiPresisi(()=>muatJadwal(),null);
 </script><style id="hamburgerCss">
 #btnHamburger{display:none;background:none;border:none;font-size:1.7rem;cursor:pointer;color:#0b6e4f;padding:4px 6px}
@@ -1215,7 +835,6 @@ html[data-tema="gelap"] .note{color:#cbbd8f}
 html[data-tema="gelap"] .agenda-item,html[data-tema="gelap"] .ayat,html[data-tema="gelap"] .artikel,html[data-tema="gelap"] .agenda-admin-item{border-bottom-color:#3a331f}
 html[data-tema="gelap"] .pilih button{background:#262115;color:#e8c96a;border-color:#6b5207}
 html[data-tema="gelap"] .pilih button.on{background:#1e7a46;color:#fff}
-html[data-tema="gelap"] .surah-list button{background:#262115;color:#f3e9cf;border-bottom-color:#3a331f}
 html[data-tema="gelap"] .arab{color:#f7efda}
 html[data-tema="gelap"] .arti{color:#e8dcc0}
 html[data-tema="gelap"] #kompas{background:radial-gradient(circle,#262115,#171410)}
@@ -1440,7 +1059,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 </style>
 <nav id="menuBawah" aria-label="Menu bawah Religizz">
 <a href="./" data-bawah="beranda"><span class="mb-ikon">🏠</span>Beranda</a>
-<a href="./?fitur=quran" data-bawah="quran"><span class="mb-ikon">📖</span>Quran</a>
+<a href="quran.html" data-bawah="quran"><span class="mb-ikon">📖</span>Quran</a>
 <a href="sholat.html?v=20261226c" data-bawah="sholat"><span class="mb-ikon">🧎</span>Sholat</a>
 <a href="masjid.html" data-bawah="masjid"><span class="mb-ikon">🕌</span>Masjid</a>
 <a href="makkah-madinah.html" data-bawah="makkah"><span class="mb-ikon">🕋</span>Makkah</a>
@@ -1449,7 +1068,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 <script id="menuBawahJs">
 (function(){
   var p=location.pathname;
-  var aktif=p.indexOf("makkah-madinah.html")>-1?"makkah":(p.indexOf("masjid.html")>-1?"masjid":(p.indexOf("sholat.html")>-1?"sholat":(p.indexOf("doa.html")>-1?"doa":"beranda")));
+  var aktif=p.indexOf("makkah-madinah.html")>-1?"makkah":(p.indexOf("masjid.html")>-1?"masjid":(p.indexOf("sholat.html")>-1?"sholat":(p.indexOf("doa.html")>-1?"doa":((p.indexOf("quran.html")>-1||p.indexOf("surat.html")>-1)?"quran":"beranda"))));
   window.setAktifBawah=function(k){
     document.querySelectorAll("#menuBawah a").forEach(function(a){a.classList.toggle("aktif",a.dataset.bawah===k);});
   };
@@ -1462,18 +1081,19 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
   document.querySelectorAll("#menuBawah a").forEach(function(a){
     a.addEventListener("click",function(e){
       var k=a.dataset.bawah;
-      if(k==="sholat"||k==="doa"||k==="masjid"||k==="makkah")return;
+      if(k==="sholat"||k==="doa"||k==="masjid"||k==="makkah"||k==="quran")return;
       e.preventDefault();
       if(k==="beranda"){tutupPanel();window.scrollTo({top:0,behavior:"smooth"});}
       else bukaFitur(k);
     });
   });
   var fitur=new URLSearchParams(location.search).get("fitur");
-  if(fitur==="agenda"||fitur==="quran"||fitur==="kiblat")bukaFitur(fitur);
+  if(fitur==="quran")location.replace("quran.html");
+  else if(fitur==="agenda"||fitur==="kiblat")bukaFitur(fitur);
   if(new URLSearchParams(location.search).get("notif")==="1"){var bn=document.getElementById("btnNotif");if(bn)setTimeout(function(){bn.click();},600);}
 })();
 </script>
 <!-- headerSeragam -->
 <script src="akun-bersama.js?v=20261228b"></script>
-<script src="header-bersama.js?v=20261228b"></script>
+<script src="header-bersama.js?v=20261228c"></script>
 </body></html>

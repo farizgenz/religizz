@@ -7,10 +7,10 @@
 (function(){
 "use strict";
 var NAV=[["./#adzan","🕐 Jadwal Adzan",""],["./#agendaAdmin","🗓️ Agenda",""],["./#artikel","📰 Artikel",""],
-["sholat.html?v=20261226c","🕌 Sholat","sholat.html"],["masjid.html","🕌 Masjid","masjid.html"],
+["quran.html","📖 Quran","quran.html"],["sholat.html?v=20261226c","🕌 Sholat","sholat.html"],["masjid.html","🕌 Masjid","masjid.html"],
 ["makkah-madinah.html","🕋 Makkah & Madinah","makkah-madinah.html"],["doa.html","🤲 Doa","doa.html"],
 ["https://farizgenz.github.io/farizgenz/","🏠 farizgenz",""]];
-var BAWAH=[["./","beranda","🏠","Beranda"],["./?fitur=quran","quran","📖","Quran"],
+var BAWAH=[["./","beranda","🏠","Beranda"],["quran.html","quran","📖","Quran"],
 ["sholat.html?v=20261226c","sholat","🧎","Sholat"],["masjid.html","masjid","🕌","Masjid"],
 ["makkah-madinah.html","makkah","🕋","Makkah"],["doa.html","doa","🤲","Doa"]];
 var TOMBOL=[["btnNotifHdr","🔔","Notifikasi adzan dan artikel baru","Notifikasi adzan & artikel baru"],
@@ -44,7 +44,7 @@ siap(function(){
   if(!nav){nav=document.createElement("nav");header.appendChild(nav);}
   var path=location.pathname;
   nav.innerHTML=NAV.map(function(n){
-    var aktif=n[2]&&path.indexOf(n[2])>-1?' class="aktif"':"";
+    var aktif=n[2]&&(path.indexOf(n[2])>-1||(n[2]==="quran.html"&&path.indexOf("surat.html")>-1))?' class="aktif"':"";
     return '<a href="'+n[0]+'"'+aktif+'>'+n[1]+"</a>";
   }).join("");
   /* Tombol identik, urutan tetap */
@@ -69,13 +69,14 @@ siap(function(){
   /* Menu bawah identik */
   var bawah=document.getElementById("menuBawah");
   if(bawah){
-    var tanda=[].map.call(bawah.querySelectorAll("a"),function(a){return a.dataset.bawah;}).join(",");
-    if(tanda!==BAWAH.map(function(n){return n[1];}).join(","))
+    var tanda=[].map.call(bawah.querySelectorAll("a"),function(a){return a.dataset.bawah+"="+(a.getAttribute("href")||"");}).join(",");
+    if(tanda!==BAWAH.map(function(n){return n[1]+"="+n[0];}).join(","))
     bawah.innerHTML=BAWAH.map(function(n){
       return '<a href="'+n[0]+'" data-bawah="'+n[1]+'"><span class="mb-ikon">'+n[2]+"</span>"+n[3]+"</a>";
     }).join("");
     var aktif=path.indexOf("makkah-madinah.html")>-1?"makkah":path.indexOf("masjid.html")>-1?"masjid":
-      path.indexOf("sholat.html")>-1?"sholat":path.indexOf("doa.html")>-1?"doa":"beranda";
+      path.indexOf("sholat.html")>-1?"sholat":path.indexOf("doa.html")>-1?"doa":
+      (path.indexOf("quran.html")>-1||path.indexOf("surat.html")>-1)?"quran":"beranda";
     bawah.querySelectorAll("a").forEach(function(a){a.classList.toggle("aktif",a.dataset.bawah===aktif);});
   }
   /* Tiba dari halaman lain: buka panel Akun/Pengaturan */

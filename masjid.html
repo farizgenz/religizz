@@ -39,7 +39,7 @@ h1{color:#8a6508;margin:6px 0}
 .jarak{display:inline-block;background:#1e7a46;color:#fff;font-weight:800;font-size:.8rem;padding:3px 10px;border-radius:999px;margin-bottom:6px}
 .alamat{color:#5c4a12;font-size:.92rem;line-height:1.5;margin:0 0 10px}
 .masjid-aksi{display:flex;gap:8px;flex-wrap:wrap}
-.masjid-aksi .btn{padding:9px 16px;font-size:.88rem}
+.masjid-aksi .btn{width:44px;height:44px;padding:0;font-size:1.15rem;border-radius:50%}
 .radius-baris{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
 .radius-baris .radius-label{font-weight:800;color:#8a6508}
 .chip-radius,.chip-jenis,.chip-urut{border:1.5px solid #d4a017;background:#fff;color:#8a6508;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;font-size:.9rem}
@@ -326,10 +326,10 @@ function renderHasil(){
     return '<div class="kartu masjid-item"><div class="masjid-ikon">🕌</div><div class="masjid-isi">'
       +'<h3>'+esc(m.nama)+'</h3><span class="jarak">📍 '+fmtJarak(m.jarak)+'</span>'
       +(m.alamat?'<p class="alamat">'+esc(m.alamat)+'</p>':'')
-      +'<div class="masjid-aksi"><a class="btn btn-utama" target="_blank" rel="noopener" href="'+rute+'">🧭 Rute</a>'
-      +'<a class="btn btn-garis" target="_blank" rel="noopener" href="'+peta+'">🗺️ Lihat di Peta</a>'
-      +'<button type="button" class="btn btn-garis" data-masjid-fav="'+idxMasjid+'" title="Masjid favorit (akun)">'
-      +((window.ReligizzAkun&&ReligizzAkun.data().masjidFavorit[ReligizzAkun.kunciMasjid(m)])?"⭐ Favorit":"☆ Favorit")+'</button></div>'
+      +'<div class="masjid-aksi"><a class="btn btn-utama" target="_blank" rel="noopener" href="'+rute+'" aria-label="Rute" title="Rute">🧭</a>'
+      +'<a class="btn btn-garis" target="_blank" rel="noopener" href="'+peta+'" aria-label="Lihat di Peta" title="Lihat di Peta">🗺️</a>'
+      +'<button type="button" class="btn btn-garis" data-masjid-fav="'+idxMasjid+'" title="Favorit" aria-label="Favorit">'
+      +((window.ReligizzAkun&&ReligizzAkun.data().masjidFavorit[ReligizzAkun.kunciMasjid(m)])?"⭐":"☆")+'</button></div>'
       +'</div></div>';
   }).join("");
   aksiUlang.style.display="none";
@@ -470,7 +470,7 @@ document.addEventListener("click",function(e){
   var m=(window.__hasilMasjidTampil||[])[Number(b.dataset.masjidFav)];if(!m)return;
   var hasil=ReligizzAkun.toggleMasjidFavorit(m);
   if(hasil===null)return;
-  b.textContent=hasil?"⭐ Favorit":"☆ Favorit";
+  b.textContent=hasil?"⭐":"☆";
 });
 function paintMasjidFavorit(){
   var box=$("masjidFavoritBox");if(!box)return;
@@ -478,15 +478,15 @@ function paintMasjidFavorit(){
   var daftar=Object.keys(fav).map(function(k){return fav[k];})
     .sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);});
   if(!window.__uid){box.innerHTML='<div class="kartu"><b>⭐ Masjid Favorit Saya</b><p class="note" style="margin:6px 0 0">🔐 Masuk akun (👤) supaya lokasi & masjid favoritmu tersimpan dan sama di semua HP.</p></div>';return;}
-  if(!daftar.length){box.innerHTML='<div class="kartu"><b>⭐ Masjid Favorit Saya</b><p class="note" style="margin:6px 0 0">Belum ada. Ketuk ☆ Favorit pada masjid di hasil pencarian.</p></div>';return;}
+  if(!daftar.length){box.innerHTML='<div class="kartu"><b>⭐ Masjid Favorit Saya</b><p class="note" style="margin:6px 0 0">Belum ada. Ketuk ☆ pada masjid di hasil pencarian.</p></div>';return;}
   box.innerHTML='<div class="kartu"><b>⭐ Masjid Favorit Saya</b>'+daftar.map(function(m){
     var rute="https://www.google.com/maps/dir/?api=1&destination="+m.lat+","+m.lon;
     var peta="https://www.google.com/maps/search/?api=1&query="+m.lat+","+m.lon;
     return '<div class="masjid-item" style="margin-top:10px"><div class="masjid-ikon">🕌</div><div class="masjid-isi"><h3>'+esc(m.nama)+'</h3>'
       +(m.alamat?'<p class="alamat">'+esc(m.alamat)+'</p>':'')
-      +'<div class="masjid-aksi"><a class="btn btn-utama" target="_blank" rel="noopener" href="'+rute+'">🧭 Rute</a>'
-      +'<a class="btn btn-garis" target="_blank" rel="noopener" href="'+peta+'">🗺️ Lihat di Peta</a>'
-      +'<button type="button" class="btn btn-garis" data-masjid-fav-hapus="'+esc(m.nama)+'" data-lat="'+m.lat+'" data-lon="'+m.lon+'">✕ Hapus</button></div></div></div>';
+      +'<div class="masjid-aksi"><a class="btn btn-utama" target="_blank" rel="noopener" href="'+rute+'" aria-label="Rute" title="Rute">🧭</a>'
+      +'<a class="btn btn-garis" target="_blank" rel="noopener" href="'+peta+'" aria-label="Lihat di Peta" title="Lihat di Peta">🗺️</a>'
+      +'<button type="button" class="btn btn-garis" data-masjid-fav-hapus="'+esc(m.nama)+'" data-lat="'+m.lat+'" data-lon="'+m.lon+'"aria-label="Hapus favorit" title="Hapus favorit">✕</button></div></div></div>';
   }).join("")+'</div>';
   box.querySelectorAll("[data-masjid-fav-hapus]").forEach(function(b){
     b.onclick=function(){if(window.ReligizzAkun)ReligizzAkun.toggleMasjidFavorit(
@@ -644,5 +644,5 @@ else pakaiLokasiSaya();
 <script src="ikon.js?v=20261228b"></script>
 <script src="akun-bersama.js?v=20261228c"></script>
 <script src="font-arab.js?v=20261228a"></script>
-<script src="header-bersama.js?v=20261228g"></script>
+<script src="header-bersama.js?v=20261228h"></script>
 </body></html>

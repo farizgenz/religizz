@@ -82,6 +82,8 @@ $("akPasswordMata").onclick=function(){
   inp.type=lihat?"text":"password";this.textContent=lihat?"🙈":"👁️";inp.focus();
 };
 function buka(msg){panel.hidden=false;if(msg)pesan(msg);
+  try{if(fbSiap&&window.firebase&&firebase.auth){var u=auth().currentUser;
+    if(u&&window.__uid!==u.uid)mulaiSinkron(u);}}catch(e){}
   setTimeout(function(){try{if(!window.__uid)$("akEmail").focus();}catch(e){}},60);}
 function wajibLogin(fitur){
   if(window.__uid)return true;
@@ -113,9 +115,11 @@ function siapFirebase(){
 }
 var fbSiap=false,googleSedang=false,googleMenggantung=false;
 var fbJanji=siapFirebase().then(function(fb){
-  fbSiap=true;
-  try{auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});}catch(e){}
-  return fb;
+  var atur;
+  try{atur=auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){});}
+  catch(e){atur=Promise.resolve();}
+  var batas=new Promise(function(res){setTimeout(res,3000);});
+  return Promise.race([atur,batas]).then(function(){fbSiap=true;return fb;});
 }).catch(function(){return null;});
 function auth(){return firebase.auth();}
 function dbUser(){return firebase.database().ref("users/"+window.__uid);}
@@ -146,7 +150,8 @@ $("akMasuk").onclick=function(){
   denganAuth(function(){pesan("⏳ Masuk…");
     auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
       .then(function(){return auth().signInWithEmailAndPassword(email,pw);})
-      .then(function(){pesan("✅ Berhasil masuk. Kelima fitur akunmu sedang disinkronkan.");})
+      .then(function(k){if(k&&k.user)mulaiSinkron(k.user);
+        pesan("✅ Berhasil masuk. Kelima fitur akunmu sedang disinkronkan.");})
       .catch(function(e){pesan(galat(e));});});
 };
 $("akDaftar").onclick=function(){
@@ -172,7 +177,8 @@ window.__religizzGoogleToken=function(idToken){
     var kredensial=firebase.auth.GoogleAuthProvider.credential(idToken);
     auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
       .then(function(){return auth().signInWithCredential(kredensial);})
-      .then(function(){pesan("✅ Berhasil masuk dengan Google. Kelima fitur akunmu sedang disinkronkan.");})
+      .then(function(k){if(k&&k.user)mulaiSinkron(k.user);
+        pesan("✅ Berhasil masuk dengan Google. Kelima fitur akunmu sedang disinkronkan.");})
       .catch(function(e){pesan(galat(e));});});
 };
 window.__religizzGoogleGagal=function(msg){pesan(msg||"Login Google gagal, coba lagi ya.");};
@@ -223,7 +229,8 @@ $("akGoogle").onclick=function(){
   var janji;
   try{janji=auth().signInWithPopup(provider);}
   catch(e){beres();googleRedirect(provider);return;}
-  janji.then(function(){beres();pesan("✅ Berhasil masuk dengan Google.");})
+  janji.then(function(k){beres();if(k&&k.user)mulaiSinkron(k.user);
+      pesan("✅ Berhasil masuk dengan Google.");})
     .catch(function(e){
       beres();
       var k=(e&&e.code)||"";
@@ -231,11 +238,13 @@ $("akGoogle").onclick=function(){
         pesan("Login Google ditutup sebelum selesai. Ketuk tombolnya lagi bila ingin mencoba.");return;}
       if(k==="auth/popup-blocked"||k==="auth/operation-not-supported-in-this-environment"
         ||k==="auth/web-storage-unsupported"||k==="auth/internal-error"){
-        googleRedirect(provider);return;}
+        googleMenggantung=true;
+        pesan("Popup Google terhalang browser, jadi sesi belum tersimpan. Izinkan popup untuk situs ini lalu ketuk Masuk dengan Google lagi — atau ketuk sekali lagi untuk cara pengalihan halaman.");
+        return;}
       pesan(galat(e));});
 };
 $("akKeluar").onclick=function(){
-  denganAuth(function(){auth().signOut().then(function(){
+  denganAuth(function(){keluarSengaja=true;auth().signOut().then(function(){
     pesan("Sudah keluar. Adzan offline di HP ini tetap jalan seperti biasa.");});});
 };
 
@@ -336,11 +345,17 @@ function terapkanQuran(q){
 }
 function dengarkan(ref,fn){refs.push(ref);ref.on("value",function(s){fn(s.val());umumkan();},
   function(){});}
+var uidSinkron=null,keluarSengaja=false;
 function mulaiSinkron(user){
+  if(!user)return;
+  if(uidSinkron===user.uid&&window.__uid===user.uid){
+    $("akBelum").hidden=true;$("akSudah").hidden=false;return;}
+  uidSinkron=user.uid;
   window.__uid=user.uid;
   $("akBelum").hidden=true;$("akSudah").hidden=false;
   $("akEmailSaya").textContent=user.email||"";
-  if(btnAkun){btnAkun.textContent="👤";btnAkun.title="Akun: "+(user.email||"");}
+  var ba=$("btnAkun")||btnAkun;
+  if(ba){ba.textContent="👤";ba.title="Akun: "+(user.email||"");ba.classList.add("aktif");}
   if(window.dengarSholat)window.dengarSholat();
   var ref=dbUser();
   ref.child("profil").update({email:user.email||"",nama:(user.displayName||"").slice(0,80),
@@ -369,9 +384,11 @@ function mulaiSinkron(user){
   umumkan();
 }
 function berhentiSinkron(){
+  uidSinkron=null;
   window.__uid=null;
   $("akBelum").hidden=false;$("akSudah").hidden=true;
-  if(btnAkun)btnAkun.title="Akun Religizz";
+  var ba2=$("btnAkun")||btnAkun;
+  if(ba2){ba2.title="Akun Religizz";ba2.classList.remove("aktif");}
   refs.forEach(function(r){try{r.off();}catch(e){}});refs=[];
   lokasiTerakhir="";data={quran:null,doaFavorit:{},masjidFavorit:{},pengaturan:null,lokasi:null};
   if(window.dengarSholat)window.dengarSholat();
@@ -384,7 +401,7 @@ fbJanji.then(function(fb){
   try{dariRedirect=sessionStorage.getItem("religizzGoogleRedirect")==="1";}catch(e){}
   if(dariRedirect)buka("⏳ Memproses login Google…");
   try{auth().getRedirectResult().then(function(hasil){
-      if(hasil&&hasil.user){simpanTandaRedirect(false);
+      if(hasil&&hasil.user){simpanTandaRedirect(false);mulaiSinkron(hasil.user);
         pesan("✅ Berhasil masuk dengan Google.");}
       else if(dariRedirect)setTimeout(function(){
         if(!window.__uid){simpanTandaRedirect(false);
@@ -393,7 +410,18 @@ fbJanji.then(function(fb){
     }).catch(function(e){simpanTandaRedirect(false);if(dariRedirect)buka();pesan(galat(e));});}
   catch(e){simpanTandaRedirect(false);}
   auth().onAuthStateChanged(function(user){
-    if(user)mulaiSinkron(user);else berhentiSinkron();});
+    if(user){keluarSengaja=false;mulaiSinkron(user);return;}
+    if(keluarSengaja){keluarSengaja=false;berhentiSinkron();return;}
+    /* Null sesaat bisa muncul saat persistence/redirect diproses;
+       cek ulang currentUser sebelum menganggap belum login. */
+    setTimeout(function(){
+      var u=null;try{u=auth().currentUser;}catch(e){}
+      if(u)mulaiSinkron(u);else berhentiSinkron();
+    },1200);});
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState!=="visible")return;
+    try{var u=auth().currentUser;
+      if(u&&window.__uid!==u.uid)mulaiSinkron(u);}catch(e){}});
 });
 
 window.ReligizzAkun={

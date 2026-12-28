@@ -109,8 +109,13 @@ const auth=firebase.auth(),db=firebase.database();
 const ADMIN="farizzen11@gmail.com";
 let editId=null,gambarData="";
 auth.getRedirectResult().catch(e=>{$("loginMsg").textContent="Login Google gagal: "+e.message;});
+let googleRedirectBerikutnya=false;
 $("btnGoogle").onclick=()=>{
   const provider=new firebase.auth.GoogleAuthProvider();
+  if(googleRedirectBerikutnya){googleRedirectBerikutnya=false;
+    $("loginMsg").textContent="⏳ Mengalihkan ke halaman login Google…";
+    auth.signInWithRedirect(provider).catch(e2=>{
+      $("loginMsg").textContent="Login Google gagal: "+e2.message;});return;}
   provider.setCustomParameters({prompt:"select_account"});
   $("loginMsg").textContent="⏳ Membuka login Google…";
   auth.signInWithPopup(provider).then(()=>{$("loginMsg").textContent="";}).catch(e=>{
@@ -119,9 +124,8 @@ $("btnGoogle").onclick=()=>{
       $("loginMsg").textContent="Login Google ditutup sebelum selesai.";return;}
     if(k==="auth/popup-blocked"||k==="auth/operation-not-supported-in-this-environment"
       ||k==="auth/web-storage-unsupported"||k==="auth/internal-error"){
-      $("loginMsg").textContent="Popup Google terhalang browser, mengalihkan ke halaman login Google…";
-      auth.signInWithRedirect(provider).catch(e2=>{
-        $("loginMsg").textContent="Login Google gagal: "+e2.message;});return;}
+      googleRedirectBerikutnya=true;
+      $("loginMsg").textContent="Popup Google terhalang browser, jadi sesi belum tersimpan. Izinkan popup lalu ketuk lagi — atau ketuk sekali lagi untuk cara pengalihan halaman.";return;}
     $("loginMsg").textContent="Login Google gagal: "+e.message;
   });
 };

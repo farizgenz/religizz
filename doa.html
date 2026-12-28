@@ -229,7 +229,8 @@ function bacaOnline(bersih,btn,toast,selesai){
 }
 function copyCadangan(teks,selesai){
   const ta=document.createElement("textarea");ta.value=teks;document.body.appendChild(ta);ta.select();
-  try{document.execCommand("copy");selesai();}catch(e){toastDoa("Gagal menyalin, coba lagi");}
+  let ok=false;try{ok=document.execCommand("copy");}catch(e){}
+  if(ok)selesai();else toastDoa("Gagal menyalin, coba lagi");
   ta.remove();
 }
 function toastDoa(pesan){
@@ -266,7 +267,8 @@ function bukaDoa(i){
     try{await navigator.clipboard.writeText(teks);toastDoa("📋 Doa tersalin ✓");}
     catch(e){
       const ta=document.createElement("textarea");ta.value=teks;document.body.appendChild(ta);ta.select();
-      try{document.execCommand("copy");toastDoa("📋 Doa tersalin ✓");}catch(e2){toastDoa("Gagal menyalin, coba lagi");}
+      let ok=false;try{ok=document.execCommand("copy");}catch(e2){}
+      if(ok)toastDoa("📋 Doa tersalin ✓");else toastDoa("Gagal menyalin, coba lagi");
       ta.remove();
     }
   };
@@ -364,29 +366,7 @@ document.addEventListener("DOMContentLoaded",function(){
  b.onclick=function(){nav.classList.toggle("buka");b.textContent=nav.classList.contains("buka")?"✕":"☰";};
  nav.addEventListener("click",function(e){if(e.target.tagName==="A"){nav.classList.remove("buka");b.textContent="☰";}});
 });
-// Dark mode
-(function(){var tema=$("btnTema");
- function ikon(){tema.textContent=document.documentElement.dataset.tema==="gelap"?"☀️":"🌙";}
- tema.onclick=function(){
-   var gelap=document.documentElement.dataset.tema!=="gelap";
-   if(gelap)document.documentElement.dataset.tema="gelap";else delete document.documentElement.dataset.tema;
-   try{localStorage.setItem("religizzTema",gelap?"gelap":"terang");}catch(e){}
-   ikon();
- };
- ikon();
-})();
 
-// Tombol notifikasi header (sama seperti beranda)
-(function(){var bell=$("btnNotifHdr");if(!bell)return;
- function statusBell(){var on=("Notification" in window)&&Notification.permission==="granted";bell.classList.toggle("aktif",on);bell.title=on?"Notifikasi adzan & artikel baru: AKTIF \u2713":"Klik untuk mengaktifkan notifikasi adzan & artikel baru";}
- bell.onclick=function(){
-   if(!("Notification" in window)){alert("Browser ini tidak mendukung notifikasi. Buka Religizz di Chrome Android atau dari ikon Layar Utama, lalu ketuk \uD83D\uDD14 di beranda.");return;}
-   if(Notification.permission==="granted"){location.href="./?notif=1";return;}
-   if(Notification.permission==="denied"){alert("Izin notifikasi ditolak browser. Aktifkan manual: ketuk ikon gembok/info di address bar \u2192 Izin situs \u2192 Notifikasi \u2192 Izinkan, lalu ketuk \uD83D\uDD14 lagi.");return;}
-   Notification.requestPermission().then(function(p){statusBell();if(p==="granted")location.href="./?notif=1";else alert("Izin notifikasi belum diberikan. Ketuk \uD83D\uDD14 lagi lalu pilih Izinkan.");});
- };
- statusBell();
-})();
 </script>
 <!-- menuBawahReligizz -->
 <style id="menuBawahCss">
@@ -426,8 +406,8 @@ document.addEventListener("DOMContentLoaded",function(){
 </script>
 <!-- /menuBawahReligizz -->
 <!-- headerSeragam -->
-<script src="ikon.js?v=20261228c"></script>
-<script src="akun-bersama.js?v=20261228g"></script>
+<script src="ikon.js?v=20261228audit1"></script>
+<script src="akun-bersama.js?v=20261228audit1"></script>
 <script src="font-arab.js?v=20261228b"></script>
-<script src="header-bersama.js?v=20261228n"></script>
+<script src="header-bersama.js?v=20261228audit1"></script>
 </body></html>

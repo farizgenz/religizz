@@ -58,6 +58,16 @@ panel.innerHTML=
 document.body.appendChild(panel);
 var status=$("akStatus");
 function pesan(t){status.textContent=t||"";}
+function toastAkun(t){
+  var el=$("toastAkun");
+  if(!el){el=document.createElement("div");el.id="toastAkun";
+    el.style.cssText="position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#7f1d1d;color:#fff;padding:12px 20px;border-radius:999px;font-weight:700;z-index:10002;box-shadow:0 8px 24px rgba(0,0,0,.35);max-width:90vw;text-align:center";
+    document.body.appendChild(el);}
+  el.textContent=t;el.style.display="block";
+  clearTimeout(el._timer);el._timer=setTimeout(function(){el.style.display="none";},3600);
+}
+function gagalToast(label){return function(){
+  toastAkun("\u26A0\uFE0F Gagal "+label+", cek koneksi lalu coba lagi");};}
 function galat(e){
   var k=(e&&e.code)||"";
   if(k.indexOf("wrong-password")>-1||k.indexOf("invalid-credential")>-1||k.indexOf("user-not-found")>-1)return "Email atau password salah. Coba lagi, atau pakai Lupa password.";
@@ -251,28 +261,31 @@ $("akKeluar").onclick=function(){
 /* ---------- Simpan per fitur (dipakai halaman) ---------- */
 window.akunSimpanPengaturan=function(pg){
   if(!window.__uid||menerapkanRemote)return;
-  fbJanji.then(function(fb){if(!fb||!window.__uid)return;
+  var uidSaya=window.__uid;
+  fbJanji.then(function(fb){if(!fb||window.__uid!==uidSaya)return;
     dbUser().child("pengaturan").set({getar:!!pg.getar,pengingatMenit:pg.pengingatMenit||0,
       senyapOtomatis:!!pg.senyapOtomatis,suara:pg.suara||"penuh",
-      suaraAdzan:pg.suaraAdzan||"bawaan",updatedAt:Date.now()}).catch(function(){});});
+      suaraAdzan:pg.suaraAdzan||"bawaan",updatedAt:Date.now()}).catch(gagalToast("menyimpan pengaturan"));});
 };
 window.akunSimpanLokasi=function(lat,lon,nama){
   if(!window.__uid||menerapkanRemote)return;
   var kunci=Number(lat).toFixed(4)+","+Number(lon).toFixed(4);
   if(kunci===lokasiTerakhir)return;lokasiTerakhir=kunci;
-  fbJanji.then(function(fb){if(!fb||!window.__uid)return;
+  var uidSaya=window.__uid;
+  fbJanji.then(function(fb){if(!fb||window.__uid!==uidSaya)return;
     dbUser().child("lokasi").set({lat:Number(lat),lon:Number(lon),
       nama:String(nama||"").slice(0,120),
       tz:(Intl.DateTimeFormat().resolvedOptions().timeZone||"Asia/Jakarta"),
-      updatedAt:Date.now()}).catch(function(){});});
+      updatedAt:Date.now()}).catch(gagalToast("menyimpan lokasi"));});
 };
 function simpanTerakhirBaca(surah,nama,ayat){
   if(!wajibLogin("Penanda Quran"))return false;
   var v={surah:Number(surah),nama:String(nama||"").slice(0,80),ayat:Number(ayat),updatedAt:Date.now()};
   data.quran=data.quran||{};data.quran.terakhir=v;
   try{localStorage.setItem("religizzPenanda",JSON.stringify({surah:v.surah,nama:v.nama,ayat:v.ayat}));}catch(e){}
-  fbJanji.then(function(fb){if(fb&&window.__uid)
-    dbUser().child("quran/terakhir").set(v).catch(function(){});});
+  var uidSaya=window.__uid;
+  fbJanji.then(function(fb){if(fb&&window.__uid===uidSaya)
+    dbUser().child("quran/terakhir").set(v).catch(gagalToast("menyimpan penanda Quran"));});
   umumkan();return true;
 }
 function togglePenandaAyat(surah,nama,ayat){
@@ -283,9 +296,10 @@ function togglePenandaAyat(surah,nama,ayat){
   if(ada)delete data.quran.penanda[kunci];
   else data.quran.penanda[kunci]={surah:Number(surah),nama:String(nama||"").slice(0,80),
     ayat:Number(ayat),updatedAt:Date.now()};
-  fbJanji.then(function(fb){if(!fb||!window.__uid)return;
+  var uidSaya=window.__uid;
+  fbJanji.then(function(fb){if(!fb||window.__uid!==uidSaya)return;
     var ref=dbUser().child("quran/penanda/"+kunci);
-    (ada?ref.remove():ref.set(data.quran.penanda[kunci])).catch(function(){});});
+    (ada?ref.remove():ref.set(data.quran.penanda[kunci])).catch(gagalToast("menyimpan penanda ayat"));});
   umumkan();return !ada;
 }
 function toggleDoaFavorit(judul){
@@ -293,13 +307,44 @@ function toggleDoaFavorit(judul){
   var kunci=slug(judul),ada=!!data.doaFavorit[kunci];
   if(ada)delete data.doaFavorit[kunci];
   else data.doaFavorit[kunci]={judul:String(judul||"").slice(0,120),updatedAt:Date.now()};
-  fbJanji.then(function(fb){if(!fb||!window.__uid)return;
+  var uidSaya=window.__uid;
+  fbJanji.then(function(fb){if(!fb||window.__uid!==uidSaya)return;
     var ref=dbUser().child("doaFavorit/"+kunci);
-    (ada?ref.remove():ref.set(data.doaFavorit[kunci])).catch(function(){});});
+    (ada?ref.remove():ref.set(data.doaFavorit[kunci])).catch(gagalToast("menyimpan doa favorit"));});
   umumkan();return !ada;
 }
-function kunciMasjid(m){return slug(m.nama)+"_"+Number(m.lat).toFixed(4).replace(/[^0-9]/g,"")
-  +"_"+Number(m.lon).toFixed(4).replace(/[^0-9]/g,"");}
+function koordinatKunci(v){
+  var teks=Number(v).toFixed(4);
+  /* minus TIDAK dibuang (lat -6 != lat 6): awalan "m" untuk negatif;
+     positif tetap format lama supaya favorit lama tetap cocok. */
+  return (teks.charAt(0)==="-"?"m":"")+teks.replace(/[^0-9]/g,"");
+}
+function kunciMasjid(m){
+  var akhir="_"+koordinatKunci(m.lat)+"_"+koordinatKunci(m.lon);
+  var awal=slug(m.nama).slice(0,Math.max(1,80-akhir.length)).replace(/-+$/,"")||"masjid";
+  return awal+akhir; /* total <= 80 char, sesuai rules masjidFavorit */
+}
+var migrasiMasjidDicoba={};
+function terapkanMasjidFavorit(v){
+  var masuk=v||{},hasil={},updates={},adaUpdate=false;
+  Object.keys(masuk).forEach(function(k){
+    var m=masuk[k];
+    if(!m||typeof m.lat!=="number"||typeof m.lon!=="number"){hasil[k]=m;return;}
+    var baru=kunciMasjid(m);
+    if(baru===k){hasil[k]=m;return;}
+    /* kunci lama (minus dibuang / >80): normalkan + migrasi sekali */
+    if(!masuk[baru]&&!hasil[baru])hasil[baru]=m;
+    if(!migrasiMasjidDicoba[k]){
+      migrasiMasjidDicoba[k]=true;adaUpdate=true;
+      if(!masuk[baru])updates[baru]=m;
+      updates[k]=null;
+    }
+  });
+  data.masjidFavorit=hasil;
+  if(adaUpdate&&window.__uid)
+    dbUser().child("masjidFavorit").update(updates)
+      .catch(gagalToast("menyimpan masjid favorit"));
+}
 function toggleMasjidFavorit(m){
   if(!wajibLogin("Masjid favorit"))return null;
   var kunci=kunciMasjid(m),ada=!!data.masjidFavorit[kunci];
@@ -307,9 +352,10 @@ function toggleMasjidFavorit(m){
   else data.masjidFavorit[kunci]={nama:String(m.nama||"Masjid / Musholla").slice(0,160),
     alamat:String(m.alamat||"").slice(0,300),lat:Number(m.lat),lon:Number(m.lon),
     jenis:m.jenis==="musholla"?"musholla":"masjid",updatedAt:Date.now()};
-  fbJanji.then(function(fb){if(!fb||!window.__uid)return;
+  var uidSaya=window.__uid;
+  fbJanji.then(function(fb){if(!fb||window.__uid!==uidSaya)return;
     var ref=dbUser().child("masjidFavorit/"+kunci);
-    (ada?ref.remove():ref.set(data.masjidFavorit[kunci])).catch(function(){});});
+    (ada?ref.remove():ref.set(data.masjidFavorit[kunci])).catch(gagalToast("menyimpan masjid favorit"));});
   umumkan();return !ada;
 }
 
@@ -343,13 +389,33 @@ function terapkanQuran(q){
   if(q&&q.terakhir){try{localStorage.setItem("religizzPenanda",JSON.stringify(
     {surah:q.terakhir.surah,nama:q.terakhir.nama,ayat:q.terakhir.ayat}));}catch(e){}}
 }
-function dengarkan(ref,fn){refs.push(ref);ref.on("value",function(s){fn(s.val());umumkan();},
-  function(){});}
+function dengarkan(ref,fn){
+  var uidSaya=window.__uid;refs.push(ref);
+  ref.on("value",function(s){
+    if(window.__uid!==uidSaya)return;
+    fn(s.val());umumkan();
+  },function(){
+    if(window.__uid===uidSaya)
+      toastAkun("\u26A0\uFE0F Gagal memuat data akun, cek koneksi lalu coba lagi");
+  });
+}
+function matikanListener(){
+  refs.forEach(function(r){try{r.off();}catch(e){}});refs=[];
+}
 var uidSinkron=null,keluarSengaja=false;
 function mulaiSinkron(user){
   if(!user)return;
   if(uidSinkron===user.uid&&window.__uid===user.uid){
     $("akBelum").hidden=true;$("akSudah").hidden=false;return;}
+  if(uidSinkron&&uidSinkron!==user.uid){
+    /* Ganti akun: listener akun lama WAJIB off dulu supaya datanya
+       tidak menimpa akun baru; penanda lokal akun lama dibuang. */
+    matikanListener();
+    data={quran:null,doaFavorit:{},masjidFavorit:{},pengaturan:null,lokasi:null};
+    lokasiTerakhir="";migrasiMasjidDicoba={};
+    try{localStorage.removeItem("religizzPenanda");}catch(e){}
+    if(window.segarkanPanelPengaturan)window.segarkanPanelPengaturan(null);
+  }else if(refs.length)matikanListener();
   uidSinkron=user.uid;
   window.__uid=user.uid;
   $("akBelum").hidden=true;$("akSudah").hidden=false;
@@ -360,8 +426,10 @@ function mulaiSinkron(user){
   var ref=dbUser();
   ref.child("profil").update({email:user.email||"",nama:(user.displayName||"").slice(0,80),
     provider:(user.providerData&&user.providerData[0]&&user.providerData[0].providerId)||"password",
-    updatedAt:Date.now()}).catch(function(){});
+    updatedAt:Date.now()}).catch(gagalToast("menyimpan profil akun"));
+  var uidSaya=user.uid;
   ref.once("value").then(function(snap){
+    if(window.__uid!==uidSaya)return;
     var v=snap.val()||{};
     if(!v.pengaturan){ /* login pertama: isi dari HP ini */
       var pg=null;
@@ -375,21 +443,27 @@ function mulaiSinkron(user){
       try{var p=JSON.parse(localStorage.getItem("religizzPenanda")||"null");
         if(p&&p.surah&&p.ayat)simpanTerakhirBaca(p.surah,p.nama,p.ayat);}catch(e){}
     }
-  }).catch(function(){});
+  }).catch(gagalToast("memuat data akun"));
   dengarkan(ref.child("pengaturan"),terapkanPengaturan);
   dengarkan(ref.child("lokasi"),terapkanLokasi);
   dengarkan(ref.child("quran"),terapkanQuran);
   dengarkan(ref.child("doaFavorit"),function(v){data.doaFavorit=v||{};});
-  dengarkan(ref.child("masjidFavorit"),function(v){data.masjidFavorit=v||{};});
+  dengarkan(ref.child("masjidFavorit"),terapkanMasjidFavorit);
   umumkan();
 }
-function berhentiSinkron(){
+function berhentiSinkron(dariLogout){
   uidSinkron=null;
   window.__uid=null;
+  migrasiMasjidDicoba={};
+  if(dariLogout){
+    /* Penanda lokal akun yang keluar dibuang supaya tidak bocor /
+       ikut naik ke akun berikut yang login di HP ini. */
+    try{localStorage.removeItem("religizzPenanda");}catch(e){}
+  }
   $("akBelum").hidden=false;$("akSudah").hidden=true;
   var ba2=$("btnAkun")||btnAkun;
   if(ba2){ba2.title="Akun Religizz";ba2.classList.remove("aktif");}
-  refs.forEach(function(r){try{r.off();}catch(e){}});refs=[];
+  matikanListener();
   lokasiTerakhir="";data={quran:null,doaFavorit:{},masjidFavorit:{},pengaturan:null,lokasi:null};
   if(window.dengarSholat)window.dengarSholat();
   if(window.segarkanPanelPengaturan)window.segarkanPanelPengaturan(null);
@@ -411,7 +485,7 @@ fbJanji.then(function(fb){
   catch(e){simpanTandaRedirect(false);}
   auth().onAuthStateChanged(function(user){
     if(user){keluarSengaja=false;mulaiSinkron(user);return;}
-    if(keluarSengaja){keluarSengaja=false;berhentiSinkron();return;}
+    if(keluarSengaja){keluarSengaja=false;berhentiSinkron(true);return;}
     /* Null sesaat bisa muncul saat persistence/redirect diproses;
        cek ulang currentUser sebelum menganggap belum login. */
     setTimeout(function(){

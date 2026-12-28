@@ -241,16 +241,8 @@ document.addEventListener("DOMContentLoaded",function(){
  b.onclick=function(){nav.classList.toggle("buka");b.textContent=nav.classList.contains("buka")?"✕":"☰";};
 });
 </script>
-<script id="temaMakkah">
-(function(){var b=document.getElementById("btnTema");if(!b)return;
-function terapkan(g){document.documentElement.setAttribute("data-tema",g?"gelap":"terang");b.textContent=g?"☀️":"🌙";}
-var simpan=null;try{simpan=localStorage.getItem("religizzTema");}catch(e){}
-terapkan(simpan==="gelap");
-b.onclick=function(){var g=document.documentElement.getAttribute("data-tema")!=="gelap";terapkan(g);try{localStorage.setItem("religizzTema",g?"gelap":"terang");}catch(e){}};
-})();
-</script>
-<script src="ikon.js?v=20261228c"></script>
-<script src="akun-bersama.js?v=20261228g"></script>
+<script src="ikon.js?v=20261228audit1"></script>
+<script src="akun-bersama.js?v=20261228audit1"></script>
 <script src="font-arab.js?v=20261228b"></script>
-<script src="header-bersama.js?v=20261228n"></script>
+<script src="header-bersama.js?v=20261228audit1"></script>
 </body></html>

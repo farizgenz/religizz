@@ -6,7 +6,7 @@
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const esc=x=>String(x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const esc=x=>String(x==null?"":x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // Quran
 let daftarSurah=[];
 async function muatDaftarSurah(){
@@ -273,7 +273,8 @@ function menuCopy(a,btn){
     try{await navigator.clipboard.writeText(teks);toastQuran("📋 Ayat tersalin ✓");}
     catch(e){
       const ta=document.createElement("textarea");ta.value=teks;document.body.appendChild(ta);ta.select();
-      try{document.execCommand("copy");toastQuran("📋 Ayat tersalin ✓");}catch(e2){toastQuran("Gagal menyalin, coba lagi");}
+      let ok=false;try{ok=document.execCommand("copy");}catch(e2){}
+      if(ok)toastQuran("📋 Ayat tersalin ✓");else toastQuran("Gagal menyalin, coba lagi");
       ta.remove();
     }
     tutupMenuCopy();
@@ -366,7 +367,7 @@ async function rincianAyat(a){
     const t=(d.tafsir||[]).find(x=>x.ayat===a.no);
     const box=$("rincianTafsir");if(!box)return;
     box.innerHTML=(t?esc(t.teks).replace(/\n/g,"<br>"):"Tafsir ayat ini belum tersedia.")
-      +(d.deskripsi?'<h4 style="color:#8a6508;margin:16px 0 6px">Tentang surah ini</h4>'+d.deskripsi:"")
+      +(d.deskripsi?'<h4 style="color:#8a6508;margin:16px 0 6px">Tentang surah ini</h4>'+esc(d.deskripsi).replace(/\n/g,"<br>"):"")
       +'<p class="note" style="margin-top:12px">Tafsir & keterangan dari equran.id (Kemenag).</p>';
   }catch(e){const box=$("rincianTafsir");if(box)box.textContent="Gagal memuat tafsir, coba lagi.";}
 }

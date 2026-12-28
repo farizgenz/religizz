@@ -556,14 +556,7 @@ inputKota.addEventListener("input",function(){bungkus.classList.toggle("ada-isi"
 inputKota.addEventListener("keydown",function(e){if(e.key==="Enter")cariKota();});
 $("hapusKota").addEventListener("click",function(){inputKota.value="";bungkus.classList.remove("ada-isi");inputKota.focus();});
 
-// tema + hamburger + logo admin
-$("btnTema").addEventListener("click",function(){
-  var gelap=document.documentElement.dataset.tema!=="gelap";
-  if(gelap)document.documentElement.dataset.tema="gelap";else delete document.documentElement.dataset.tema;
-  try{localStorage.setItem("religizzTema",gelap?"gelap":"terang");}catch(e){}
-  $("btnTema").textContent=gelap?"☀️":"🌙";
-});
-if(document.documentElement.dataset.tema==="gelap")$("btnTema").textContent="☀️";
+// hamburger + logo admin (tema & notifikasi: header-bersama.js)
 var nav=document.querySelector("header nav");
 var b=document.createElement("button");b.id="btnHamburger";b.textContent="☰";b.setAttribute("aria-label","Menu");
 var kb=document.createElement("button");kb.id="btnKiblatHdr";kb.textContent="🧭";kb.setAttribute("aria-label","Arah Kiblat");kb.title="Arah Kiblat";
@@ -589,17 +582,6 @@ if(lokasiTerakhir)cariMasjid(lokasiTerakhir.lat,lokasiTerakhir.lon,lokasiTerakhi
 else pakaiLokasiSaya();
 })();
 
-// Tombol notifikasi header (sama seperti beranda)
-(function(){var bell=$("btnNotifHdr");if(!bell)return;
- function statusBell(){var on=("Notification" in window)&&Notification.permission==="granted";bell.classList.toggle("aktif",on);bell.title=on?"Notifikasi adzan & artikel baru: AKTIF \u2713":"Klik untuk mengaktifkan notifikasi adzan & artikel baru";}
- bell.onclick=function(){
-   if(!("Notification" in window)){alert("Browser ini tidak mendukung notifikasi. Buka Religizz di Chrome Android atau dari ikon Layar Utama, lalu ketuk \uD83D\uDD14 di beranda.");return;}
-   if(Notification.permission==="granted"){location.href="./?notif=1";return;}
-   if(Notification.permission==="denied"){alert("Izin notifikasi ditolak browser. Aktifkan manual: ketuk ikon gembok/info di address bar \u2192 Izin situs \u2192 Notifikasi \u2192 Izinkan, lalu ketuk \uD83D\uDD14 lagi.");return;}
-   Notification.requestPermission().then(function(p){statusBell();if(p==="granted")location.href="./?notif=1";else alert("Izin notifikasi belum diberikan. Ketuk \uD83D\uDD14 lagi lalu pilih Izinkan.");});
- };
- statusBell();
-})();
 </script>
 <!-- menuBawahReligizz -->
 <style id="menuBawahCss">
@@ -639,8 +621,8 @@ else pakaiLokasiSaya();
 </script>
 <!-- /menuBawahReligizz -->
 <!-- headerSeragam --><!-- masjidSuperLengkap --><!-- masjidSedunia --><!-- filterLengkap -->
-<script src="ikon.js?v=20261228c"></script>
-<script src="akun-bersama.js?v=20261228g"></script>
+<script src="ikon.js?v=20261228audit1"></script>
+<script src="akun-bersama.js?v=20261228audit1"></script>
 <script src="font-arab.js?v=20261228b"></script>
-<script src="header-bersama.js?v=20261228n"></script>
+<script src="header-bersama.js?v=20261228audit1"></script>
 </body></html>

@@ -143,30 +143,8 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religizzSite/settings/favicon.json").then(r=>r.json()).then(f=>{
  if(f){var l=document.getElementById("faviconLink");if(l)l.href=f;}
 }).catch(function(){});
-// Dark mode (sama seperti halaman lain)
-(function(){var tema=document.getElementById("btnTema");if(!tema)return;
- function ikon(){tema.textContent=document.documentElement.dataset.tema==="gelap"?"☀️":"🌙";}
- tema.onclick=function(){
-   var gelap=document.documentElement.dataset.tema!=="gelap";
-   if(gelap)document.documentElement.dataset.tema="gelap";else delete document.documentElement.dataset.tema;
-   try{localStorage.setItem("religizzTema",gelap?"gelap":"terang");}catch(e){}
-   ikon();
- };
- ikon();
-})();
-// Tombol notifikasi header (sama seperti halaman lain)
-(function(){var bell=document.getElementById("btnNotifHdr");if(!bell)return;
- function statusBell(){var on=("Notification"in window)&&Notification.permission==="granted";bell.classList.toggle("aktif",on);bell.title=on?"Notifikasi adzan & artikel baru: AKTIF \u2713":"Klik untuk mengaktifkan notifikasi adzan & artikel baru";}
- bell.onclick=function(){
-   if(!("Notification" in window)){alert("Browser ini tidak mendukung notifikasi. Buka Religizz di Chrome Android atau dari ikon Layar Utama, lalu ketuk \uD83D\uDD14 di beranda.");return;}
-   if(Notification.permission==="granted"){location.href="./?notif=1";return;}
-   if(Notification.permission==="denied"){alert("Izin notifikasi ditolak browser. Aktifkan manual: ketuk ikon gembok/info di address bar \u2192 Izin situs \u2192 Notifikasi \u2192 Izinkan, lalu ketuk \uD83D\uDD14 lagi.");return;}
-   Notification.requestPermission().then(function(p){statusBell();if(p==="granted")location.href="./?notif=1";else alert("Izin notifikasi belum diberikan. Ketuk \uD83D\uDD14 lagi lalu pilih Izinkan.");});
- };
- statusBell();
-})();
 </script>
-<script src="quran-bersama.js?v=20261228pemutar1"></script>
+<script src="quran-bersama.js?v=20261228audit1"></script>
 <!-- menuBawahReligizz -->
 <style id="menuBawahCss">
 #menuBawah{display:none}
@@ -205,8 +183,8 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 </script>
 <!-- /menuBawahReligizz -->
 <!-- headerSeragam -->
-<script src="ikon.js?v=20261228c"></script>
-<script src="akun-bersama.js?v=20261228g"></script>
+<script src="ikon.js?v=20261228audit1"></script>
+<script src="akun-bersama.js?v=20261228audit1"></script>
 <script src="font-arab.js?v=20261228b"></script>
-<script src="header-bersama.js?v=20261228n"></script>
+<script src="header-bersama.js?v=20261228audit1"></script>
 </body></html>

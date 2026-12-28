@@ -44,10 +44,17 @@ input[type=checkbox]{width:24px;height:24px;accent-color:#1e7a46;flex:none}
 #tabelBulanan tr.hari-ini td{background:#fff3d6;font-weight:800;color:#8a6508}
 .arab{font-size:1.9rem;line-height:2.1;text-align:right;direction:rtl;font-family:'Traditional Arabic','Amiri',serif;color:#2c2408}
 .latin{color:#1e7a46;font-style:italic;margin-top:6px}.arti{color:#5c4a12;margin-top:4px}
-#kompas{width:min(300px,80vw);aspect-ratio:1;margin:0 auto;border-radius:50%;border:3px solid #d4a017;background:radial-gradient(circle,#fffdf5,#ffefc2);position:relative}
-#jarum{position:absolute;inset:0;transition:transform .15s linear}
-#jarum::before{content:"🕋";position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:2rem}
-#jarum::after{content:"";position:absolute;left:50%;top:16%;width:5px;height:36%;background:linear-gradient(#1e7a46,#d4a017);border-radius:99px;transform:translateX(-50%)}
+#kompas{width:min(320px,84vw);aspect-ratio:1;margin:6px auto 4px;border-radius:50%;position:relative;background:radial-gradient(circle at 50% 42%,#12704a 0%,#0b4d31 46%,#07331f 78%,#052716 100%);box-shadow:0 22px 44px rgba(5,39,22,.38),inset 0 0 0 2px rgba(232,201,106,.9),inset 0 0 0 10px rgba(5,39,22,.55),inset 0 0 60px rgba(0,0,0,.45);transition:box-shadow .35s ease}
+#kompas::before{content:"";position:absolute;inset:5.5%;border-radius:50%;background:repeating-conic-gradient(from -0.6deg,rgba(232,201,106,.95) 0deg 1.2deg,transparent 1.2deg 10deg);-webkit-mask:radial-gradient(circle,transparent 0 82%,#000 83% 92%,transparent 93%);mask:radial-gradient(circle,transparent 0 82%,#000 83% 92%,transparent 93%)}
+#kompas::after{content:"";position:absolute;inset:16%;border-radius:50%;border:1.5px solid rgba(232,201,106,.55);background:radial-gradient(circle,rgba(255,255,255,.07),transparent 62%)}
+#kompas.tepat{box-shadow:0 22px 44px rgba(5,39,22,.38),0 0 0 5px rgba(30,122,70,.35),0 0 46px rgba(46,204,113,.65),inset 0 0 0 2px #ffe9a8,inset 0 0 0 10px rgba(5,39,22,.55),inset 0 0 60px rgba(0,0,0,.45)}
+.arah-mata{position:absolute;z-index:2;color:#e8c96a;font-weight:800;font-size:1.02rem;letter-spacing:.06em;text-shadow:0 1px 6px rgba(0,0,0,.6);transform:translate(-50%,-50%)}
+.arah-mata.utara{color:#fff3d6;font-size:1.18rem}
+#jarum{position:absolute;inset:0;z-index:3;transition:transform .18s linear;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+#jarum svg{width:100%;height:100%;display:block}
+#kiblatInfo{font-weight:800;font-size:1.28rem;margin:14px 0 2px;color:#0b4d31}
+#kiblatStatus{display:inline-block;font-weight:800;font-size:1rem;min-height:1.5em;padding:4px 16px;border-radius:99px}
+#kiblatStatus.tepat{background:linear-gradient(135deg,#1e7a46,#0b4d31);color:#fff!important;box-shadow:0 8px 20px rgba(11,77,49,.35)}
 .artikel-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
 .artikel-kartu{background:rgba(255,255,255,.92);border:1.5px solid #ecd28a;border-radius:18px;padding:14px;cursor:pointer;text-align:left;font:inherit;color:inherit;box-shadow:0 8px 22px rgba(138,101,8,.08);transition:transform .15s ease}
 .artikel-kartu:hover{transform:translateY(-3px)}
@@ -272,9 +279,15 @@ html[data-tema="gelap"] #hasilAgendaSholat .hasil-agenda-buka{background:#17301f
 <button type="button" id="panelTutup" aria-label="Tutup">✕</button>
 <div id="view-kiblat" hidden><section id="kiblat"><h2>🧭 Penunjuk Arah Kiblat</h2>
 <div class="card" style="text-align:center">
-<div id="kompas"><div id="jarum"></div></div>
-<p style="font-weight:800;font-size:1.2rem" id="kiblatInfo">Menghitung arah kiblat…</p>
-<p id="kiblatStatus" style="font-weight:800;font-size:1.05rem;min-height:1.4em"></p>
+<div id="kompas" aria-label="Kompas arah kiblat">
+<span class="arah-mata utara" style="left:50%;top:10.5%">U</span>
+<span class="arah-mata" style="left:89.5%;top:50%">T</span>
+<span class="arah-mata" style="left:50%;top:89.5%">S</span>
+<span class="arah-mata" style="left:10.5%;top:50%">B</span>
+<div id="jarum"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="gradJarum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".55" stop-color="#d4a017"/><stop offset="1" stop-color="#8a6508"/></linearGradient></defs><polygon points="100,26 108,100 100,90 92,100" fill="url(#gradJarum)"/><polygon points="100,174 107,100 100,110 93,100" fill="rgba(232,201,106,.38)"/><g transform="translate(100,21)"><rect x="-11" y="-9" width="22" height="18" rx="2.5" fill="#111"/><rect x="-11" y="-5.5" width="22" height="4" fill="#d4a017"/><rect x="2.5" y="1" width="4.5" height="8" rx="1" fill="#d4a017"/></g><circle cx="100" cy="100" r="10" fill="#0b4d31" stroke="#e8c96a" stroke-width="2.5"/><circle cx="100" cy="100" r="3.4" fill="#ffe9a8"/></svg></div>
+</div>
+<p id="kiblatInfo">Menghitung arah kiblat…</p>
+<p id="kiblatStatus"></p>
 <p class="note" id="kiblatDetail"></p>
 <button class="btn" id="btnKompas" type="button">🧭 Aktifkan Kompas HP</button>
 <p class="note">Panah menunjuk arah Kaaba dari lokasimu. Di HP, aktifkan kompas lalu putar badan sampai 🕋 di atas dan muncul ✅ Tepat menghadap kiblat.</p>
@@ -319,12 +332,14 @@ function paintKiblat(){
     if(kompasAkurasi!=null&&kompasAkurasi>=0)teks.push("Akurasi kompas ±"+Math.round(kompasAkurasi)+"°"+(kompasAkurasi>15?" — kurang bagus, kalibrasi gerakan angka 8":""));
     const tepat=Math.abs(sel)<=2;
     status.textContent=tepat?"✅ Tepat menghadap kiblat":"";
-    status.style.color=tepat?"#1e7a46":"";
+    status.className=tepat?"tepat":"";
+    const kmp=$("kompas");if(kmp)kmp.classList.toggle("tepat",tepat);
     if(tepat&&!tepatSebelumnya&&navigator.vibrate)navigator.vibrate(120);
     tepatSebelumnya=tepat;
   }else{
     jarum.style.transform="rotate("+qiblaDeg+"deg)";
-    status.textContent="";
+    status.textContent="";status.className="";
+    const kmp2=$("kompas");if(kmp2)kmp2.classList.remove("tepat");
   }
   if(detail)detail.textContent=teks.join(" · ");
 }
@@ -852,7 +867,7 @@ html[data-tema="gelap"] .pilih button{background:#262115;color:#e8c96a;border-co
 html[data-tema="gelap"] .pilih button.on{background:#1e7a46;color:#fff}
 html[data-tema="gelap"] .arab{color:#f7efda}
 html[data-tema="gelap"] .arti{color:#e8dcc0}
-html[data-tema="gelap"] #kompas{background:radial-gradient(circle,#262115,#171410)}
+html[data-tema="gelap"] #kiblatInfo{color:#e8c96a}
 html[data-tema="gelap"] #panelFitur .panel-isi{background:linear-gradient(160deg,#1d1a10,#241d0e 45%,#101a12);border-color:#8a6508}
 html[data-tema="gelap"] #fabPilihan button{background:#262115;color:#f3e9cf;border-color:#8a6508}
 html[data-tema="gelap"] #toastArtikel{background:#262115;color:#f3e9cf}

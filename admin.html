@@ -108,9 +108,22 @@ firebase.initializeApp({"apiKey": "AIzaSyDNIrnpUe_GAvkrS-jm2Vk01tlwcUENnTk", "au
 const auth=firebase.auth(),db=firebase.database();
 const ADMIN="farizzen11@gmail.com";
 let editId=null,gambarData="";
-$("btnGoogle").onclick=async()=>{
-  try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());}
-  catch(e){$("loginMsg").textContent="Login gagal: "+e.message+" — pastikan domain farizgenz.github.io sudah ada di Firebase Authentication → Settings → Authorized domains, dan provider Google aktif.";}
+auth.getRedirectResult().catch(e=>{$("loginMsg").textContent="Login Google gagal: "+e.message;});
+$("btnGoogle").onclick=()=>{
+  const provider=new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:"select_account"});
+  $("loginMsg").textContent="⏳ Membuka login Google…";
+  auth.signInWithPopup(provider).then(()=>{$("loginMsg").textContent="";}).catch(e=>{
+    const k=(e&&e.code)||"";
+    if(k==="auth/popup-closed-by-user"||k==="auth/cancelled-popup-request"){
+      $("loginMsg").textContent="Login Google ditutup sebelum selesai.";return;}
+    if(k==="auth/popup-blocked"||k==="auth/operation-not-supported-in-this-environment"
+      ||k==="auth/web-storage-unsupported"||k==="auth/internal-error"){
+      $("loginMsg").textContent="Popup Google terhalang browser, mengalihkan ke halaman login Google…";
+      auth.signInWithRedirect(provider).catch(e2=>{
+        $("loginMsg").textContent="Login Google gagal: "+e2.message;});return;}
+    $("loginMsg").textContent="Login Google gagal: "+e.message;
+  });
 };
 auth.onAuthStateChanged(u=>{
   const ok=u&&u.email===ADMIN;

@@ -740,7 +740,7 @@ document.querySelectorAll("input").forEach(inp=>{
 $("fabMenuBtn").onclick=()=>{const f=$("fabPilihan");f.style.display=f.style.display==="flex"?"none":"flex";};
 document.querySelectorAll("[data-fitur]").forEach(b=>b.onclick=()=>bukaFitur(b.dataset.fitur));
 $("fabQuran").onclick=()=>{location.href="quran.html";};
-function tutupPanel(){$("panelFitur").style.display="none";document.body.style.overflow="";if(window.setAktifBawah)setAktifBawah("beranda");}
+function tutupPanel(){$("panelFitur").style.display="none";document.body.style.overflow="";if(window.setAktifBawah)setAktifBawah("");}
 function bukaFitur(nama){
   if(nama==="quran"){location.href="quran.html";return;}
   $("fabPilihan").style.display="none";
@@ -1058,17 +1058,17 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 }
 </style>
 <nav id="menuBawah" aria-label="Menu bawah Religizz">
-<a href="./" data-bawah="beranda"><span class="mb-ikon">🏠</span>Beranda</a>
 <a href="quran.html" data-bawah="quran"><span class="mb-ikon">📖</span>Quran</a>
 <a href="sholat.html?v=20261226c" data-bawah="sholat"><span class="mb-ikon">🧎</span>Sholat</a>
 <a href="masjid.html" data-bawah="masjid"><span class="mb-ikon">🕌</span>Masjid</a>
 <a href="makkah-madinah.html" data-bawah="makkah"><span class="mb-ikon">🕋</span>Makkah</a>
 <a href="doa.html" data-bawah="doa"><span class="mb-ikon">🤲</span>Doa</a>
+<a href="./?fitur=agenda" data-bawah="agenda"><span class="mb-ikon">✅</span>Agenda</a>
 </nav>
 <script id="menuBawahJs">
 (function(){
   var p=location.pathname;
-  var aktif=p.indexOf("makkah-madinah.html")>-1?"makkah":(p.indexOf("masjid.html")>-1?"masjid":(p.indexOf("sholat.html")>-1?"sholat":(p.indexOf("doa.html")>-1?"doa":((p.indexOf("quran.html")>-1||p.indexOf("surat.html")>-1)?"quran":"beranda"))));
+  var aktif=p.indexOf("makkah-madinah.html")>-1?"makkah":(p.indexOf("masjid.html")>-1?"masjid":(p.indexOf("sholat.html")>-1?"sholat":(p.indexOf("doa.html")>-1?"doa":((p.indexOf("quran.html")>-1||p.indexOf("surat.html")>-1)?"quran":(new URLSearchParams(location.search).get("fitur")==="agenda"?"agenda":"")))));
   window.setAktifBawah=function(k){
     document.querySelectorAll("#menuBawah a").forEach(function(a){a.classList.toggle("aktif",a.dataset.bawah===k);});
   };
@@ -1083,8 +1083,7 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
       var k=a.dataset.bawah;
       if(k==="sholat"||k==="doa"||k==="masjid"||k==="makkah"||k==="quran")return;
       e.preventDefault();
-      if(k==="beranda"){tutupPanel();window.scrollTo({top:0,behavior:"smooth"});}
-      else bukaFitur(k);
+      bukaFitur(k);
     });
   });
   var fitur=new URLSearchParams(location.search).get("fitur");
@@ -1095,6 +1094,6 @@ fetch("https://religizz-default-rtdb.asia-southeast1.firebasedatabase.app/religi
 </script>
 <!-- headerSeragam -->
 <script src="ikon.js?v=20261228b"></script>
-<script src="akun-bersama.js?v=20261228b"></script>
-<script src="header-bersama.js?v=20261228d"></script>
+<script src="akun-bersama.js?v=20261228c"></script>
+<script src="header-bersama.js?v=20261228e"></script>
 </body></html>

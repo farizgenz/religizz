@@ -1,19 +1,24 @@
 /* HEADER BERSAMA RELIGIZZ — SATU SUMBER, SEMUA HALAMAN SAMA.
    Perintah permanen Fariz 2026-12-28: header + tombol semua halaman Religizz
    harus sama persis, termasuk halaman baru. Halaman baru WAJIB memuat file ini:
-   <script src="ikon.js?v=20261228a"></script> lalu
-   <script src="header-bersama.js?v=20261228d" defer></script> sebelum </body>,
-   dengan struktur <header><div class="logo">…</div><nav></nav><div class="hdr-aksi"></div></header>
-   File ini menormalkan nav, urutan tombol 🔔 🌙 👤 ⚙️ ✅ 🧭, dan menu bawah. */
+   <script src="ikon.js?v=20261228b"></script>,
+   <script src="akun-bersama.js?v=20261228c"></script>, lalu
+   <script src="header-bersama.js?v=20261228e" defer></script> sebelum </body>,
+   dengan struktur <header><div class="logo"><a href="./">…</a></div><nav></nav><div class="hdr-aksi"></div></header>
+   Navigasi (kesepakatan Fariz 2026-12-28): logo klik = Beranda; header HP
+   hanya 🔔 👤 🧭 (Pengaturan + tema ada di panel Akun); desktop nav +
+   🔔 🌙 👤 ⚙️; menu bawah HP: Quran, Sholat, Masjid, Makkah, Doa, Agenda
+   (tanpa Beranda, karena logo sudah Beranda). */
 (function(){
 "use strict";
 var NAV=[["./#adzan","🕐 Jadwal Adzan",""],["./#agendaAdmin","🗓️ Agenda",""],["./#artikel","📰 Artikel",""],
 ["quran.html","📖 Quran","quran.html"],["sholat.html?v=20261226c","🧎 Sholat","sholat.html"],["masjid.html","🕌 Masjid","masjid.html"],
 ["makkah-madinah.html","🕋 Makkah & Madinah","makkah-madinah.html"],["doa.html","🤲 Doa","doa.html"],
 ["https://farizgenz.github.io/farizgenz/","🏠 farizgenz",""]];
-var BAWAH=[["./","beranda","🏠","Beranda"],["quran.html","quran","📖","Quran"],
+var BAWAH=[["quran.html","quran","📖","Quran"],
 ["sholat.html?v=20261226c","sholat","🧎","Sholat"],["masjid.html","masjid","🕌","Masjid"],
-["makkah-madinah.html","makkah","🕋","Makkah"],["doa.html","doa","🤲","Doa"]];
+["makkah-madinah.html","makkah","🕋","Makkah"],["doa.html","doa","🤲","Doa"],
+["./?fitur=agenda","agenda","✅","Agenda"]];
 var TOMBOL=[["btnNotifHdr","🔔","Notifikasi adzan dan artikel baru","Notifikasi adzan & artikel baru"],
 ["btnTema","🌙","Mode gelap / terang","Mode gelap / terang"],
 ["btnAkun","👤","Akun Religizz","Akun Religizz"],
@@ -35,9 +40,10 @@ siap(function(){
     "html[data-tema=\"gelap\"] header .hdr-aksi button{background:#262115;border-color:#8a6508}"+
     "@media(max-width:760px){header{flex-wrap:nowrap!important;gap:6px!important;padding:10px 10px!important}"+
     "header nav{display:none!important}header .logo{flex:none}header #logoImg{height:44px!important;max-width:104px!important}"+
-    "header .hdr-aksi{margin-left:auto!important;gap:4px!important}"+
-    "header .hdr-aksi button{width:34px!important;height:34px!important;font-size:1rem!important}"+
-    "#btnAgendaHdr,#btnKiblatHdr{display:inline-flex!important}}";
+    "header .hdr-aksi{margin-left:auto!important;gap:6px!important}"+
+    "header .hdr-aksi button{width:38px!important;height:38px!important;font-size:1rem!important}"+
+    "#btnTema,#btnPengaturan,#btnAgendaHdr{display:none!important}"+
+    "#btnKiblatHdr{display:inline-flex!important}}";
     document.head.appendChild(st);
   }
   /* Nav desktop identik */
@@ -48,7 +54,10 @@ siap(function(){
     var aktif=n[2]&&(path.indexOf(n[2])>-1||(n[2]==="quran.html"&&path.indexOf("surat.html")>-1))?' class="aktif"':"";
     return '<a href="'+n[0]+'"'+aktif+'>'+n[1]+"</a>";
   }).join("");
-  /* Tombol identik, urutan tetap */
+  /* Logo klik = Beranda (menu Beranda di bawah sudah dihapus) */
+  var logoA=header.querySelector(".logo a");
+  if(logoA){logoA.setAttribute("href","./");logoA.setAttribute("aria-label","Beranda Religizz");}
+  /* Tombol identik, urutan tetap (HP: hanya 🔔 👤 🧭 yang tampil) */
   var aksi=header.querySelector(".hdr-aksi");
   if(!aksi){aksi=document.createElement("div");aksi.className="hdr-aksi";header.appendChild(aksi);}
   TOMBOL.forEach(function(t){
@@ -77,7 +86,8 @@ siap(function(){
     }).join("");
     var aktif=path.indexOf("makkah-madinah.html")>-1?"makkah":path.indexOf("masjid.html")>-1?"masjid":
       path.indexOf("sholat.html")>-1?"sholat":path.indexOf("doa.html")>-1?"doa":
-      (path.indexOf("quran.html")>-1||path.indexOf("surat.html")>-1)?"quran":"beranda";
+      (path.indexOf("quran.html")>-1||path.indexOf("surat.html")>-1)?"quran":
+      (new URLSearchParams(location.search).get("fitur")==="agenda"?"agenda":"");
     bawah.querySelectorAll("a").forEach(function(a){a.classList.toggle("aktif",a.dataset.bawah===aktif);});
   }
   /* Tiba dari halaman lain: buka panel Akun/Pengaturan */

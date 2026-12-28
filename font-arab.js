@@ -11,10 +11,7 @@ function ambil(){try{var v=localStorage.getItem("religizzFontArab");
   return PILIHAN.some(function(p){return p[0]===v;})?v:"kemenag";}catch(e){return "kemenag";}}
 function terapkan(v){
   document.documentElement.dataset.fontArab=v;
-  document.querySelectorAll("[data-font-arab-pilih]").forEach(function(b){
-    var on=b.dataset.fontArabPilih===v;
-    b.classList.toggle("aktif",on);b.setAttribute("aria-pressed",on?"true":"false");
-  });
+  var sel=document.getElementById("fontArabSelect");if(sel)sel.value=v;
 }
 window.ReligizzFontArab={ambil:ambil,terapkan:function(v){
   try{localStorage.setItem("religizzFontArab",v);}catch(e){}terapkan(v);}};
@@ -25,11 +22,9 @@ st.textContent="@font-face{font-family:'ReligizzKemenag';src:url(data:font/woff2
 +"html[data-font-arab='indopak'] .arab,html[data-font-arab='indopak'] .surah-arab{font-family:'ReligizzIndoPak','Traditional Arabic',serif!important;line-height:2.35}"
 +"#pilihFontArab{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0;padding:10px 12px;border:1.5px solid #e8c96a;border-radius:16px;background:rgba(255,253,245,.95)}"
 +"#pilihFontArab b{color:#8a6508;font-size:.9rem}"
-+"#pilihFontArab button{padding:8px 16px;border:1.5px solid #e8c96a;border-radius:999px;background:#fff;color:#8a6508;font-weight:800;cursor:pointer;font-family:inherit}"
-+"#pilihFontArab button.aktif{background:#1e7a46;border-color:#1e7a46;color:#fff}"
++"#pilihFontArab select{padding:8px 36px 8px 14px;border:1.5px solid #e8c96a;border-radius:999px;background:#fff;color:#8a6508;font-weight:800;cursor:pointer;font-family:inherit;font-size:.95rem}"
 +"html[data-tema='gelap'] #pilihFontArab{background:rgba(24,21,14,.95);border-color:#8a6508}"
-+"html[data-tema='gelap'] #pilihFontArab button{background:#262115;color:#e8c96a;border-color:#8a6508}"
-+"html[data-tema='gelap'] #pilihFontArab button.aktif{background:#1e7a46;color:#fff}";
++"html[data-tema='gelap'] #pilihFontArab select{background:#262115;color:#e8c96a;border-color:#8a6508}";
 document.head.appendChild(st);
 function siap(fn){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fn);else fn();}
 siap(function(){
@@ -41,12 +36,10 @@ siap(function(){
   if(!h1)return;
   var box=document.createElement("div");box.id="pilihFontArab";
   box.setAttribute("aria-label","Pilihan huruf Arab");
-  box.innerHTML="<b>Huruf Arab:</b>"+PILIHAN.map(function(p){
-    return '<button type="button" data-font-arab-pilih="'+p[0]+'">'+p[1]+"</button>";}).join("");
+  box.innerHTML='<label for="fontArabSelect"><b>Huruf Arab:</b></label><select id="fontArabSelect" aria-label="Pilihan huruf Arab">'+PILIHAN.map(function(p){
+    return '<option value="'+p[0]+'">'+p[1]+"</option>";}).join("")+"</select>";
   h1.insertAdjacentElement("afterend",box);
-  box.querySelectorAll("[data-font-arab-pilih]").forEach(function(b){
-    b.onclick=function(){window.ReligizzFontArab.terapkan(b.dataset.fontArabPilih);};
-  });
+  box.querySelector("#fontArabSelect").onchange=function(){window.ReligizzFontArab.terapkan(this.value);};
   terapkan(ambil());
 });
 })();

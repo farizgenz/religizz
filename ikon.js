@@ -4,7 +4,7 @@
    (emerald/gold), ukuran seragam, sejajar simetris. File ini mengganti
    emoji ikon di teks halaman (termasuk konten dinamis/panel) menjadi SVG.
    Halaman baru WAJIB memuat file ini sebelum akun-bersama.js/header-bersama.js:
-   <script src="ikon.js?v=20261228a"></script>
+   <script src="ikon.js?v=20261228b"></script>
    Emoji yang memang isi konten dan ingin dipertahankan: beri atribut
    data-ikon-emoji pada elemen pembungkusnya. */
 (function(){
@@ -18,7 +18,7 @@ sunrise:'<path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 6V3M5.6 8.6 4 7M18.4 8.6 2
 sunset:'<path d="M6 18a6 6 0 0 1 12 0"/><path d="M12 3v3M5.6 8.6 4 7M18.4 8.6 20 7M3 21h18"/>',
 user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20.2c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/>',
 users:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19.5c.9-2.9 3-4.4 5.5-4.4s4.6 1.5 5.5 4.4"/><path d="M15.5 5.8a3.2 3.2 0 0 1 0 5.5M17.8 15.4c1.7.6 3 2 3.7 4.1"/>',
-gear:'<path d="M10.3 4.1a1.7 1.7 0 0 1 3.4 0l.3 1.6 1.5-.6a1.7 1.7 0 0 1 2.4 2.4l-.6 1.5 1.6.3a1.7 1.7 0 0 1 0 3.4l-1.6.3.6 1.5a1.7 1.7 0 0 1-2.4 2.4l-1.5-.6-.3 1.6a1.7 1.7 0 0 1-3.4 0L10 18.3l-1.5.6a1.7 1.7 0 0 1-2.4-2.4l.6-1.5-1.6-.3a1.7 1.7 0 0 1 0-3.4l1.6-.3-.6-1.5a1.7 1.7 0 0 1 2.4-2.4l1.5.6Z"/><circle cx="12" cy="12" r="3"/>',
+gear:'<path d="M19.02 9.09 19.51 10.81 21.33 10.90 21.33 13.10 19.51 13.19 19.02 14.91 18.15 16.47 19.38 17.82 17.82 19.38 16.47 18.15 14.91 19.02 13.19 19.51 13.10 21.33 10.90 21.33 10.81 19.51 9.09 19.02 7.53 18.15 6.18 19.38 4.62 17.82 5.85 16.47 4.98 14.91 4.49 13.19 2.67 13.10 2.67 10.90 4.49 10.81 4.98 9.09 5.85 7.53 4.62 6.18 6.18 4.62 7.53 5.85 9.09 4.98 10.81 4.49 10.90 2.67 13.10 2.67 13.19 4.49 14.91 4.98 16.47 5.85 17.82 4.62 19.38 6.18 18.15 7.53Z"/><circle cx="12" cy="12" r="3.2"/>',
 checkCircle:'<circle cx="12" cy="12" r="9"/><path d="m8.4 12.3 2.5 2.5 4.8-5.3"/>',
 xCircle:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
 compass:'<circle cx="12" cy="12" r="9.2"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1Z"/><circle cx="12" cy="12" r="0.6" fill="currentColor"/>',
@@ -106,7 +106,7 @@ mirror:'<rect x="6" y="3" width="12" height="15" rx="6"/><path d="M12 18v3M9 21h
 shower:'<path d="M5 21V6a4 4 0 0 1 4-4h2"/><path d="M7 6h9l1.5 3h-12Z"/><path d="M8 13.5v.1M12 13.5v.1M16 13.5v.1M8 17.5v.1M12 17.5v.1M16 17.5v.1"/>',
 walking:'<circle cx="13" cy="4" r="1.9"/><path d="m12.5 7-2.3 4.5 2.8 3 1 5.5M10.2 11.5 7 14l-1.8 5M12.8 8.5 16 10l2.5.8M13 14.5 9.8 17l-3.3 1.2"/>',
 standing:'<circle cx="12" cy="4.6" r="2.1"/><path d="M12 8v6M8.5 10.5 12 9.3l3.5 1.2M12 14l-2.6 6.5M12 14l2.6 6.5"/>',
-kneeling:'<circle cx="9.5" cy="4.4" r="2.1"/><path d="M9.8 7.2c.4 2.6.2 5-1 7.4l4.7 2.4h6.5M8.8 14.6 6 20.5h7.5M10.5 9.5l3.4 3.4 3.6 1.4"/>',
+kneeling:'<circle cx="5.9" cy="15.8" r="2" fill="currentColor" stroke="none"/><path d="M7.8 14.6C10.4 11.4 12.9 9.4 15.6 8.2c1.6-.6 3.2.6 3.3 2.3l.1 3.2-1.9 5.9h3.7"/><path d="M9.8 12.7l.7 5-3.8 1.9"/><path d="M2.8 21.2h18.4"/>',
 menu:'<path d="M4.5 7h15M4.5 12h15M4.5 17h15"/>',
 info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r="0.8" fill="currentColor"/>',
 plus:'<path d="M12 5v14M5 12h14"/>'

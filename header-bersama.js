@@ -8,7 +8,7 @@
 (function(){
 "use strict";
 var NAV=[["./#adzan","🕐 Jadwal Adzan",""],["./#agendaAdmin","🗓️ Agenda",""],["./#artikel","📰 Artikel",""],
-["quran.html","📖 Quran","quran.html"],["sholat.html?v=20261226c","🕌 Sholat","sholat.html"],["masjid.html","🕌 Masjid","masjid.html"],
+["quran.html","📖 Quran","quran.html"],["sholat.html?v=20261226c","🧎 Sholat","sholat.html"],["masjid.html","🕌 Masjid","masjid.html"],
 ["makkah-madinah.html","🕋 Makkah & Madinah","makkah-madinah.html"],["doa.html","🤲 Doa","doa.html"],
 ["https://farizgenz.github.io/farizgenz/","🏠 farizgenz",""]];
 var BAWAH=[["./","beranda","🏠","Beranda"],["quran.html","quran","📖","Quran"],
